@@ -1,0 +1,17 @@
+# DEVELOPMENT ONLY: exposes Ollama and Qdrant on the loopback interface for debugging
+# (scripts/check_services.py, Qdrant dashboard). Never use on a shared or exposed machine.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# Ollama is published on 11435 to avoid clashing with a natively installed Ollama on 11434.
+services:
+  ollama:
+    networks:
+      - backend
+      - edge
+    ports:
+      - "127.0.0.1:11435:11434"
+  qdrant:
+    networks:
+      - backend
+      - edge
+    ports:
+      - "127.0.0.1:6333:6333"

@@ -1,0 +1,26 @@
+"""FastAPI dependency providers (objects are created once in the application factory/lifespan)."""
+
+from __future__ import annotations
+
+from fastapi import Request
+
+from app.core.config import Settings
+from app.inference.base import InferenceClient
+from app.nlp.service import ClassificationService
+from app.retrieval.qdrant_client import QdrantConnector
+
+
+def get_settings_dep(request: Request) -> Settings:
+    return request.app.state.settings
+
+
+def get_classification_service(request: Request) -> ClassificationService:
+    return request.app.state.classification_service
+
+
+def get_inference_client(request: Request) -> InferenceClient:
+    return request.app.state.inference_client
+
+
+def get_qdrant(request: Request) -> QdrantConnector:
+    return request.app.state.qdrant

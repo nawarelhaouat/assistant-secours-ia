@@ -1,0 +1,98 @@
+"""Shared fixtures. No test in this file requires a real LLM or real services."""
+
+from __future__ import annotations
+
+import copy
+import json
+from collections.abc import Callable, Sequence
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.application import create_app
+from app.core.config import Settings
+from app.inference.base import ChatMessage, InferenceHealth, InferenceResult
+
+_UNKNOWN = {"value": "unknown", "evidence": None}
+
+
+def model_output(**overrides: Any) -> dict[str, Any]:
+    """A schema-valid model output (undetermined, everything unknown) with overrides."""
+    base: dict[str, Any] = {
+        "language": "fr",
+        "emergency_type": "undetermined",
+        "candidate_types": [],
+        "consciousness": dict(_UNKNOWN),
+        "breathing": dict(_UNKNOWN),
+        "external_bleeding": dict(_UNKNOWN),
+        "reported_signs": [],
+        "incident_description": None,
+        "victim_count": None,
+        "location": None,
+    }
+    base.update(copy.deepcopy(overrides))
+    return base
+
+
+def finding(value: str, evidence: str | None = None) -> dict[str, Any]:
+    return {"value": value, "evidence": evidence}
+
+
+class FakeInferenceClient:
+    """Deterministic stand-in for Ollama. Returns ``content`` or raises ``error``."""
+
+    model_name = "fake-model"
+
+    def __init__(
+        self,
+        content: str | dict[str, Any] | None = None,
+        error: Exception | None = None,
+        health: InferenceHealth | None = None,
+    ) -> None:
+        self.content = json.dumps(content, ensure_ascii=False) if isinstance(content, dict) else content
+        self.error = error
+        self.health = health or InferenceHealth(reachable=True, model_available=True)
+        self.calls: list[Sequence[ChatMessage]] = []
+
+    async def generate_structured(
+        self, messages: Sequence[ChatMessage], json_schema: dict[str, Any]
+    ) -> InferenceResult:
+        self.calls.append(messages)
+        if self.error is not None:
+            raise self.error
+        assert self.content is not None
+        return InferenceResult(content=self.content, model=self.model_name, latency_ms=12.0)
+
+    async def check_health(self) -> InferenceHealth:
+        return self.health
+
+
+class FakeQdrant:
+    def __init__(self, ready: bool = True) -> None:
+        self.ready = ready
+
+    async def is_ready(self) -> bool:
+        return self.ready
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(_env_file=None, app_env="test", max_message_length=500, log_level="WARNING")
+
+
+@pytest.fixture
+def make_client(settings: Settings) -> Callable[..., TestClient]:
+    def _make(
+        content: str | dict[str, Any] | None = None,
+        error: Exception | None = None,
+        health: InferenceHealth | None = None,
+        qdrant_ready: bool = True,
+    ) -> TestClient:
+        fake = FakeInferenceClient(content=content, error=error, health=health)
+        app = create_app(settings, inference_client=fake, qdrant=FakeQdrant(qdrant_ready))  # type: ignore[arg-type]
+        client = TestClient(app, raise_server_exceptions=False)
+        client.fake = fake  # type: ignore[attr-defined]
+        return client
+
+    return _make

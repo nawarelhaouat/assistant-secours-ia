@@ -1,0 +1,86 @@
+# Sprint 1 runtime stack: FastAPI backend + Ollama (local LLM) + Qdrant (vector DB, connectivity only).
+#
+# Network boundaries
+#   backend : internal network (no external connectivity). api <-> ollama <-> qdrant.
+#   edge    : regular bridge network used ONLY by the api to publish its port on 127.0.0.1.
+# Only the API is reachable from the host (127.0.0.1:${API_PORT}). Ollama and Qdrant publish no port.
+# Model download needs Internet once: see docker-compose.setup.yml and docs/setup/.
+name: assistant-secours-ia
+
+services:
+  api:
+    build:
+      context: ./api
+    image: assistant-secours-ia/api:0.1.0
+    container_name: secours-api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inter-container communication uses Docker DNS names, never localhost.
+      OLLAMA_BASE_URL: http://ollama:11434
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    networks:
+      - backend
+      - edge
+    depends_on:
+      ollama:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  ollama:
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-0.35.1}
+    container_name: secours-ollama
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  qdrant:
+    image: qdrant/qdrant:${QDRANT_IMAGE_TAG:-v1.19.1}
+    container_name: secours-qdrant
+    restart: unless-stopped
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+networks:
+  backend:
+    name: secours_backend
+    internal: true
+  edge:
+    name: secours_edge
+
+volumes:
+  ollama_models:
+    name: secours_ollama_models
+  qdrant_data:
+    name: secours_qdrant_data

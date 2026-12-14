@@ -1,0 +1,89 @@
+"""Centralized exception handlers producing a predictable error structure.
+
+Errors never contain stack traces, raw inputs or infrastructure details.
+"""
+
+from __future__ import annotations
+
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.exceptions import InputRejectedError
+from app.core.http import UTF8JSONResponse as JSONResponse
+from app.schemas.responses import ErrorBody, ErrorDetail, ErrorResponse
+
+logger = logging.getLogger(__name__)
+
+_MESSAGES = {
+    "invalid_json": "The request body is not valid JSON.",
+    "unsupported_language": "Unsupported language. Allowed values: fr, ar, darija, auto.",
+    "message_too_long": "The message is too long.",
+    "unexpected_field": "The request contains unexpected fields.",
+    "invalid_request": "The request does not match the expected schema.",
+}
+
+
+def _request_id(request: Request) -> str | None:
+    return getattr(request.state, "request_id", None)
+
+
+def _error(
+    request: Request, status: int, code: str, message: str, details: list[ErrorDetail] | None = None
+) -> JSONResponse:
+    body = ErrorResponse(
+        error=ErrorBody(code=code, message=message, details=details or []),
+        request_id=_request_id(request),
+    )
+    return JSONResponse(status_code=status, content=body.model_dump(mode="json"))
+
+
+def _validation_code(errors: list[dict]) -> str:
+    types = {e.get("type") for e in errors}
+    fields = {tuple(e.get("loc", ()))[-1:] for e in errors}
+    if "json_invalid" in types:
+        return "invalid_json"
+    if any(e.get("type") == "enum" and tuple(e.get("loc", ()))[-1:] == ("language",) for e in errors):
+        return "unsupported_language"
+    if "string_too_long" in types and ("message",) in fields:
+        return "message_too_long"
+    if types == {"extra_forbidden"}:
+        return "unexpected_field"
+    return "invalid_request"
+
+
+async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    errors = list(exc.errors())
+    details = [
+        ErrorDetail(
+            field=".".join(str(p) for p in e.get("loc", ())[1:]) or "body",
+            issue=str(e.get("type", "invalid")),
+        )
+        for e in errors
+    ]
+    code = _validation_code(errors)
+    return _error(request, 422, code, _MESSAGES[code], details)
+
+
+async def input_rejected_handler(request: Request, exc: InputRejectedError) -> JSONResponse:
+    return _error(request, 422, exc.code, exc.message)
+
+
+async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    return _error(request, exc.status_code, f"http_{exc.status_code}", str(exc.detail))
+
+
+async def unexpected_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    logger.error(
+        "unhandled_exception", extra={"request_id": _request_id(request), "exc_type": type(exc).__name__}
+    )
+    return _error(request, 500, "internal_error", "An unexpected error occurred.")
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(RequestValidationError, validation_exception_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(InputRejectedError, input_rejected_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(StarletteHTTPException, http_exception_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(Exception, unexpected_exception_handler)

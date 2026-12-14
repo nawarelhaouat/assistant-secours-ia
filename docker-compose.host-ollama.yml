@@ -1,0 +1,12 @@
+# ALTERNATIVE: use an Ollama server installed natively on the host (e.g. Windows) instead of the
+# container. Useful when the model is already downloaded on the host.
+#   docker compose -f docker-compose.yml -f docker-compose.host-ollama.yml up -d api qdrant
+services:
+  api:
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on: !override
+      qdrant:
+        condition: service_healthy

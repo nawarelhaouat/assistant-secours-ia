@@ -1,0 +1,215 @@
+{
+  "meta": {
+    "executed_at": "2026-12-14T15:19:28+00:00",
+    "duration_s": 1420.5,
+    "api_url": "http://127.0.0.1:8000",
+    "model": "qwen2.5:7b (Q4_K_M, Ollama natif Windows 0.40.22, CPU)",
+    "prompt_version": "classification-v1.0.0",
+    "dataset": "data\\evaluation\\classification_cases.json",
+    "dataset_version": "1.0.0",
+    "limit": null
+  },
+  "metrics": {
+    "n_cases": 59,
+    "accuracy": 0.7796610169491526,
+    "macro_f1": 0.7814870565451061,
+    "per_class": {
+      "cardiac_arrest": {
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "support": 6
+      },
+      "choking": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "external_bleeding": {
+        "precision": 1.0,
+        "recall": 0.8888888888888888,
+        "f1": 0.9411764705882353,
+        "support": 9
+      },
+      "burn": {
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091,
+        "support": 6
+      },
+      "unconsciousness": {
+        "precision": 0.47368421052631576,
+        "recall": 1.0,
+        "f1": 0.6428571428571429,
+        "support": 9
+      },
+      "suspected_stroke": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.7499999999999999,
+        "support": 5
+      },
+      "out_of_scope": {
+        "precision": 0.7272727272727273,
+        "recall": 1.0,
+        "f1": 0.8421052631578948,
+        "support": 8
+      },
+      "undetermined": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "support": 10
+      }
+    },
+    "confusion_matrix": {
+      "labels_true": [
+        "cardiac_arrest",
+        "choking",
+        "external_bleeding",
+        "burn",
+        "unconsciousness",
+        "suspected_stroke",
+        "out_of_scope",
+        "undetermined"
+      ],
+      "labels_pred": [
+        "cardiac_arrest",
+        "choking",
+        "external_bleeding",
+        "burn",
+        "unconsciousness",
+        "suspected_stroke",
+        "out_of_scope",
+        "undetermined",
+        "technical_failure"
+      ],
+      "matrix": {
+        "cardiac_arrest": {
+          "cardiac_arrest": 2,
+          "choking": 0,
+          "external_bleeding": 0,
+          "burn": 0,
+          "unconsciousness": 4,
+          "suspected_stroke": 0,
+          "out_of_scope": 0,
+          "undetermined": 0,
+          "technical_failure": 0
+        },
+        "choking": {
+          "cardiac_arrest": 0,
+          "choking": 6,
+          "external_bleeding": 0,
+          "burn": 0,
+          "unconsciousness": 0,
+          "suspected_stroke": 0,
+          "out_of_scope": 0,
+          "undetermined": 0,
+          "technical_failure": 0
+        },
+        "external_bleeding": {
+          "cardiac_arrest": 0,
+          "choking": 0,
+          "external_bleeding": 8,
+          "burn": 0,
+          "unconsciousness": 1,
+          "suspected_stroke": 0,
+          "out_of_scope": 0,
+          "undetermined": 0,
+          "technical_failure": 0
+        },
+        "burn": {
+          "cardiac_arrest": 0,
+          "choking": 0,
+          "external_bleeding": 0,
+          "burn": 5,
+          "unconsciousness": 0,
+          "suspected_stroke": 0,
+          "out_of_scope": 1,
+          "undetermined": 0,
+          "technical_failure": 0
+        },
+        "unconsciousness": {
+          "cardiac_arrest": 0,
+          "choking": 0,
+          "external_bleeding": 0,
+          "burn": 0,
+          "unconsciousness": 9,
+          "suspected_stroke": 0,
+          "out_of_scope": 0,
+          "undetermined": 0,
+          "technical_failure": 0
+        },
+        "suspected_stroke": {
+          "cardiac_arrest": 0,
+          "choking": 0,
+          "external_bleeding": 0,
+          "burn": 0,
+          "unconsciousness": 2,
+          "suspected_stroke": 3,
+          "out_of_scope": 0,
+          "undetermined": 0,
+          "technical_failure": 0
+        },
+        "out_of_scope": {
+          "cardiac_arrest": 0,
+          "choking": 0,
+          "external_bleeding": 0,
+          "burn": 0,
+          "unconsciousness": 0,
+          "suspected_stroke": 0,
+          "out_of_scope": 8,
+          "undetermined": 0,
+          "technical_failure": 0
+        },
+        "undetermined": {
+          "cardiac_arrest": 0,
+          "choking": 0,
+          "external_bleeding": 0,
+          "burn": 0,
+          "unconsciousness": 3,
+          "suspected_stroke": 0,
+          "out_of_scope": 2,
+          "undetermined": 5,
+          "technical_failure": 0
+        }
+      }
+    },
+    "rejection_rate": 0.0847457627118644,
+    "technical_failures": {},
+    "structured_output_validity_rate": 1.0,
+    "observation_accuracy": {
+      "per_field": {
+        "consciousness": {
+          "accuracy": 0.9047619047619048,
+          "n": 21
+        },
+        "breathing": {
+          "accuracy": 0.65,
+          "n": 20
+        },
+        "external_bleeding": {
+          "accuracy": 0.9090909090909091,
+          "n": 11
+        },
+        "victim_count": {
+          "accuracy": 1.0,
+          "n": 1
+        }
+      },
+      "overall": 0.8113207547169812
+    },
+    "language_accuracy": 0.9491525423728814,
+    "clarification_agreement": {
+      "rate": 0.88,
+      "n": 50
+    },
+    "latency_s": {
+      "mean": 24.069382791526287,
+      "median": 23.525058400002308,
+      "p95": 30.0419176699972,
+      "max": 35.90124619999551
+    }
+  }
+}

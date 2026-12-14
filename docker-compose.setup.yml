@@ -1,0 +1,13 @@
+# SETUP PHASE ONLY: gives the Ollama container outbound Internet access to download the model.
+#   docker compose -f docker-compose.yml -f docker-compose.setup.yml up -d ollama
+#   docker compose exec ollama ollama pull qwen2.5:7b
+#   docker compose up -d --force-recreate ollama     # back to the internal-only runtime network
+services:
+  ollama:
+    networks:
+      - backend
+      - model_download
+
+networks:
+  model_download:
+    name: secours_model_download
