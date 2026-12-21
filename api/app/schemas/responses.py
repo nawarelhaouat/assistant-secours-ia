@@ -15,9 +15,14 @@ from app.domain.emergencies.enums import (
     ValidationWarning,
 )
 from app.domain.emergencies.models import ClassificationOutcome
+from app.orchestration.assistance import AssistanceOutcome, ProtocolStatus
 from app.schemas.observations import Observations
 
 DISCLAIMER = "Prototype académique non validé médicalement. Ne remplace pas les services d'urgence."
+PROTOCOL_NOTICE = (
+    "Texte cité tel quel depuis des référentiels français de premiers secours. "
+    "Les numéros d'urgence qui y figurent sont ceux de la France : au Maroc, utilisez les numéros locaux."
+)
 
 
 class ClassificationResponse(BaseModel):
@@ -58,6 +63,73 @@ class ClassificationResponse(BaseModel):
             user_message=outcome.user_message,
             warnings=list(outcome.warnings),
             prompt_version=outcome.prompt_version,
+        )
+
+
+class ProtocolResponse(BaseModel):
+    """A complete procedure fiche, quoted verbatim from a reference document."""
+
+    source_id: str
+    source_title: str
+    section_code: str
+    section_title: str
+    page_start: int
+    page_end: int
+    text: str
+    notice: str = PROTOCOL_NOTICE
+
+
+class SourceReference(BaseModel):
+    """A passage that supported the retrieval (citation only)."""
+
+    source_id: str
+    source_title: str
+    section_title: str | None
+    page_start: int
+    page_end: int
+    score: float
+
+
+class AssistanceResponse(ClassificationResponse):
+    protocol_status: ProtocolStatus
+    protocol: ProtocolResponse | None = Field(
+        description="Validated procedure for the classified emergency (verbatim, never generated)."
+    )
+    sources: list[SourceReference]
+
+    @classmethod
+    def from_assistance(cls, outcome: AssistanceOutcome, request_id: str) -> AssistanceResponse:
+        base = ClassificationResponse.from_outcome(outcome.classification, request_id)
+        fiche = outcome.fiche
+        protocol = (
+            ProtocolResponse(
+                source_id=fiche.source_id,
+                source_title=fiche.source_title,
+                section_code=fiche.section_code,
+                section_title=fiche.section_title,
+                page_start=fiche.page_start,
+                page_end=fiche.page_end,
+                text=fiche.text,
+            )
+            if fiche
+            else None
+        )
+        sources = [
+            SourceReference(
+                source_id=p.source_id,
+                source_title=p.source_title,
+                section_title=p.section_title,
+                page_start=p.page_start,
+                page_end=p.page_end,
+                score=round(p.score, 4),
+            )
+            for p in outcome.passages
+        ]
+        return cls(
+            **base.model_dump(),
+            protocol_status=outcome.protocol_status,
+            protocol=protocol,
+            sources=sources,
         )
 
 

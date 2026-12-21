@@ -88,9 +88,15 @@ def make_client(settings: Settings) -> Callable[..., TestClient]:
         error: Exception | None = None,
         health: InferenceHealth | None = None,
         qdrant_ready: bool = True,
+        retriever: Any = None,
     ) -> TestClient:
         fake = FakeInferenceClient(content=content, error=error, health=health)
-        app = create_app(settings, inference_client=fake, qdrant=FakeQdrant(qdrant_ready))  # type: ignore[arg-type]
+        app = create_app(
+            settings,
+            inference_client=fake,  # type: ignore[arg-type]
+            qdrant=FakeQdrant(qdrant_ready),  # type: ignore[arg-type]
+            retriever=retriever,
+        )
         client = TestClient(app, raise_server_exceptions=False)
         client.fake = fake  # type: ignore[attr-defined]
         return client

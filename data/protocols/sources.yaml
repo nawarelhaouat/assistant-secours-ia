@@ -73,7 +73,9 @@ sources:
     language: fr
     version: "2026"
     level: citizen
-    use: true
+    # Disabled after the first retrieval test: GQS fiches are copied word for
+    # word from the PSC, so every hit came twice (PSC + GQS) and filled the top 5.
+    use: false
     pages: [11, 34]          # chapter 02 "Secourir une personne"
     # Fiche codes inside this PDF are inconsistent with its table of contents,
     # so categories are matched on the fiche title instead.
@@ -88,7 +90,7 @@ sources:
       "Défibrillateur automatisé externe - DAE": cardiac_arrest
       "Perte de connaissance": unconsciousness
       "Position latérale de sécurité - PLS": unconsciousness
-    reason: "Short citizen-level awareness content, simple wording."
+    reason: "Subset of the PSC (identical fiches): duplicates in search results."
 
   - id: erc-bls-fr-2025
     file: "GL2025_04_BLS_FR_V1.0.pdf"

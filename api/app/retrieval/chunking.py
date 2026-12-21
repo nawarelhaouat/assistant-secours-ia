@@ -68,6 +68,7 @@ class Chunk:
     language: str
     section_code: str | None
     section_title: str | None
+    fiche_type: str | None  # "PR" procedure, "FT" technique, "AC" knowledge; None outside fiches
     category: str
     page_start: int
     page_end: int
@@ -283,6 +284,7 @@ def chunk_document(
                     language=language,
                     section_code=section.code,
                     section_title=section.title,
+                    fiche_type=section.code[2:4] if section.code else None,
                     category=category,
                     page_start=group[0].page,
                     page_end=group[-1].page,

@@ -122,9 +122,7 @@ class QdrantConnector:
         """
         query: dict[str, Any] = {"query": list(vector), "limit": limit, "with_payload": True}
         if filters:
-            query["filter"] = {
-                "must": [{"key": key, "match": {"any": list(values)}} for key, values in filters.items()]
-            }
+            query["filter"] = self._filter(filters)
         if score_threshold is not None:
             query["score_threshold"] = score_threshold
         body = await self._request("POST", f"/collections/{name}/points/query", json=query)
@@ -135,6 +133,29 @@ class QdrantConnector:
             ]
         except (KeyError, TypeError, ValueError) as exc:
             raise VectorStoreError("unexpected search response") from exc
+
+    async def scroll(
+        self, name: str, *, filters: dict[str, Sequence[str]], limit: int = 100
+    ) -> list[ScoredPoint]:
+        """All points matching ``filters`` (no vector, no ranking; score is 0)."""
+        query: dict[str, Any] = {
+            "filter": self._filter(filters),
+            "limit": limit,
+            "with_payload": True,
+            "with_vector": False,
+        }
+        body = await self._request("POST", f"/collections/{name}/points/scroll", json=query)
+        try:
+            return [
+                ScoredPoint(id=str(p["id"]), score=0.0, payload=p.get("payload") or {})
+                for p in body["result"]["points"]
+            ]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise VectorStoreError("unexpected scroll response") from exc
+
+    @staticmethod
+    def _filter(filters: dict[str, Sequence[str]]) -> dict[str, Any]:
+        return {"must": [{"key": key, "match": {"any": list(values)}} for key, values in filters.items()]}
 
     async def _request(
         self,

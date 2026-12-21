@@ -7,6 +7,7 @@ from fastapi import Request
 from app.core.config import Settings
 from app.inference.base import InferenceClient
 from app.nlp.service import ClassificationService
+from app.orchestration.assistance import AssistanceService
 from app.retrieval.qdrant_client import QdrantConnector
 
 
@@ -24,3 +25,7 @@ def get_inference_client(request: Request) -> InferenceClient:
 
 def get_qdrant(request: Request) -> QdrantConnector:
     return request.app.state.qdrant
+
+
+def get_assistance_service(request: Request) -> AssistanceService:
+    return request.app.state.assistance_service

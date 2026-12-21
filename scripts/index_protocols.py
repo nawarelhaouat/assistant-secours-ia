@@ -33,7 +33,7 @@ from app.retrieval.qdrant_client import Point, QdrantConnector  # noqa: E402
 
 DEFAULT_CHUNKS = ROOT / "data" / "protocols" / "build" / "chunks.jsonl"
 # Payload fields used in search filters get an index.
-INDEXED_FIELDS = ("category", "language", "source_id")
+INDEXED_FIELDS = ("category", "language", "source_id", "section_code", "section_title", "fiche_type")
 
 
 def load_chunks(path: Path) -> list[dict]:

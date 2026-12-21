@@ -76,3 +76,16 @@ async def test_unreachable_becomes_vector_store_error():
     qdrant, _ = _connector(handler)
     with pytest.raises(VectorStoreError):
         await qdrant.collection_exists("protocols")
+
+
+async def test_scroll_filters_without_vectors():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"result": {"points": [{"id": "a", "payload": {"chunk_index": 0}}]}})
+
+    qdrant, seen = _connector(handler)
+    points = await qdrant.scroll("protocols", filters={"source_id": ["psc"]})
+    body = json.loads(seen[0].content)
+    assert seen[0].url.path == "/collections/protocols/points/scroll"
+    assert body["with_vector"] is False
+    assert body["filter"] == {"must": [{"key": "source_id", "match": {"any": ["psc"]}}]}
+    assert points[0].payload == {"chunk_index": 0}

@@ -19,8 +19,11 @@ from app.inference.base import InferenceClient
 from app.inference.ollama_client import OllamaClient
 from app.nlp.classifier import LLMClassifier
 from app.nlp.service import ClassificationService
+from app.orchestration.assistance import AssistanceService
+from app.retrieval.embeddings import OllamaEmbedder
 from app.retrieval.qdrant_client import QdrantConnector
-from app.routes import classification, health
+from app.retrieval.retriever import ProtocolRetriever
+from app.routes import assistance, classification, health
 
 DESCRIPTION = """
 Sprint 1 backend of a secure, multilingual first aid assistant (academic prototype, Morocco).
@@ -31,13 +34,20 @@ Sprint 1 backend of a secure, multilingual first aid assistant (academic prototy
 """
 
 
-def _wire(app: FastAPI, settings: Settings, inference: InferenceClient, qdrant: QdrantConnector) -> None:
+def _wire(
+    app: FastAPI,
+    settings: Settings,
+    inference: InferenceClient,
+    qdrant: QdrantConnector,
+    retriever: ProtocolRetriever | None,
+) -> None:
     app.state.inference_client = inference
     app.state.qdrant = qdrant
     app.state.classification_service = ClassificationService(
         LLMClassifier(inference, settings.max_model_output_chars),
         settings.max_message_length,
     )
+    app.state.assistance_service = AssistanceService(app.state.classification_service, retriever)
 
 
 def create_app(
@@ -45,11 +55,13 @@ def create_app(
     *,
     inference_client: InferenceClient | None = None,
     qdrant: QdrantConnector | None = None,
+    retriever: ProtocolRetriever | None = None,
 ) -> FastAPI:
     """Build the FastAPI application.
 
-    ``inference_client`` and ``qdrant`` can be injected (tests); otherwise they are
-    created in the lifespan with a shared HTTPX client.
+    ``inference_client``, ``qdrant`` and ``retriever`` can be injected (tests);
+    otherwise they are created in the lifespan with a shared HTTPX client. When
+    the two first are injected without a retriever, protocols are "unavailable".
     """
     settings = settings or get_settings()
     configure_logging(settings.log_level)
@@ -60,6 +72,19 @@ def create_app(
             yield
             return
         async with httpx.AsyncClient(limits=httpx.Limits(max_connections=20)) as http_client:
+            vector_store = qdrant or QdrantConnector(
+                http_client, settings.qdrant_base_url, settings.qdrant_timeout_s
+            )
+            embedder = OllamaEmbedder(
+                http_client,
+                settings.ollama_url,
+                settings.embedding_model,
+                dimension=settings.embedding_dimension,
+                batch_size=settings.embedding_batch_size,
+                timeout_s=settings.embedding_timeout_s,
+                connect_timeout_s=settings.ollama_connect_timeout_s,
+                keep_alive=settings.ollama_keep_alive,
+            )
             _wire(
                 app,
                 settings,
@@ -74,7 +99,8 @@ def create_app(
                     num_ctx=settings.ollama_num_ctx,
                     keep_alive=settings.ollama_keep_alive,
                 ),
-                qdrant or QdrantConnector(http_client, settings.qdrant_base_url, settings.qdrant_timeout_s),
+                vector_store,
+                retriever or ProtocolRetriever(embedder, vector_store, settings.qdrant_collection),
             )
             yield
 
@@ -91,7 +117,7 @@ def create_app(
     )
     app.state.settings = settings
     if inference_client is not None and qdrant is not None:
-        _wire(app, settings, inference_client, qdrant)
+        _wire(app, settings, inference_client, qdrant, retriever)
 
     if settings.allowed_origins:
         app.add_middleware(
@@ -113,4 +139,5 @@ def create_app(
     register_exception_handlers(app)
     app.include_router(health.router)
     app.include_router(classification.router)
+    app.include_router(assistance.router)
     return app
