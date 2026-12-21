@@ -38,3 +38,7 @@ class InferenceResponseError(InferenceError):
 
 class InvalidModelOutputError(AppError):
     """The model answered, but its content violates the expected structure."""
+
+
+class VectorStoreError(AppError):
+    """The vector database is unreachable or rejected a request."""

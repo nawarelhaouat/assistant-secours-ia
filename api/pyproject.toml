@@ -27,6 +27,11 @@ dev = [
 eval = [
     "matplotlib==3.11.2",
 ]
+# Offline RAG ingestion (Sprint 2): PDF text extraction and the corpus manifest.
+rag = [
+    "pypdf==7.4.2",
+    "pyyaml==6.0.5",
+]
 
 [tool.setuptools]
 py-modules = ["main"]

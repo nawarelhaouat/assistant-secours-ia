@@ -44,8 +44,15 @@ class Settings(BaseSettings):
     ollama_num_ctx: int = Field(default=4096, ge=512)
     ollama_keep_alive: str = "30m"
 
+    # Embeddings (Sprint 2 RAG): BGE-M3 served by the same Ollama instance.
+    embedding_model: str = Field(default="bge-m3", min_length=1)
+    embedding_dimension: int = Field(default=1024, ge=1)
+    embedding_batch_size: int = Field(default=16, ge=1, le=256)
+    embedding_timeout_s: float = Field(default=120.0, gt=0)
+
     qdrant_url: HttpUrl = HttpUrl("http://localhost:6333")
     qdrant_timeout_s: float = Field(default=3.0, gt=0)
+    qdrant_collection: str = Field(default="protocols", pattern=r"^[A-Za-z0-9_-]+$")
 
     max_message_length: int = Field(default=1000, ge=10, le=10_000)
     max_model_output_chars: int = Field(default=8000, ge=500)

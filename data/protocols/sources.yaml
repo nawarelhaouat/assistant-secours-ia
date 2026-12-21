@@ -1,0 +1,153 @@
+# Corpus manifest for the Sprint 2 RAG.
+#
+# Each entry describes one PDF in data/protocols/sources/ and says whether it is
+# ingested. The ingestion script reads ONLY this file: a PDF that is not listed
+# here (or has use: false) never reaches Qdrant. This keeps the corpus explicit,
+# reviewable and versioned in git.
+#
+# Fields
+#   id        stable short identifier, stored in every chunk's payload
+#   file      file name inside data/protocols/sources/
+#   title     human readable title (cited in answers)
+#   publisher organisation that published the document
+#   language  fr | en
+#   version   edition or update date of the document
+#   level     citizen (grand public) | professional
+#   use       true = ingested, false = kept for reference only
+#   short_name  prefix written at the top of every chunk ("PSC - Hémorragies")
+#   pages     optional [first, last] page range to ingest (1-based, inclusive)
+#   sections  optional map "fiche code" or "fiche title" -> emergency category
+#             (see api/app/domain/emergencies/enums.py). Chunks from other
+#             fiches, or from documents without fiches, get the category "general".
+#   default_category  category for chunks no section mapping matches (default "general")
+#   drop_patterns  optional regexes; matching lines (running headers) are removed
+#   reason    why the document is (not) used
+
+sources:
+  # ---- Core corpus: French citizen first aid (primary reference) ----
+  - id: psc-rtn-2026
+    file: "Références techniques nationales - Premiers Secours Citoyen.pdf"
+    title: "Références techniques nationales - Premiers Secours Citoyen (PSC)"
+    short_name: PSC
+    publisher: "Ministère de l'Intérieur (France), DGSCGC"
+    language: fr
+    version: "07-2026"
+    level: citizen
+    use: true
+    pages: [14, 47]          # chapter 02 "Secourir une personne"
+    sections:
+      02PR01: external_bleeding   # Hémorragies
+      02FT01: external_bleeding   # Compression
+      02FT02: external_bleeding   # Garrot
+      02PR02: choking             # Obstruction des voies aériennes
+      02FT03: choking             # Claques dans le dos
+      02FT04: choking             # Compressions abdominales
+      02FT05: choking             # Compressions thoraciques (obstruction)
+      02PR03: cardiac_arrest      # Arrêt cardiaque
+      02FT06: cardiac_arrest      # Libération des voies aériennes
+      02FT07: cardiac_arrest      # Compressions thoraciques
+      02FT08: cardiac_arrest      # Insufflations
+      02FT09: cardiac_arrest      # Défibrillation
+      02PR04: unconsciousness     # Perte de connaissance
+      02FT10: unconsciousness     # PLS
+      02PR05: suspected_stroke    # Malaises (includes AVC signs)
+      02PR07: burn                # Brûlures
+    reason: "Citizen level, French, one fiche per emergency: maps 1:1 to our six categories."
+
+  - id: psc-logigrammes-2026
+    file: "Logigrammes PSC.pdf"
+    title: "Logigrammes PSC"
+    short_name: "Logigrammes PSC"
+    publisher: "Ministère de l'Intérieur (France), DGSCGC"
+    language: fr
+    version: "07-2026"
+    level: citizen
+    use: true
+    reason: "Decision trees that summarise the PSC procedures."
+
+  - id: gqs-2026
+    file: "2026-GQS-2.pdf"
+    title: "Gestes Qui Sauvent (GQS)"
+    short_name: GQS
+    publisher: "Ministère de l'Intérieur (France), DGSCGC"
+    language: fr
+    version: "2026"
+    level: citizen
+    use: true
+    pages: [11, 34]          # chapter 02 "Secourir une personne"
+    # Fiche codes inside this PDF are inconsistent with its table of contents,
+    # so categories are matched on the fiche title instead.
+    sections:
+      "Hémorragies": external_bleeding
+      "Compression": external_bleeding
+      "Garrot": external_bleeding
+      "Arrêt cardiaque": cardiac_arrest
+      "Libération des voies aériennes": cardiac_arrest
+      "Compressions thoraciques": cardiac_arrest
+      "Défibrillation": cardiac_arrest
+      "Défibrillateur automatisé externe - DAE": cardiac_arrest
+      "Perte de connaissance": unconsciousness
+      "Position latérale de sécurité - PLS": unconsciousness
+    reason: "Short citizen-level awareness content, simple wording."
+
+  - id: erc-bls-fr-2025
+    file: "GL2025_04_BLS_FR_V1.0.pdf"
+    title: "Directives 2025 de l'ERC - Réanimation de base de l'adulte"
+    short_name: "ERC 2025 - Réanimation de base"
+    publisher: "European Resuscitation Council (traduction BRC)"
+    language: fr
+    version: "2025 v1.0"
+    level: citizen
+    use: true
+    pages: [3, 49]           # skip cover pages and the reference list
+    default_category: cardiac_arrest   # the whole document is about cardiac arrest
+    drop_patterns: ["^directives 2025 de l.erc"]
+    reason: "Reference for cardiac arrest / CPR by bystanders, in French."
+
+  - id: erc-first-aid-2025
+    file: "European-Resuscitation-Council-Guidelines-2025-First-Aid_2025_Resuscitation.pdf"
+    title: "ERC Guidelines 2025 - First Aid"
+    short_name: "ERC 2025 - First Aid"
+    publisher: "European Resuscitation Council"
+    language: en
+    version: "2025"
+    level: citizen
+    use: true
+    pages: [1, 23]           # skip the reference list
+    drop_patterns: ["^R ?E ?S ?U ?S ?C ?I ?T ?A ?T ?I ?O ?N \\d", "RESUSCITATION 215 \\(2025\\) 110752"]
+    reason: "International first aid reference (bleeding, burns, choking, stroke)."
+
+  # ---- Kept for reference, not ingested in Sprint 2 ----
+  - id: pse-rtn-2026
+    file: "Références techniques nationales - Premiers Secours Citoyen (1).pdf"
+    title: "Références techniques nationales - PSE 1 / PSE 2"
+    publisher: "Ministère de l'Intérieur (France), DGSCGC"
+    language: fr
+    version: "07-2026"
+    level: professional
+    use: false
+    reason: "Misnamed: this is the PSE (team rescuer) manual, 389 pages, professional gear and team procedures."
+  - id: ifrc-2025
+    file: "IFRC International First Aid, Resuscitation and Education Guidelines 2025.pdf"
+    title: "IFRC International First Aid, Resuscitation and Education Guidelines 2025"
+    publisher: "IFRC"
+    language: en
+    version: "2025"
+    level: citizen
+    use: false
+    reason: "Good candidate for a later iteration; left out to keep the first index small."
+  - {id: erc-first-aid-2025-dup, file: "gl2025-12-faid-e.pdf", language: en, use: false, reason: "Duplicate of erc-first-aid-2025."}
+  - {id: erc-exec-fr-2025, file: "GL2025_01_EXEC_FR_V1.0.pdf", language: fr, use: false, reason: "170-page summary of all ERC chapters; overlaps the BLS chapter, mostly professional content."}
+  - {id: ssa-rtn-2026, file: "Références techniques nationales SSA.pdf", language: fr, use: false, reason: "Aquatic lifeguard training, out of scope."}
+  - {id: erc-editorial-board, file: "Editorial-Board_2025_Resuscitation.pdf", language: en, use: false, reason: "List of editors, no content."}
+  - {id: erc-als-2025, file: "European-Resuscitation-Council-Guidelines-2025-Adult-Advance_2025_Resuscitat.pdf", language: en, use: false, reason: "Advanced life support, professionals only."}
+  - {id: erc-bls-en-2025, file: "European-Resuscitation-Council-Guidelines-2025-Adult-Basic-L_2025_Resuscitat.pdf", language: en, use: false, reason: "English original of erc-bls-fr-2025."}
+  - {id: erc-esicm-2025, file: "European-Resuscitation-Council-and-European-Society-of-Intensive_2025_Resusc.pdf", language: en, use: false, reason: "Post-resuscitation intensive care."}
+  - {id: erc-education-2025, file: "European-Resuscitation-Council-Guidelines-2025-Education-for_2025_Resuscitat.pdf", language: en, use: false, reason: "Teaching methods."}
+  - {id: erc-epidemiology-2025, file: "European-Resuscitation-Council-Guidelines-2025-Epidemiology-_2025_Resuscitat.pdf", language: en, use: false, reason: "Statistics."}
+  - {id: erc-ethics-2025, file: "European-Resuscitation-Council-Guidelines-2025-Ethics-in-Res_2025_Resuscitat.pdf", language: en, use: false, reason: "Ethics."}
+  - {id: erc-exec-en-2025, file: "European-Resuscitation-Council-Guidelines-2025-Executive-Su_2025_Resuscitati.pdf", language: en, use: false, reason: "English original of erc-exec-fr-2025."}
+  - {id: erc-newborn-2025, file: "European-Resuscitation-Council-Guidelines-2025-Newborn-Resuscit_2025_Resusci.pdf", language: en, use: false, reason: "Newborn resuscitation, professionals."}
+  - {id: erc-paediatric-2025, file: "European-Resuscitation-Council-Guidelines-2025-Paediatric-Li_2025_Resuscitat.pdf", language: en, use: false, reason: "Paediatric life support; candidate for a later child-specific iteration."}
+  - {id: erc-special-2025, file: "European-Resuscitation-Council-Guidelines-2025-Special-Circum_2025_Resuscita.pdf", language: en, use: false, reason: "Special circumstances (drowning, trauma...), mostly professional."}
+  - {id: erc-systems-2025, file: "European-Resuscitation-Council-Guidelines-2025-System-Savin_2025_Resuscitati.pdf", language: en, use: false, reason: "Health system organisation."}
