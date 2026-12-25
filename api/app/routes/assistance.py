@@ -36,7 +36,7 @@ async def assist(
     request: Request,
     service: Annotated[AssistanceService, Depends(get_assistance_service)],
 ) -> JSONResponse:
-    outcome = await service.assist(payload.message, payload.language)
+    outcome = await service.assist(payload.message, payload.language, payload.response_language)
     body = AssistanceResponse.from_assistance(outcome, request_id=request.state.request_id)
     return JSONResponse(
         status_code=http_status_for(outcome.classification), content=body.model_dump(mode="json")

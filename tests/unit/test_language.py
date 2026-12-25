@@ -17,6 +17,8 @@ from app.nlp.language import detect_language, resolve_language, script_conflicts
         ("wach normal ila ma kaytnfesch mzyan", L.DARIJA),
         ("Mon fils واش كيتنفس ? il ne répond pas", L.MIXED),
         ("il est tombé w ma kayjawebch, rah f zn9a", L.MIXED),
+        ("He is bleeding a lot from his arm, he is conscious and talking to me.", L.EN),
+        ("My son swallowed something and he can’t breathe", L.EN),
         ("12345 !!!", L.UNKNOWN),
     ],
 )
@@ -33,6 +35,8 @@ def test_resolve_language_priority():
     assert resolve_language(R.AUTO, L.DARIJA, L.AR) is L.DARIJA
     assert resolve_language(R.AUTO, L.UNKNOWN, L.FR) is L.FR
     assert resolve_language(R.AUTO, None, L.AR) is L.AR
+    assert resolve_language(R.AUTO, L.FR, L.EN) is L.EN  # the prompt does not offer English
+    assert resolve_language(R.FR, L.FR, L.EN) is L.FR
 
 
 def test_script_conflicts():

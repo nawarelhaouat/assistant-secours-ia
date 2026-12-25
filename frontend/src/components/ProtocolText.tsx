@@ -31,7 +31,7 @@ export function ProtocolText({ text }: { text: string }) {
   }, []);
 
   return (
-    <div className="protocol-text" ref={boxRef}>
+    <div className="protocol-text" ref={boxRef} lang="fr" dir="ltr">
       {lines.map((line, i) => {
         const kind = lineKind(line);
         const content =

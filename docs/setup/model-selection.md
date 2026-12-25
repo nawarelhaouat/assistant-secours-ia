@@ -38,3 +38,33 @@ OLLAMA_NUM_CTX=4096
 
 Inference uses Ollama structured outputs (`format` = JSON schema of `ModelClassificationOutput`),
 temperature 0 and a fixed seed for reproducibility.
+
+## Using Groq instead of the local model (optional)
+
+Groq runs the classification online, so `qwen2.5:7b` is not needed. Ollama and `bge-m3` are still
+needed for protocol retrieval. Create a free key at https://console.groq.com/keys and put it in `.env`
+(never in `.env.example`, which is committed):
+
+```dotenv
+LLM_PROVIDER=groq
+GROQ_API_KEY=your_key
+```
+
+Then recreate the API container:
+
+```
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --no-deps --build api
+```
+
+Set `LLM_PROVIDER=ollama` and run the same command to go back to the local model.
+
+* **Privacy:** the messages leave your machine and are sent to Groq. Use simulated data only.
+* **Limits:** the documentation (read on 2026-12-25) gives 100 requests per day and 8,000 tokens per
+  minute for `openai/gpt-oss-120b`. The exact limits are in the Groq account. Over the limit, the API
+  answers with its usual "temporarily unavailable" message and logs `groq_request_failed` with the cause.
+* **Results:** the Sprint 1 metrics were measured with `qwen2.5:7b` and do not apply. Evaluate again,
+  with a pause between the cases to stay under the limits:
+
+```
+python scripts/evaluate_classification.py --pause 35 --model-label "openai/gpt-oss-120b (Groq)" --output results/groq
+```

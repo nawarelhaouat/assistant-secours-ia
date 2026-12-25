@@ -3,7 +3,8 @@
 Secure, multilingual, agentic first aid assistant for Morocco: **academic prototype**.
 Sprint 1 delivers the technical foundation and the natural language processing (TALN) module:
 a FastAPI backend that classifies a described situation into a *potential* emergency category and
-extracts grounded observations, using a **local** LLM (Qwen2.5 via Ollama).
+extracts grounded observations, using a **local** LLM (Qwen2.5 via Ollama)
+or, optionally, an online one (Groq).
 
 > **Medical safety disclaimer.** This software is an academic prototype. It is **not** medically
 > validated, must not be used in a real emergency, and only processes **simulated** data. It never
@@ -126,6 +127,8 @@ Stop: `docker compose down` (volumes are kept; `docker compose down -v` deletes 
 
 `qwen2.5:7b` (Q4_K_M, 4.7 GB) is the default, chosen after a hardware assessment
 (see [docs/setup/model-selection.md](docs/setup/model-selection.md)). Change it with `OLLAMA_MODEL` in `.env`.
+To classify with Groq instead of a local model, see
+[Using Groq](docs/setup/model-selection.md#using-groq-instead-of-the-local-model-optional).
 
 ```powershell
 python scripts/setup_model.py --check-only                         # verify, never download

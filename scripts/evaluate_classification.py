@@ -156,10 +156,14 @@ def compute_metrics(cases: list[dict[str, Any]], records: list[dict[str, Any]]) 
     }
 
 
-def run_cases(api_url: str, cases: list[dict[str, Any]], timeout: float) -> list[dict[str, Any]]:
+def run_cases(
+    api_url: str, cases: list[dict[str, Any]], timeout: float, pause: float = 0.0
+) -> list[dict[str, Any]]:
     records = []
     with httpx.Client(timeout=timeout) as client:
         for i, case in enumerate(cases, 1):
+            if pause and i > 1:
+                time.sleep(pause)
             started = time.perf_counter()
             response = client.post(
                 f"{api_url}/api/classify", json={"message": case["message"], "language": "auto"}
@@ -352,6 +356,9 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=ROOT / "results" / "sprint-1")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--timeout", type=float, default=600.0)
+    parser.add_argument(
+        "--pause", type=float, default=0.0, help="seconds between cases (online engine with rate limits)"
+    )
     parser.add_argument("--model-label", default=None, help="model name recorded in the report")
     args = parser.parse_args()
 
@@ -368,13 +375,13 @@ def main() -> int:
         return 2
 
     started = time.perf_counter()
-    records = run_cases(args.api_url, cases, args.timeout)
+    records = run_cases(args.api_url, cases, args.timeout, args.pause)
     metrics = compute_metrics(cases, records)
     meta = {
         "executed_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "duration_s": round(time.perf_counter() - started, 1),
         "api_url": args.api_url,
-        "model": args.model_label or "see OLLAMA_MODEL of the API",
+        "model": args.model_label or "see LLM_PROVIDER and the model settings of the API",
         "prompt_version": records[0]["prompt_version"] if records else None,
         "dataset": str(args.dataset.relative_to(ROOT))
         if args.dataset.is_relative_to(ROOT)

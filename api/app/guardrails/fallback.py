@@ -20,16 +20,18 @@ from app.domain.emergencies.enums import (
     EmergencyType,
     FallbackReason,
     ObservationField,
+    ResponseLanguage,
     ValidationWarning,
 )
 from app.domain.emergencies.models import ClassificationOutcome
 from app.domain.emergencies.rules import RuleDecision
 from app.schemas.observations import Observations
 
-ContentLang = str  # "fr" | "ar" | "darija"
+ContentLang = str  # a ResponseLanguage value: "fr" | "en" | "ar" | "darija"
 
 EMERGENCY_NUMBERS: dict[ContentLang, str] = {
     "fr": "141 SAMU ou 15 Protection civile",
+    "en": "141 SAMU ambulance or 15 Civil Protection",
     "ar": "141 الإسعاف الطبي أو 15 الوقاية المدنية",
     "darija": "141 السامو ولا 15 الوقاية المدنية",
 }
@@ -38,21 +40,25 @@ _N = EMERGENCY_NUMBERS
 USER_MESSAGES: dict[ClassificationStatus, dict[ContentLang, str]] = {
     ClassificationStatus.CLASSIFIED: {
         "fr": f"Catégorie d'urgence potentielle identifiée. Si la situation est grave, appelez immédiatement les secours ({_N['fr']}).",
+        "en": f"Potential emergency category identified. If the situation is serious, call the emergency services immediately ({_N['en']}).",
         "ar": f"تم تحديد فئة طوارئ محتملة. إذا كانت الحالة خطيرة، اتصل فوراً بالإسعاف ({_N['ar']}).",
         "darija": f"تعرّفنا على نوع الحالة المستعجلة المحتملة. إلا كانت الحالة خطيرة، عيّط دغيا للإسعاف ({_N['darija']}).",
     },
     ClassificationStatus.CLARIFICATION_REQUIRED: {
         "fr": f"Des informations supplémentaires sont nécessaires. Merci de répondre aux questions ci-dessous. En cas de danger, appelez les secours ({_N['fr']}).",
+        "en": f"More information is needed. Please answer the questions below. In case of danger, call the emergency services ({_N['en']}).",
         "ar": f"نحتاج إلى معلومات إضافية. يرجى الإجابة عن الأسئلة التالية. في حالة الخطر، اتصل بالإسعاف ({_N['ar']}).",
         "darija": f"خصّنا شي معلومات زايدة. جاوب عافاك على هاد الأسئلة. إلا كان شي خطر، عيّط للإسعاف ({_N['darija']}).",
     },
     ClassificationStatus.OUT_OF_SCOPE: {
         "fr": f"Cette situation ne fait pas partie des situations prises en charge par ce prototype. En cas d'urgence, appelez les secours ({_N['fr']}).",
+        "en": f"This situation is not one of those covered by this prototype. In an emergency, call the emergency services ({_N['en']}).",
         "ar": f"هذه الحالة غير مشمولة في هذا النموذج الأولي. في حالة الطوارئ، اتصل بالإسعاف ({_N['ar']}).",
         "darija": f"هاد الحالة ما داخلاش فهاد النموذج التجريبي. إلا كانت حالة مستعجلة، عيّط للإسعاف ({_N['darija']}).",
     },
     ClassificationStatus.TECHNICAL_FAILURE: {
         "fr": f"Le service d'analyse est momentanément indisponible. En cas d'urgence, appelez immédiatement les secours ({_N['fr']}).",
+        "en": f"The analysis service is temporarily unavailable. In an emergency, call the emergency services immediately ({_N['en']}).",
         "ar": f"خدمة التحليل غير متاحة حالياً. في حالة الطوارئ، اتصل فوراً بالإسعاف ({_N['ar']}).",
         "darija": f"الخدمة ما خدّاماش دابا. إلا كانت حالة مستعجلة، عيّط دغيا للإسعاف ({_N['darija']}).",
     },
@@ -61,16 +67,19 @@ USER_MESSAGES: dict[ClassificationStatus, dict[ContentLang, str]] = {
 FIELD_QUESTIONS: dict[ObservationField, dict[ContentLang, str]] = {
     ObservationField.CONSCIOUSNESS: {
         "fr": "La personne répond-elle quand on lui parle ?",
+        "en": "Does the person respond when you speak to them?",
         "ar": "هل يستجيب الشخص عند التحدث إليه؟",
         "darija": "واش الشخص كيجاوب ملي كتهضر معاه؟",
     },
     ObservationField.BREATHING: {
         "fr": "La personne respire-t-elle normalement ?",
+        "en": "Is the person breathing normally?",
         "ar": "هل يتنفس الشخص بشكل طبيعي؟",
         "darija": "واش الشخص كيتنفس مزيان؟",
     },
     ObservationField.EXTERNAL_BLEEDING: {
         "fr": "Voyez-vous un saignement ?",
+        "en": "Can you see any bleeding?",
         "ar": "هل يوجد نزيف ظاهر؟",
         "darija": "واش كاين شي دم كيسيل؟",
     },
@@ -78,29 +87,33 @@ FIELD_QUESTIONS: dict[ObservationField, dict[ContentLang, str]] = {
 
 GENERAL_QUESTION: dict[ContentLang, str] = {
     "fr": "Pouvez-vous décrire ce qui arrive à la personne ?",
+    "en": "Can you describe what is happening to the person?",
     "ar": "هل يمكنك وصف ما يحدث للشخص؟",
     "darija": "واش تقدر توصف لينا شنو واقع للشخص؟",
 }
 
 CONTRADICTION_QUESTION: dict[ContentLang, str] = {
     "fr": "Certaines informations semblent contradictoires. Pouvez-vous préciser l'état actuel de la personne ?",
+    "en": "Some of the information seems contradictory. Can you clarify how the person is right now?",
     "ar": "بعض المعلومات تبدو متناقضة. هل يمكنك توضيح الحالة الحالية للشخص؟",
     "darija": "كاين شي معلومات متناقضين. واش تقدر توضح لينا كيفاش داير الشخص دابا؟",
 }
 
 
-def content_language(language: DetectedLanguage) -> ContentLang:
-    if language is DetectedLanguage.AR:
-        return "ar"
-    if language is DetectedLanguage.DARIJA:
-        return "darija"
-    return "fr"
+def content_language(
+    language: DetectedLanguage, response_language: ResponseLanguage | None = None
+) -> ResponseLanguage:
+    """The language asked by the client, or else that of the message (French when mixed or unknown)."""
+    if response_language is not None:
+        return response_language
+    if language in {DetectedLanguage.EN, DetectedLanguage.AR, DetectedLanguage.DARIJA}:
+        return ResponseLanguage(language.value)
+    return ResponseLanguage.FR
 
 
-def clarification_questions(decision: RuleDecision, language: DetectedLanguage) -> tuple[str, ...]:
+def clarification_questions(decision: RuleDecision, lang: ContentLang) -> tuple[str, ...]:
     if not decision.requires_clarification:
         return ()
-    lang = content_language(language)
     questions: list[str] = []
     if decision.fallback_reason is FallbackReason.CONTRADICTORY_INFORMATION:
         questions.append(CONTRADICTION_QUESTION[lang])
@@ -116,7 +129,9 @@ def outcome_from_decision(
     language: DetectedLanguage,
     prompt_version: str,
     extra_warnings: tuple[ValidationWarning, ...] = (),
+    response_language: ResponseLanguage | None = None,
 ) -> ClassificationOutcome:
+    lang = content_language(language, response_language)
     warnings = tuple(dict.fromkeys((*extra_warnings, *decision.warnings)))
     return ClassificationOutcome(
         status=decision.status,
@@ -126,11 +141,12 @@ def outcome_from_decision(
         observations=observations,
         missing_information=decision.missing_information,
         requires_clarification=decision.requires_clarification,
-        clarification_questions=clarification_questions(decision, language),
+        clarification_questions=clarification_questions(decision, lang),
         fallback_reason=decision.fallback_reason,
-        user_message=USER_MESSAGES[decision.status][content_language(language)],
+        user_message=USER_MESSAGES[decision.status][lang],
         warnings=warnings,
         prompt_version=prompt_version,
+        response_language=lang,
     )
 
 
@@ -139,6 +155,7 @@ def technical_failure_outcome(
     language: DetectedLanguage,
     prompt_version: str,
     warnings: tuple[ValidationWarning, ...] = (),
+    response_language: ResponseLanguage | None = None,
 ) -> ClassificationOutcome:
     """Fallback for technical failures: no category is forced, nothing is invented."""
     if reason not in {
@@ -147,14 +164,16 @@ def technical_failure_outcome(
         FallbackReason.INFERENCE_UNAVAILABLE,
     }:
         raise ValueError(f"{reason} is not a technical failure reason")
+    lang = content_language(language, response_language)
     return ClassificationOutcome(
         status=ClassificationStatus.TECHNICAL_FAILURE,
         language=language,
         emergency_type=EmergencyType.UNDETERMINED,
         observations=Observations(),
         requires_clarification=False,
-        user_message=USER_MESSAGES[ClassificationStatus.TECHNICAL_FAILURE][content_language(language)],
+        user_message=USER_MESSAGES[ClassificationStatus.TECHNICAL_FAILURE][lang],
         prompt_version=prompt_version,
         fallback_reason=reason,
         warnings=warnings,
+        response_language=lang,
     )

@@ -10,12 +10,12 @@ def test_valid_request_defaults_to_auto_language():
     assert req.language is RequestLanguage.AUTO
 
 
-@pytest.mark.parametrize("language", ["fr", "ar", "darija", "auto"])
+@pytest.mark.parametrize("language", ["fr", "en", "ar", "darija", "auto"])
 def test_supported_languages(language):
     assert ClassificationRequest(message="test", language=language).language.value == language
 
 
-@pytest.mark.parametrize("language", ["en", "es", "FR ", "", None, 3])
+@pytest.mark.parametrize("language", ["es", "es", "FR ", "", None, 3])
 def test_unsupported_language_rejected(language):
     with pytest.raises(ValidationError):
         ClassificationRequest(message="test", language=language)

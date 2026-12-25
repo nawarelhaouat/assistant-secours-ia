@@ -88,6 +88,7 @@ The defaults in `.env` work as is. The variables you are most likely to change:
 | Variable | Default | When to change it |
 |---|---|---|
 | `API_PORT` | `8000` | port 8000 already used on your machine |
+| `LLM_PROVIDER` | `ollama` | `groq` to classify online, see [model-selection.md](model-selection.md#using-groq-instead-of-the-local-model-optional) |
 | `OLLAMA_MODEL` | `qwen2.5:7b` | `qwen2.5:3b` on an 8 GB machine, `qwen2.5:14b` on a GPU machine |
 | `OLLAMA_INFERENCE_TIMEOUT_S` | `180` | slow machine: raise it if you get `inference_timeout` |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | only used by options B (overridden by Compose) and C |
@@ -281,7 +282,8 @@ Content-Type: application/json
 | Field | Required | Values |
 |---|---|---|
 | `message` | yes | text, not empty, up to 1000 characters by default |
-| `language` | no | `auto` (default), `fr`, `ar`, `darija` |
+| `language` | no | language of the message: `auto` (default), `fr`, `en`, `ar`, `darija` |
+| `response_language` | no | language of the reply texts: `fr`, `en`, `ar`, `darija` (default: that of the message) |
 
 No other field is accepted. Each request is independent: Sprint 1 keeps no conversation state.
 
@@ -405,7 +407,7 @@ How to read it:
 | Field | Meaning |
 |---|---|
 | `status` | what kind of answer this is (see the table below) |
-| `language` | language used for the questions and message: `fr`, `ar`, `darija`, `mixed` (questions in French), `unknown` |
+| `language` | language of the message: `fr`, `en`, `ar`, `darija`, `mixed`, `unknown` (reply texts are in French for the last two, unless `response_language` is sent) |
 | `emergency_type` | potential category; **not a diagnosis** |
 | `candidate_types` | other plausible categories when the situation is ambiguous or contradictory |
 | `observations.consciousness / breathing / external_bleeding` | stated facts; `unknown` means *not said*, never *no* |
@@ -466,7 +468,7 @@ On a technical failure, the category is `undetermined` and every observation is 
 {
   "error": {
     "code": "unsupported_language",
-    "message": "Unsupported language. Allowed values: fr, ar, darija, auto.",
+    "message": "Unsupported language. Allowed values: fr, en, ar, darija (and auto for the message).",
     "details": [{"field": "language", "issue": "enum"}]
   },
   "request_id": "..."
@@ -477,7 +479,7 @@ On a technical failure, the category is `undetermined` and every observation is 
 |---|---|
 | `invalid_json` | body is not valid JSON |
 | `invalid_request` | missing `message`, wrong type, empty or whitespace-only message |
-| `unsupported_language` | `language` is not `fr`, `ar`, `darija` or `auto` |
+| `unsupported_language` | `language` or `response_language` is not an allowed value |
 | `unexpected_field` | an extra field was sent |
 | `message_too_long` | longer than `MAX_MESSAGE_LENGTH` |
 | `empty_message`, `message_without_text` | nothing readable after cleaning (only symbols or digits) |
@@ -578,7 +580,7 @@ Logs never contain the user's message (only its length and a short hash) or the 
 | API container restarts or is `unhealthy` | configuration error | `docker compose logs api` |
 | port 8000 already in use | another program | set `API_PORT=8010` in `.env`, then `docker compose up -d` |
 | garbled accents or Arabic in PowerShell | PowerShell 5.1 encoding | send UTF-8 bytes (section 9.2) or use PowerShell 7 |
-| 422 `unexpected_field` | extra field in the body | send only `message` and `language` |
+| 422 `unexpected_field` | extra field in the body | send only `message`, `language` and `response_language` |
 | `ModuleNotFoundError: No module named 'app'` when running tests or uvicorn | `PYTHONPATH` not set | `$env:PYTHONPATH = "api"` |
 
 ---

@@ -47,6 +47,6 @@ async def classify(
     request: Request,
     service: Annotated[ClassificationService, Depends(get_classification_service)],
 ) -> JSONResponse:
-    outcome = await service.classify(payload.message, payload.language)
+    outcome = await service.classify(payload.message, payload.language, payload.response_language)
     body = ClassificationResponse.from_outcome(outcome, request_id=request.state.request_id)
     return JSONResponse(status_code=http_status_for(outcome), content=body.model_dump(mode="json"))
