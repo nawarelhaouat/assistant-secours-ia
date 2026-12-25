@@ -121,6 +121,34 @@ _FRENCH = {
     "brûlé",
     "brule",
 }
+_ENGLISH = {
+    "the",
+    "is",
+    "isn't",
+    "are",
+    "was",
+    "he",
+    "she",
+    "my",
+    "his",
+    "her",
+    "i",
+    "it",
+    "and",
+    "not",
+    "can't",
+    "cannot",
+    "doesn't",
+    "has",
+    "with",
+    "from",
+    "someone",
+    "breathing",
+    "bleeding",
+    "fell",
+    "unconscious",
+    "help",
+}
 _ARABIZI = {
     "wach",
     "wech",
@@ -169,7 +197,7 @@ _DARIJA_AR_PATTERN = re.compile(r"(^|\s)(ك|ت)[يت][؀-ۿ]{2,}|(^|\s)ما[؀-�
 
 
 def _tokens(text: str) -> list[str]:
-    return [t.casefold() for t in _WORD.findall(text)]
+    return [t.casefold() for t in _WORD.findall(text.replace("’", "'"))]
 
 
 def detect_language(text: str) -> DetectedLanguage:
@@ -186,6 +214,7 @@ def detect_language(text: str) -> DetectedLanguage:
     darija_ar = sum(t in _DARIJA_AR for t in tokens) + len(_DARIJA_AR_PATTERN.findall(text))
     msa = sum(t in _MSA for t in tokens)
     french = sum(t in _FRENCH for t in tokens)
+    english = sum(t in _ENGLISH for t in tokens)
     arabizi = sum(t in _ARABIZI for t in tokens) + len(_ARABIZI_PATTERN.findall(lowered))
 
     has_arabic = arabic_letters / total >= 0.15
@@ -194,7 +223,9 @@ def detect_language(text: str) -> DetectedLanguage:
         return DetectedLanguage.MIXED
     if has_arabic:
         return DetectedLanguage.DARIJA if darija_ar > 0 and darija_ar >= msa / 2 else DetectedLanguage.AR
-    # Latin script: French, Darija in Latin script (Arabizi), or both.
+    # Latin script: English, French, Darija in Latin script (Arabizi), or a mix.
+    if english > max(french, arabizi):
+        return DetectedLanguage.EN
     if french >= 2 and arabizi >= 2:
         return DetectedLanguage.MIXED
     if arabizi > french:
@@ -209,9 +240,15 @@ def resolve_language(
     model_detected: DetectedLanguage | None,
     heuristic: DetectedLanguage,
 ) -> DetectedLanguage:
-    """Explicit client choice wins; otherwise model detection, then the heuristic."""
+    """Explicit client choice wins; otherwise model detection, then the heuristic.
+
+    English is the exception: the prompt does not list it as a possible value, so
+    the heuristic is trusted over the model.
+    """
     if requested is not RequestLanguage.AUTO:
         return DetectedLanguage(requested.value)
+    if heuristic is DetectedLanguage.EN:
+        return heuristic
     if model_detected is not None and model_detected is not DetectedLanguage.UNKNOWN:
         return model_detected
     return heuristic
@@ -219,8 +256,8 @@ def resolve_language(
 
 def script_conflicts(requested: RequestLanguage, heuristic: DetectedLanguage) -> bool:
     """True when the declared language is clearly incompatible with the message script."""
-    if requested is RequestLanguage.FR:
+    if requested in {RequestLanguage.FR, RequestLanguage.EN}:
         return heuristic in {DetectedLanguage.AR}
     if requested is RequestLanguage.AR:
-        return heuristic in {DetectedLanguage.FR}
+        return heuristic in {DetectedLanguage.FR, DetectedLanguage.EN}
     return False

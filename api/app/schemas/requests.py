@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 
-from app.domain.emergencies.enums import RequestLanguage
+from app.domain.emergencies.enums import RequestLanguage, ResponseLanguage
 
 # Hard upper bound applied at schema level. The operational limit
 # (MAX_MESSAGE_LENGTH) is enforced by the input guardrail.
@@ -30,7 +30,14 @@ class ClassificationRequest(BaseModel):
     )
     language: RequestLanguage = Field(
         default=RequestLanguage.AUTO,
-        description="Language of the message: fr, ar, darija or auto (detection).",
+        description="Language of the message: fr, en, ar, darija or auto (detection).",
+    )
+    response_language: ResponseLanguage | None = Field(
+        default=None,
+        description=(
+            "Language of the predefined texts in the response: fr, en, ar or darija. "
+            "By default they follow the language of the message."
+        ),
     )
 
     @field_validator("message")

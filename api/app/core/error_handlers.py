@@ -19,7 +19,9 @@ logger = logging.getLogger(__name__)
 
 _MESSAGES = {
     "invalid_json": "The request body is not valid JSON.",
-    "unsupported_language": "Unsupported language. Allowed values: fr, ar, darija, auto.",
+    "unsupported_language": (
+        "Unsupported language. Allowed values: fr, en, ar, darija (and auto for the message)."
+    ),
     "message_too_long": "The message is too long.",
     "unexpected_field": "The request contains unexpected fields.",
     "invalid_request": "The request does not match the expected schema.",
@@ -40,12 +42,15 @@ def _error(
     return JSONResponse(status_code=status, content=body.model_dump(mode="json"))
 
 
+_LANGUAGE_FIELDS = {("language",), ("response_language",)}
+
+
 def _validation_code(errors: list[dict]) -> str:
     types = {e.get("type") for e in errors}
     fields = {tuple(e.get("loc", ()))[-1:] for e in errors}
     if "json_invalid" in types:
         return "invalid_json"
-    if any(e.get("type") == "enum" and tuple(e.get("loc", ()))[-1:] == ("language",) for e in errors):
+    if any(e.get("type") == "enum" and tuple(e.get("loc", ()))[-1:] in _LANGUAGE_FIELDS for e in errors):
         return "unsupported_language"
     if "string_too_long" in types and ("message",) in fields:
         return "message_too_long"

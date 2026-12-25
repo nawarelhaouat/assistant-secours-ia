@@ -1,12 +1,22 @@
 // Mirrors AssistanceResponse in api/app/schemas/responses.py.
 
-export type RequestLanguage = "auto" | "fr" | "ar" | "darija";
+export type RequestLanguage = "auto" | "fr" | "en" | "ar" | "darija";
 
 export type ClassificationStatus =
   | "classified"
   | "clarification_required"
   | "out_of_scope"
   | "technical_failure";
+
+export type EmergencyType =
+  | "cardiac_arrest"
+  | "choking"
+  | "external_bleeding"
+  | "burn"
+  | "unconsciousness"
+  | "suspected_stroke"
+  | "out_of_scope"
+  | "undetermined";
 
 export type ProtocolStatus = "found" | "not_applicable" | "not_found" | "unavailable";
 
@@ -34,7 +44,7 @@ export interface AssistanceResponse {
   request_id: string;
   status: ClassificationStatus;
   language: string;
-  emergency_type: string;
+  emergency_type: EmergencyType;
   candidate_types: string[];
   observations: Record<string, string | null | unknown>;
   missing_information: string[];
@@ -52,11 +62,13 @@ export interface AssistanceResponse {
 
 // Conversations kept by the frontend (the API is stateless).
 
+export type ErrorCode = "unreachable" | "rejected" | "unexpected";
+
 export type Message =
   // payload: what was really sent to the API (previous description included), reused by "Réessayer".
   | { id: string; at: number; role: "user"; text: string; combined: boolean; payload: string }
   | { id: string; at: number; role: "bot"; response: AssistanceResponse }
-  | { id: string; at: number; role: "error"; text: string };
+  | { id: string; at: number; role: "error"; code: ErrorCode; detail?: string };
 
 export interface Conversation {
   id: string;

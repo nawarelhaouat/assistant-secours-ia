@@ -38,6 +38,7 @@ def test_technical_failure_rejects_non_technical_reason():
     ("language", "key"),
     [
         (DetectedLanguage.FR, "fr"),
+        (DetectedLanguage.EN, "en"),
         (DetectedLanguage.AR, "ar"),
         (DetectedLanguage.DARIJA, "darija"),
         (DetectedLanguage.MIXED, "fr"),
@@ -50,7 +51,7 @@ def test_content_language(language, key):
 
 def test_clarification_questions_are_predefined_and_localized():
     decision = decide(EmergencyType.UNDETERMINED, [], Observations())
-    questions = fallback.clarification_questions(decision, DetectedLanguage.DARIJA)
+    questions = fallback.clarification_questions(decision, "darija")
     assert questions[0] == fallback.GENERAL_QUESTION["darija"]
     assert len(questions) == 4  # general + consciousness, breathing, bleeding
 
@@ -60,14 +61,14 @@ def test_no_questions_when_classified():
 
     obs = Observations(consciousness=Consciousness.UNCONSCIOUS, breathing=Breathing.NORMAL)
     decision = decide(EmergencyType.UNCONSCIOUSNESS, [], obs)
-    assert fallback.clarification_questions(decision, DetectedLanguage.FR) == ()
+    assert fallback.clarification_questions(decision, "fr") == ()
 
 
 def test_all_content_exists_for_every_language():
     for messages in fallback.USER_MESSAGES.values():
-        assert set(messages) == {"fr", "ar", "darija"}
+        assert set(messages) == {"fr", "en", "ar", "darija"}
     for questions in fallback.FIELD_QUESTIONS.values():
-        assert set(questions) == {"fr", "ar", "darija"}
+        assert set(questions) == {"fr", "en", "ar", "darija"}
     assert set(fallback.USER_MESSAGES) == set(ClassificationStatus)
 
 

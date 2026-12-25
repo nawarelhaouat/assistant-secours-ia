@@ -76,18 +76,29 @@ class ObservationField(StrEnum):
 
 
 class RequestLanguage(StrEnum):
-    """Language identifiers accepted in requests."""
+    """Language of the message, accepted in requests."""
 
     FR = "fr"
+    EN = "en"
     AR = "ar"
     DARIJA = "darija"
     AUTO = "auto"
+
+
+class ResponseLanguage(StrEnum):
+    """Language of the predefined texts returned to the user (the interface language)."""
+
+    FR = "fr"
+    EN = "en"
+    AR = "ar"
+    DARIJA = "darija"
 
 
 class DetectedLanguage(StrEnum):
     """Language identifiers produced by detection."""
 
     FR = "fr"
+    EN = "en"
     AR = "ar"
     DARIJA = "darija"
     MIXED = "mixed"

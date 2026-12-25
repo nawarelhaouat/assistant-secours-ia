@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import orbSmall from "../assets/orb-small.webp";
 import { responseText, time } from "../format";
+import { useI18n } from "../i18n";
 import type { AssistanceResponse, Conversation } from "../types";
 import { BotMessage } from "./BotMessage";
 import { CheckIcon, CopyIcon, RetryIcon } from "./Icons";
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function ChatView({ conversation, loading, onRetry }: Props) {
+  const { t, dates } = useI18n();
   const { messages } = conversation;
   const last = messages.at(-1);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -30,7 +32,7 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
 
   return (
     <div className="chat" ref={scrollerRef}>
-      <div className="chat-column" role="log" aria-label="Conversation">
+      <div className="chat-column" role="log" aria-label={t.nav.conversation}>
         {messages.map((m) => (
           <div key={m.id} ref={m === last ? lastRef : undefined} className={`message ${m.role}`}>
             {m.role === "user" && (
@@ -39,8 +41,8 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
                   {m.text}
                 </p>
                 <span className="meta">
-                  {m.combined && "Envoyé avec votre description précédente · "}
-                  {time(m.at)}
+                  {m.combined && `${t.chat.combined} · `}
+                  {time(m.at, dates)}
                 </span>
               </>
             )}
@@ -50,7 +52,7 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
                 <div className="bot-body">
                   <BotMessage response={m.response} />
                   <div className="meta bot-meta">
-                    <span>{time(m.at)}</span>
+                    <span>{time(m.at, dates)}</span>
                     <CopyButton response={m.response} />
                   </div>
                 </div>
@@ -58,7 +60,10 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
             )}
             {m.role === "error" && (
               <>
-                <p>{m.text}</p>
+                <p>
+                  {t.chat.errors[m.code] ?? t.chat.errors.unexpected}
+                  {m.detail && <bdi> ({m.detail})</bdi>}
+                </p>
                 {m === last && !loading && <RetryButton onRetry={onRetry} />}
               </>
             )}
@@ -67,7 +72,7 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
 
         {last?.role === "user" && !loading && (
           <div className="message error">
-            <p>L'analyse a été interrompue avant la réponse.</p>
+            <p>{t.chat.interrupted}</p>
             <RetryButton onRetry={onRetry} />
           </div>
         )}
@@ -76,7 +81,7 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
           <div className="message bot loading" role="status">
             <Avatar />
             <span className="spinner" aria-hidden="true" />
-            Analyse en cours (environ 25 s sur CPU)…
+            {t.chat.loading}
           </div>
         )}
       </div>
@@ -89,15 +94,17 @@ function Avatar() {
 }
 
 function RetryButton({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n();
   return (
     <button type="button" className="quiet" onClick={onRetry}>
       <RetryIcon size={16} />
-      Réessayer
+      {t.chat.retry}
     </button>
   );
 }
 
 function CopyButton({ response }: { response: AssistanceResponse }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -107,13 +114,14 @@ function CopyButton({ response }: { response: AssistanceResponse }) {
 
   // The clipboard only exists on https and localhost.
   if (!navigator.clipboard) return null;
+  const label = copied ? t.chat.copied : t.chat.copy;
   return (
     <button
       type="button"
       className="icon-button"
-      aria-label={copied ? "Réponse copiée" : "Copier la réponse"}
-      title={copied ? "Réponse copiée" : "Copier la réponse"}
-      onClick={() => navigator.clipboard.writeText(responseText(response)).then(() => setCopied(true), () => {})}
+      aria-label={label}
+      title={label}
+      onClick={() => navigator.clipboard.writeText(responseText(response, t)).then(() => setCopied(true), () => {})}
     >
       {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
     </button>

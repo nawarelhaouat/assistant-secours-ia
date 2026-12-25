@@ -31,6 +31,12 @@ l'API (`VITE_API_TARGET`) : pas de configuration CORS nécessaire.
   C'est le seul fichier à remplacer quand il y aura des comptes utilisateurs.
 * `src/theme.ts` : mode clair ou sombre. Suit le système, puis le choix fait avec
   le bouton de la barre latérale.
+* `src/i18n/` : l'interface en français, anglais, arabe et darija (droite à gauche
+  pour les deux derniers). Un fichier par langue, `fr.ts` sert de référence : une
+  clé oubliée dans une autre langue bloque la compilation. La langue choisie est
+  envoyée à l'API (`response_language`), qui répond avec ses textes prédéfinis dans
+  cette langue. La fiche de protocole reste en français, mot pour mot.
+* `src/components/Dropdown.tsx` : liste déroulante aux couleurs de l'application.
 * `src/App.tsx` et `src/components/` : barre latérale avec trois pages,
   Conversation, Historique et Paramètres (l'équipe du projet).
 * `src/components/BotMessage.tsx` : statut, catégorie, message prédéfini, questions,
@@ -39,4 +45,4 @@ l'API (`VITE_API_TARGET`) : pas de configuration CORS nécessaire.
 * `src/styles.css` : couleurs des deux thèmes en haut, tailles d'écran en bas.
 
 Le texte du protocole n'est jamais modifié par le frontend ni par le LLM.
-La police Figtree est incluse dans `src/assets/fonts` (licence OFL).
+Les polices Figtree et Readex Pro (arabe) sont incluses dans `src/assets/fonts` (licence OFL).

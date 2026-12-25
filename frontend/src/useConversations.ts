@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, assist } from "./api";
+import type { InterfaceLanguage } from "./i18n";
 import { loadState, saveState } from "./storage";
 import type { Conversation, Message, RequestLanguage } from "./types";
 
@@ -9,7 +10,8 @@ export const MAX_LENGTH = 1000;
 // crypto.randomUUID is missing when the page is opened over plain http on a LAN address.
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
-export function useConversations() {
+/** responseLanguage: the interface language, used by the API for its answers. */
+export function useConversations(responseLanguage: InterfaceLanguage) {
   const [state, setState] = useState(loadState);
   // Conversations waiting for an answer. Not saved: a reload cancels the request.
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
@@ -32,12 +34,12 @@ export function useConversations() {
       let message: Message;
       let context: string | null | undefined;
       try {
-        const response = await assist(payload, language);
+        const response = await assist(payload, language, responseLanguage);
         message = { id: newId(), at: Date.now(), role: "bot", response };
         context = response.status === "clarification_required" ? payload : null;
       } catch (err) {
-        const text = err instanceof ApiError ? err.message : "Erreur inattendue.";
-        message = { id: newId(), at: Date.now(), role: "error", text };
+        const { code, detail } = err instanceof ApiError ? err : { code: "unexpected" as const, detail: undefined };
+        message = { id: newId(), at: Date.now(), role: "error", code, detail };
       }
       update(id, (c) => ({
         ...c,
@@ -51,7 +53,7 @@ export function useConversations() {
         return next;
       });
     },
-    [update],
+    [responseLanguage, update],
   );
 
   const send = useCallback(

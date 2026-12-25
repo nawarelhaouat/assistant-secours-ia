@@ -50,7 +50,7 @@ export const PlusIcon = icon(<path d="M12 5.500v13M5.5 12h13" />);
 export const PhoneIcon = icon(
   <path d="M8.6 4H6a2 2 0 0 0-2 2.200A15.5 15.5 0 0 0 17.8 20a2 2 0 0 0 2.2-2v-2.600l-4.3-1.7-1.8 1.900a12 12 0 0 1-5.5-5.500l1.9-1.800L8.6 4Z" />,
 );
-export const SendIcon = icon(<path d="M20 4 3.8 9.800l6.7 3.700L20 4Zm0 0-5.8 16.2-3.7-6.7" />);
+export const SendIcon = icon(<path className="flip-rtl" d="M20 4 3.8 9.800l6.7 3.700L20 4Zm0 0-5.8 16.2-3.7-6.7" />);
 export const GlobeIcon = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />
@@ -62,6 +62,10 @@ export const CopyIcon = icon(
     <rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3" />
     <path d="M15.5 8.500V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5.500a3 3 0 0 0 3 3h1.5" />
   </>,
+);
+export const ChevronIcon = icon(<path d="m6 9.5 6 6 6-6" />);
+export const TranslateIcon = icon(
+  <path d="M3.5 6.5h10M8.5 4v2.500M11.5 6.500c-.8 3.7-3.5 6.6-7 8M5.8 9.500c1.2 2.3 3 4 5.2 5M12.5 20l4-9.5 4 9.500M13.8 17h5.4" />,
 );
 export const CheckIcon = icon(<path d="m5 12.5 4.5 4.500L19 7.5" />);
 export const TrashIcon = icon(

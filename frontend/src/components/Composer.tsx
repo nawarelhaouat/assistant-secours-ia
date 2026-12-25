@@ -1,8 +1,9 @@
 import type { FormEvent, RefObject } from "react";
-import { LANGUAGE_OPTIONS } from "../labels";
+import { LANGUAGES, useI18n } from "../i18n";
 import type { RequestLanguage } from "../types";
 import { MAX_LENGTH } from "../useConversations";
-import { GlobeIcon, SendIcon } from "./Icons";
+import { Dropdown } from "./Dropdown";
+import { ChevronIcon, GlobeIcon, SendIcon } from "./Icons";
 
 interface Props {
   inputRef: RefObject<HTMLTextAreaElement | null>;
@@ -16,6 +17,9 @@ interface Props {
 }
 
 export function Composer({ inputRef, value, onChange, onSend, language, onLanguage, loading, answering }: Props) {
+  const { t } = useI18n();
+  const languages = [{ value: "auto" as const, label: t.composer.auto }, ...LANGUAGES];
+
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     onSend();
@@ -27,12 +31,13 @@ export function Composer({ inputRef, value, onChange, onSend, language, onLangua
         <div className="composer-inner">
           <textarea
             ref={inputRef}
-            dir="auto"
+            // Empty: the placeholder follows the interface. Otherwise the text decides.
+            dir={value ? "auto" : undefined}
             rows={2}
             value={value}
             maxLength={MAX_LENGTH}
-            aria-label={answering ? "Votre réponse" : "Description de la situation"}
-            placeholder={answering ? "Répondez à la question ci-dessus…" : "Décrivez la situation…"}
+            aria-label={answering ? t.composer.answerLabel : t.composer.describeLabel}
+            placeholder={answering ? t.composer.answer : t.composer.describe}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -42,20 +47,18 @@ export function Composer({ inputRef, value, onChange, onSend, language, onLangua
             }}
           />
           <div className="composer-row">
-            <label className="language">
+            <Dropdown
+              className="message-language"
+              buttonClassName="language"
+              label={t.composer.messageLanguage}
+              value={language}
+              options={languages}
+              onChange={onLanguage}
+            >
               <GlobeIcon size={17} />
-              <select
-                aria-label="Langue du message"
-                value={language}
-                onChange={(e) => onLanguage(e.target.value as RequestLanguage)}
-              >
-                {LANGUAGE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <span>{languages.find((o) => o.value === language)?.label}</span>
+              <ChevronIcon size={15} />
+            </Dropdown>
             {value.length >= MAX_LENGTH * 0.8 && (
               <span className="counter">
                 {value.length} / {MAX_LENGTH}
@@ -63,13 +66,13 @@ export function Composer({ inputRef, value, onChange, onSend, language, onLangua
             )}
             <button type="submit" className="send" disabled={loading || !value.trim()}>
               <SendIcon size={17} />
-              Envoyer
+              {t.composer.send}
             </button>
           </div>
         </div>
       </form>
       <p className="disclaimer">
-        Urgence réelle : appelez d'abord les secours. Prototype académique ENSA, non validé médicalement.
+        {t.composer.disclaimer}
       </p>
     </div>
   );

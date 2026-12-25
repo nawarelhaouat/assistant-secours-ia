@@ -39,11 +39,16 @@ _NUMBER_WORDS: dict[int, tuple[str, ...]] = {
         "واحد",
         "wa7ed",
         "wahed",
+        "one person",
+        "someone",
+        "a man",
+        "a woman",
+        "a child",
     ),
-    2: ("deux", "2", "اثنان", "اثنين", "جوج", "زوج", "jouj", "jooj", "zouj"),
-    3: ("trois", "3", "ثلاثة", "ثلاث", "تلاتة", "تلاثة", "tlata", "tlate"),
-    4: ("quatre", "4", "أربعة", "اربعة", "ربعة", "reb3a", "rb3a"),
-    5: ("cinq", "5", "خمسة", "خمسه", "khamsa"),
+    2: ("deux", "two", "2", "اثنان", "اثنين", "جوج", "زوج", "jouj", "jooj", "zouj"),
+    3: ("trois", "three", "3", "ثلاثة", "ثلاث", "تلاتة", "تلاثة", "tlata", "tlate"),
+    4: ("quatre", "four", "4", "أربعة", "اربعة", "ربعة", "reb3a", "rb3a"),
+    5: ("cinq", "five", "5", "خمسة", "خمسه", "khamsa"),
 }
 
 

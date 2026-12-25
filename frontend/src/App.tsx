@@ -6,6 +6,7 @@ import { SettingsView } from "./components/SettingsView";
 import { Sidebar } from "./components/Sidebar";
 import { Topbar } from "./components/Topbar";
 import { Welcome } from "./components/Welcome";
+import { useI18n } from "./i18n";
 import { useTheme } from "./theme";
 import type { RequestLanguage } from "./types";
 import { useConversations } from "./useConversations";
@@ -13,8 +14,9 @@ import { useView } from "./useView";
 
 export default function App() {
   const [view, goTo] = useView();
+  const { language: interfaceLanguage } = useI18n();
   const [theme, toggleTheme] = useTheme();
-  const { conversations, active, pending, send, retry, open, remove, clear } = useConversations();
+  const { conversations, active, pending, send, retry, open, remove, clear } = useConversations(interfaceLanguage);
   const [input, setInput] = useState("");
   const [language, setLanguage] = useState<RequestLanguage>("auto");
   const inputRef = useRef<HTMLTextAreaElement>(null);

@@ -12,17 +12,42 @@ from app.domain.emergencies.enums import (
     EmergencyType,
     FallbackReason,
     ObservationField,
+    ResponseLanguage,
     ValidationWarning,
 )
 from app.domain.emergencies.models import ClassificationOutcome
 from app.orchestration.assistance import AssistanceOutcome, ProtocolStatus
 from app.schemas.observations import Observations
 
-DISCLAIMER = "Prototype académique non validé médicalement. Ne remplace pas les services d'urgence."
-PROTOCOL_NOTICE = (
-    "Texte cité tel quel depuis des référentiels français de premiers secours. "
-    "Les numéros d'urgence qui y figurent sont ceux de la France : au Maroc, utilisez les numéros locaux."
-)
+DISCLAIMERS: dict[ResponseLanguage, str] = {
+    ResponseLanguage.FR: (
+        "Prototype académique non validé médicalement. Ne remplace pas les services d'urgence."
+    ),
+    ResponseLanguage.EN: (
+        "Academic prototype, not medically validated. It does not replace the emergency services."
+    ),
+    ResponseLanguage.AR: "نموذج أكاديمي أولي غير مصادق عليه طبياً. لا يعوّض خدمات الطوارئ.",
+    ResponseLanguage.DARIJA: "نموذج تجريبي ديال الدراسة، ما مصادقش عليه طبياً. ما كيعوّضش الإسعاف.",
+}
+# The fiche itself is never translated: it is quoted in French, as in the reference document.
+PROTOCOL_NOTICES: dict[ResponseLanguage, str] = {
+    ResponseLanguage.FR: (
+        "Texte cité tel quel depuis des référentiels français de premiers secours. "
+        "Les numéros d'urgence qui y figurent sont ceux de la France : au Maroc, utilisez les numéros locaux."
+    ),
+    ResponseLanguage.EN: (
+        "Quoted word for word, in French, from French first aid reference documents. "
+        "The emergency numbers in it are those of France: in Morocco, use the local numbers."
+    ),
+    ResponseLanguage.AR: (
+        "نص منقول حرفياً، بالفرنسية، من مراجع فرنسية للإسعافات الأولية. "
+        "أرقام الطوارئ الواردة فيه خاصة بفرنسا: في المغرب، استعمل الأرقام المحلية."
+    ),
+    ResponseLanguage.DARIJA: (
+        "هاد النص منقول كيفما هو، بالفرنسية، من مراجع فرنسية ديال الإسعافات الأولية. "
+        "نمرات الطوارئ اللي فيه ديال فرنسا: فالمغرب، استعمل النمرات المحلية."
+    ),
+}
 
 
 class ClassificationResponse(BaseModel):
@@ -45,7 +70,7 @@ class ClassificationResponse(BaseModel):
     user_message: str = Field(description="Predefined application message.")
     warnings: list[ValidationWarning]
     prompt_version: str
-    disclaimer: str = DISCLAIMER
+    disclaimer: str
 
     @classmethod
     def from_outcome(cls, outcome: ClassificationOutcome, request_id: str) -> ClassificationResponse:
@@ -63,6 +88,7 @@ class ClassificationResponse(BaseModel):
             user_message=outcome.user_message,
             warnings=list(outcome.warnings),
             prompt_version=outcome.prompt_version,
+            disclaimer=DISCLAIMERS[outcome.response_language],
         )
 
 
@@ -76,7 +102,7 @@ class ProtocolResponse(BaseModel):
     page_start: int
     page_end: int
     text: str
-    notice: str = PROTOCOL_NOTICE
+    notice: str
 
 
 class SourceReference(BaseModel):
@@ -110,6 +136,7 @@ class AssistanceResponse(ClassificationResponse):
                 page_start=fiche.page_start,
                 page_end=fiche.page_end,
                 text=fiche.text,
+                notice=PROTOCOL_NOTICES[outcome.classification.response_language],
             )
             if fiche
             else None

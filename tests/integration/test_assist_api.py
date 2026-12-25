@@ -1,6 +1,8 @@
 """/api/assist with mocked inference and retriever (no LLM, no Qdrant)."""
 
-from app.core.exceptions import VectorStoreError
+from app.core.exceptions import InferenceTimeoutError, VectorStoreError
+from app.domain.emergencies.enums import ClassificationStatus
+from app.guardrails.fallback import USER_MESSAGES
 from app.retrieval.retriever import Passage, ProtocolFiche, RetrievalResult
 from app.schemas.responses import AssistanceResponse
 from tests.conftest import finding, model_output
@@ -90,3 +92,38 @@ def test_missing_procedure_is_not_found(make_client):
 def test_classify_endpoint_is_unchanged(make_client):
     body = make_client(BLEEDING).post("/api/classify", json={"message": MESSAGE}).json()
     assert "protocol" not in body
+
+
+def test_response_language_sets_every_predefined_text_but_never_the_protocol(make_client):
+    retriever = FakeRetriever(RetrievalResult(MESSAGE, "external_bleeding", (PASSAGE,), FICHE))
+    client = make_client(BLEEDING, retriever=retriever)
+    bodies = {
+        lang: client.post(URL, json={"message": MESSAGE, "response_language": lang}).json()
+        for lang in ("fr", "en", "ar", "darija")
+    }
+    for lang, body in bodies.items():
+        assert body["language"] == "fr"  # still the language of the message
+        assert body["user_message"] == USER_MESSAGES[ClassificationStatus.CLASSIFIED][lang]
+        assert body["protocol"]["text"] == FICHE.text
+    assert len({b["protocol"]["notice"] for b in bodies.values()}) == 4
+    assert len({b["disclaimer"] for b in bodies.values()}) == 4
+
+
+def test_response_language_applies_to_technical_failures(make_client):
+    r = make_client(error=InferenceTimeoutError("slow")).post(
+        URL, json={"message": MESSAGE, "response_language": "en"}
+    )
+    assert r.status_code == 503
+    assert r.json()["user_message"] == USER_MESSAGES[ClassificationStatus.TECHNICAL_FAILURE]["en"]
+
+
+def test_english_message_gets_english_texts_by_default(make_client):
+    message = "He is unconscious and I don't know if he is breathing"
+    output = model_output(
+        language="unknown",
+        emergency_type="unconsciousness",
+        consciousness=finding("unconscious", "He is unconscious"),
+    )
+    body = make_client(output).post(URL, json={"message": message}).json()
+    assert body["language"] == "en"
+    assert body["clarification_questions"] == ["Is the person breathing normally?"]

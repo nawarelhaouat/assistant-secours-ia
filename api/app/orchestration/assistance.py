@@ -17,7 +17,12 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from app.core.exceptions import InferenceError, VectorStoreError
-from app.domain.emergencies.enums import SUPPORTED_EMERGENCIES, ClassificationStatus, RequestLanguage
+from app.domain.emergencies.enums import (
+    SUPPORTED_EMERGENCIES,
+    ClassificationStatus,
+    RequestLanguage,
+    ResponseLanguage,
+)
 from app.domain.emergencies.models import ClassificationOutcome
 from app.nlp.service import ClassificationService
 from app.retrieval.retriever import Passage, ProtocolFiche, ProtocolRetriever
@@ -45,8 +50,13 @@ class AssistanceService:
         self._classification = classification
         self._retriever = retriever
 
-    async def assist(self, message: str, language: RequestLanguage) -> AssistanceOutcome:
-        outcome = await self._classification.classify(message, language)
+    async def assist(
+        self,
+        message: str,
+        language: RequestLanguage,
+        response_language: ResponseLanguage | None = None,
+    ) -> AssistanceOutcome:
+        outcome = await self._classification.classify(message, language, response_language)
         if (
             outcome.status is not ClassificationStatus.CLASSIFIED
             or outcome.emergency_type not in SUPPORTED_EMERGENCIES

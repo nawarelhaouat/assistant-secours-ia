@@ -10,6 +10,7 @@ from app.domain.emergencies.enums import (
     EmergencyType,
     FallbackReason,
     ObservationField,
+    ResponseLanguage,
     ValidationWarning,
 )
 from app.schemas.observations import Observations
@@ -31,3 +32,5 @@ class ClassificationOutcome:
     clarification_questions: tuple[str, ...] = ()
     fallback_reason: FallbackReason | None = None
     warnings: tuple[ValidationWarning, ...] = field(default_factory=tuple)
+    # Language of user_message and clarification_questions.
+    response_language: ResponseLanguage = ResponseLanguage.FR

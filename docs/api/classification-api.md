@@ -42,7 +42,8 @@ No URL, model name or configuration value is exposed.
 | Field | Type | Required | Rules |
 |---|---|---|---|
 | `message` | string | yes | strict string, not empty/whitespace, at most `MAX_MESSAGE_LENGTH` characters after normalization (default 1000; schema hard cap 10 000), must contain letters |
-| `language` | string | no (default `auto`) | `fr`, `ar`, `darija`, `auto` |
+| `language` | string | no (default `auto`) | `fr`, `en`, `ar`, `darija`, `auto`: language of the message |
+| `response_language` | string | no | `fr`, `en`, `ar`, `darija`: language of the predefined texts in the response. By default they follow the message. |
 
 Unknown fields are rejected.
 
@@ -56,7 +57,7 @@ Unknown fields are rejected.
 |---|---|---|
 | `request_id` | string | Correlation id (same as `X-Request-ID`). |
 | `status` | enum | `classified`, `clarification_required`, `out_of_scope`, `technical_failure` |
-| `language` | enum | `fr`, `ar`, `darija`, `mixed`, `unknown`. Explicit request language wins; with `auto`, model detection then a deterministic heuristic. |
+| `language` | enum | language of the message: `fr`, `en`, `ar`, `darija`, `mixed`, `unknown`. Explicit request language wins; with `auto`, model detection then a deterministic heuristic. |
 | `emergency_type` | enum | see taxonomy. Potential category, not a diagnosis. |
 | `candidate_types` | enum[] | plausible categories when ambiguous or contradictory |
 | `observations` | object | see below |
@@ -122,7 +123,7 @@ On `technical_failure`, `emergency_type` is `undetermined` and every observation
 
 ```json
 {
-  "error": {"code": "unsupported_language", "message": "Unsupported language. Allowed values: fr, ar, darija, auto.",
+  "error": {"code": "unsupported_language", "message": "Unsupported language. Allowed values: fr, en, ar, darija (and auto for the message).",
             "details": [{"field": "language", "issue": "enum"}]},
   "request_id": "9f2c..."
 }
@@ -132,7 +133,7 @@ On `technical_failure`, `emergency_type` is `undetermined` and every observation
 |---|---|---|
 | `invalid_json` | 422 | body is not valid JSON |
 | `invalid_request` | 422 | missing field, wrong type, empty message, non-object body |
-| `unsupported_language` | 422 | language not in fr/ar/darija/auto |
+| `unsupported_language` | 422 | `language` or `response_language` not in the allowed values |
 | `unexpected_field` | 422 | unknown field in body |
 | `message_too_long` | 422 | over schema cap or `MAX_MESSAGE_LENGTH` |
 | `empty_message`, `message_without_text` | 422 | nothing readable after normalization |
