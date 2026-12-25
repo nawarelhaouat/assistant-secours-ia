@@ -49,3 +49,20 @@ export interface AssistanceResponse {
   protocol: Protocol | null;
   sources: SourceReference[];
 }
+
+// Conversations kept by the frontend (the API is stateless).
+
+export type Message =
+  // payload: what was really sent to the API (previous description included), reused by "Réessayer".
+  | { id: string; at: number; role: "user"; text: string; combined: boolean; payload: string }
+  | { id: string; at: number; role: "bot"; response: AssistanceResponse }
+  | { id: string; at: number; role: "error"; text: string };
+
+export interface Conversation {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  messages: Message[];
+  // Description to resend with the next message after a clarification question.
+  context: string | null;
+}

@@ -2,8 +2,24 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#fbf3f3" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Assistant Secours IA</title>
+    <script>
+      // Set before the first paint so the page never flashes in the wrong theme (see src/theme.ts).
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("secours:theme");
+        } catch (e) {}
+        var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

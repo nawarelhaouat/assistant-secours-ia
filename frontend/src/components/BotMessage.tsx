@@ -1,10 +1,7 @@
-import { EMERGENCY_LABELS, STATUS_LABELS } from "./labels";
+import { pages } from "../format";
+import { EMERGENCY_LABELS, STATUS_LABELS } from "../labels";
 import { ProtocolText } from "./ProtocolText";
-import type { AssistanceResponse } from "./types";
-
-function pages(start: number, end: number): string {
-  return start === end ? `p. ${start}` : `p. ${start}-${end}`;
-}
+import type { AssistanceResponse } from "../types";
 
 export function BotMessage({ response }: { response: AssistanceResponse }) {
   const { status, protocol } = response;
@@ -29,7 +26,7 @@ export function BotMessage({ response }: { response: AssistanceResponse }) {
 
       {protocol && (
         <section className="protocol">
-          <h3>Protocole : {protocol.section_title}</h3>
+          <h2>Protocole : {protocol.section_title}</h2>
           <ProtocolText text={protocol.text} />
           <p className="source">
             Source : {protocol.source_title}, fiche {protocol.section_code},{" "}
