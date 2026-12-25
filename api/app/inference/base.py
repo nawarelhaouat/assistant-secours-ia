@@ -1,7 +1,7 @@
 """Engine-agnostic inference interface.
 
-The NLP layer depends only on this protocol, so Ollama can later be replaced by
-another local engine (for example vLLM) without touching domain logic.
+The NLP layer depends only on this protocol, so the engine (Ollama
+locally, Groq online) can change without touching domain logic.
 """
 
 from __future__ import annotations

@@ -88,6 +88,7 @@ The defaults in `.env` work as is. The variables you are most likely to change:
 | Variable | Default | When to change it |
 |---|---|---|
 | `API_PORT` | `8000` | port 8000 already used on your machine |
+| `LLM_PROVIDER` | `ollama` | `groq` to classify online, see [model-selection.md](model-selection.md#using-groq-instead-of-the-local-model-optional) |
 | `OLLAMA_MODEL` | `qwen2.5:7b` | `qwen2.5:3b` on an 8 GB machine, `qwen2.5:14b` on a GPU machine |
 | `OLLAMA_INFERENCE_TIMEOUT_S` | `180` | slow machine: raise it if you get `inference_timeout` |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | only used by options B (overridden by Compose) and C |

@@ -37,7 +37,7 @@ export const fr = {
 
   chat: {
     combined: "Envoyé avec votre description précédente",
-    loading: "Analyse en cours (environ 25 s sur CPU)…",
+    loading: "Analyse en cours (jusqu’à 30 s avec le modèle local)…",
     interrupted: "L'analyse a été interrompue avant la réponse.",
     retry: "Réessayer",
     copy: "Copier la réponse",

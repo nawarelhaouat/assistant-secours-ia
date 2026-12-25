@@ -35,7 +35,7 @@ export const en: Texts = {
 
   chat: {
     combined: "Sent with your previous description",
-    loading: "Analysing (about 25 s on CPU)…",
+    loading: "Analysing (up to 30 s with the local model)…",
     interrupted: "The analysis was interrupted before the answer.",
     retry: "Try again",
     copy: "Copy the answer",

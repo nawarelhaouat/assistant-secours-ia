@@ -41,3 +41,20 @@ def test_invalid_values_rejected(monkeypatch, name, value):
     monkeypatch.setenv(name, value)
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_groq_requires_a_key_and_never_prints_it():
+    with pytest.raises(ValidationError, match="GROQ_API_KEY"):
+        Settings(_env_file=None, llm_provider="groq")
+    s = Settings(_env_file=None, llm_provider="groq", groq_api_key="secret-key")
+    assert "secret-key" not in repr(s)
+
+
+def test_provider_selects_the_client():
+    from app.application import _inference_client
+    from app.inference.groq_client import GroqClient
+    from app.inference.ollama_client import OllamaClient
+
+    assert isinstance(_inference_client(Settings(_env_file=None), None), OllamaClient)
+    groq = _inference_client(Settings(_env_file=None, llm_provider="groq", groq_api_key="k"), None)
+    assert isinstance(groq, GroqClient)

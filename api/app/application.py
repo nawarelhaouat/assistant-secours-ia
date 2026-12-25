@@ -11,11 +11,12 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.core.config import Environment, Settings, get_settings
+from app.core.config import Environment, LLMProvider, Settings, get_settings
 from app.core.error_handlers import register_exception_handlers
 from app.core.http import UTF8JSONResponse
 from app.core.logging import configure_logging
 from app.inference.base import InferenceClient
+from app.inference.groq_client import GroqClient
 from app.inference.ollama_client import OllamaClient
 from app.nlp.classifier import LLMClassifier
 from app.nlp.service import ClassificationService
@@ -28,7 +29,8 @@ from app.routes import assistance, classification, health
 DESCRIPTION = """
 Sprint 1 backend of a secure, multilingual first aid assistant (academic prototype, Morocco).
 
-* The LLM (local, via Ollama) only classifies the potential emergency and extracts observations.
+* The LLM (local via Ollama, or Groq if configured) only classifies the potential emergency
+  and extracts observations.
 * It never produces medical instructions; every response is built from validated application objects.
 * **Not medically validated. Simulated data only.**
 """
@@ -48,6 +50,30 @@ def _wire(
         settings.max_message_length,
     )
     app.state.assistance_service = AssistanceService(app.state.classification_service, retriever)
+
+
+def _inference_client(settings: Settings, http_client: httpx.AsyncClient) -> InferenceClient:
+    if settings.llm_provider is LLMProvider.GROQ:
+        return GroqClient(
+            http_client,
+            str(settings.groq_base_url),
+            settings.groq_api_key.get_secret_value().strip(),
+            settings.groq_model,
+            connect_timeout_s=settings.ollama_connect_timeout_s,
+            inference_timeout_s=settings.groq_inference_timeout_s,
+            temperature=settings.ollama_temperature,
+            reasoning_effort=settings.groq_reasoning_effort.strip(),
+        )
+    return OllamaClient(
+        http_client,
+        settings.ollama_url,
+        settings.ollama_model,
+        connect_timeout_s=settings.ollama_connect_timeout_s,
+        inference_timeout_s=settings.ollama_inference_timeout_s,
+        temperature=settings.ollama_temperature,
+        num_ctx=settings.ollama_num_ctx,
+        keep_alive=settings.ollama_keep_alive,
+    )
 
 
 def create_app(
@@ -88,17 +114,7 @@ def create_app(
             _wire(
                 app,
                 settings,
-                inference_client
-                or OllamaClient(
-                    http_client,
-                    settings.ollama_url,
-                    settings.ollama_model,
-                    connect_timeout_s=settings.ollama_connect_timeout_s,
-                    inference_timeout_s=settings.ollama_inference_timeout_s,
-                    temperature=settings.ollama_temperature,
-                    num_ctx=settings.ollama_num_ctx,
-                    keep_alive=settings.ollama_keep_alive,
-                ),
+                inference_client or _inference_client(settings, http_client),
                 vector_store,
                 retriever or ProtocolRetriever(embedder, vector_store, settings.qdrant_collection),
             )

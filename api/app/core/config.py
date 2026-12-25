@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import StrEnum
 from functools import lru_cache
 
-from pydantic import Field, HttpUrl, field_validator
+from pydantic import Field, HttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +13,11 @@ class Environment(StrEnum):
     DEVELOPMENT = "development"
     TEST = "test"
     PRODUCTION = "production"
+
+
+class LLMProvider(StrEnum):
+    OLLAMA = "ollama"  # local, default
+    GROQ = "groq"  # online: messages leave the machine
 
 
 class Settings(BaseSettings):
@@ -36,6 +41,9 @@ class Settings(BaseSettings):
     api_host: str = "0.0.0.0"  # noqa: S104 - bound inside the container; publication is restricted by Compose
     api_port: int = Field(default=8000, ge=1, le=65535)
 
+    # Which engine classifies the messages. Embeddings always use Ollama.
+    llm_provider: LLMProvider = LLMProvider.OLLAMA
+
     ollama_base_url: HttpUrl = HttpUrl("http://localhost:11434")
     ollama_model: str = Field(default="qwen2.5:7b", min_length=1)
     ollama_connect_timeout_s: float = Field(default=5.0, gt=0)
@@ -43,6 +51,12 @@ class Settings(BaseSettings):
     ollama_temperature: float = Field(default=0.0, ge=0.0, le=1.0)
     ollama_num_ctx: int = Field(default=4096, ge=512)
     ollama_keep_alive: str = "30m"
+
+    groq_api_key: SecretStr = SecretStr("")
+    groq_base_url: HttpUrl = HttpUrl("https://api.groq.com/openai/v1")
+    groq_model: str = Field(default="openai/gpt-oss-120b", min_length=1)
+    groq_reasoning_effort: str = "low"  # accepted values depend on the model; empty = not sent
+    groq_inference_timeout_s: float = Field(default=30.0, gt=0)
 
     # Embeddings (Sprint 2 RAG): BGE-M3 served by the same Ollama instance.
     embedding_model: str = Field(default="bge-m3", min_length=1)
@@ -67,6 +81,12 @@ class Settings(BaseSettings):
         if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
             raise ValueError(f"invalid log level: {value}")
         return level
+
+    @model_validator(mode="after")
+    def _groq_needs_a_key(self) -> Settings:
+        if self.llm_provider is LLMProvider.GROQ and not self.groq_api_key.get_secret_value().strip():
+            raise ValueError("LLM_PROVIDER=groq requires GROQ_API_KEY in .env")
+        return self
 
     @property
     def ollama_url(self) -> str:
