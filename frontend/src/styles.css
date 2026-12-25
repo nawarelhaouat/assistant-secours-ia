@@ -45,6 +45,8 @@
   --logo: linear-gradient(145deg, #dfe5ec, #8d9aab 45%, #e8ecf1 60%, #7f8c9e);
   --shadow: 0 10px 30px rgb(120 80 120 / 0.09);
   --shadow-ring: 0 18px 34px rgb(170 100 140 / 0.16);
+  --thumb-a: #e58fcb;
+  --thumb-b: #a99be0;
   --mesh: rgb(120 100 150 / 0.1);
   --backdrop: linear-gradient(120deg, #ebe5e8, #e4e7f4 55%, #d9e5fa);
   --canvas:
@@ -84,6 +86,8 @@
   --logo: linear-gradient(145deg, #f3f5f8, #8b95a5 45%, #dfe4ea 60%, #707b8c);
   --shadow: 0 10px 30px rgb(0 0 0 / 0.28);
   --shadow-ring: 0 18px 40px rgb(0 0 0 / 0.36);
+  --thumb-a: #b0659a;
+  --thumb-b: #7568ab;
   --mesh: rgb(220 200 255 / 0.055);
   --backdrop: linear-gradient(120deg, #100e14, #11111a 55%, #0f141d);
   --canvas:
@@ -108,6 +112,25 @@
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--backdrop) fixed; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 h1, h2, p, ul { margin: 0; }
+
+/* Slim pill scroll bars. Touch screens keep their own, which hide by themselves. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; }
+  ::-webkit-scrollbar-thumb {
+    min-height: 44px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--thumb-a), var(--thumb-b)) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 2px; }
+
+  /* Firefox. Not set elsewhere: it would switch off the rules above. */
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--thumb-a) transparent; }
+  }
+}
 button, select, textarea { font: inherit; color: inherit; }
 button { border: 0; background: none; cursor: pointer; }
 button:disabled { cursor: default; }
