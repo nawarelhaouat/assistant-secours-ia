@@ -69,3 +69,12 @@ def test_all_content_exists_for_every_language():
     for questions in fallback.FIELD_QUESTIONS.values():
         assert set(questions) == {"fr", "ar", "darija"}
     assert set(fallback.USER_MESSAGES) == set(ClassificationStatus)
+
+
+def test_user_messages_use_moroccan_emergency_numbers():
+    from app.guardrails.fallback import USER_MESSAGES
+
+    for by_lang in USER_MESSAGES.values():
+        for text in by_lang.values():
+            assert "141" in text and "15" in text
+            assert "112" not in text

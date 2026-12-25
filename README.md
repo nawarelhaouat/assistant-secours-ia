@@ -9,7 +9,7 @@ extracts grounded observations, using a **local** LLM (Qwen2.5 via Ollama).
 > validated, must not be used in a real emergency, and only processes **simulated** data. It never
 > produces first aid instructions, diagnoses or treatments: the LLM only classifies and extracts,
 > every response is built from validated application objects and predefined text.
-> In a real emergency call 15 or 112.
+> In a real emergency in Morocco call 141 (SAMU) or 15 (Protection civile).
 
 > New to the project? Follow the step-by-step [run and usage guide](docs/setup/run-and-use-guide.md).
 

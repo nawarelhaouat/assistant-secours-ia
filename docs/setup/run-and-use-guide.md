@@ -6,7 +6,7 @@ checking, using and stopping the application, and how to run the tests and the e
 > **Read first.** This is an academic prototype. It is **not** medically validated and must not be
 > used in a real emergency. Use simulated messages only. The application never gives first aid
 > instructions: it only says which *potential* emergency category a message describes, which facts
-> the message states, and which facts are still missing. In a real emergency call 15 or 112.
+> the message states, and which facts are still missing. In a real emergency in Morocco call 141 (SAMU) or 15 (Protection civile).
 
 ---
 
@@ -393,7 +393,7 @@ Real response from the running system (Docker API + `qwen2.5:7b`) for
   "requires_clarification": true,
   "clarification_questions": ["La personne respire-t-elle normalement ?"],
   "fallback_reason": null,
-  "user_message": "Des informations supplémentaires sont nécessaires. Merci de répondre aux questions ci-dessous. En cas de danger, appelez les secours (15 ou 112).",
+  "user_message": "Des informations supplémentaires sont nécessaires. Merci de répondre aux questions ci-dessous. En cas de danger, appelez les secours (141 SAMU ou 15 Protection civile).",
   "warnings": [],
   "prompt_version": "classification-v1.0.0",
   "disclaimer": "Prototype académique non validé médicalement. Ne remplace pas les services d'urgence."

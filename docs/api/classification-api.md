@@ -163,7 +163,7 @@ returns `status=clarification_required`, `emergency_type=unconsciousness`, `brea
   "requires_clarification": false,
   "clarification_questions": [],
   "fallback_reason": "inference_unavailable",
-  "user_message": "الخدمة ما خدّاماش دابا. إلا كانت حالة مستعجلة، عيّط دغيا للإسعاف (15 ولا 112).",
+  "user_message": "الخدمة ما خدّاماش دابا. إلا كانت حالة مستعجلة، عيّط دغيا للإسعاف (141 السامو ولا 15 الوقاية المدنية).",
   "warnings": [],
   "prompt_version": "classification-v1.0.0",
   "disclaimer": "..."
