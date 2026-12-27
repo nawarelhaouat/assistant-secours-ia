@@ -8,6 +8,7 @@ from app.core.config import Settings
 from app.inference.base import InferenceClient
 from app.nlp.service import ClassificationService
 from app.orchestration.assistance import AssistanceService
+from app.orchestration.guidance import GuidanceService
 from app.retrieval.qdrant_client import QdrantConnector
 
 
@@ -29,3 +30,7 @@ def get_qdrant(request: Request) -> QdrantConnector:
 
 def get_assistance_service(request: Request) -> AssistanceService:
     return request.app.state.assistance_service
+
+
+def get_guidance_service(request: Request) -> GuidanceService:
+    return request.app.state.guidance_service

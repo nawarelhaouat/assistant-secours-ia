@@ -74,6 +74,8 @@ class Settings(BaseSettings):
     # Guidance sessions (kept in memory, lost when the API restarts).
     session_ttl_minutes: int = Field(default=60, ge=1, le=1440)
     max_sessions: int = Field(default=500, ge=1)
+    # The full fiche is a complement of the steps: never wait longer than this for it.
+    guidance_retrieval_timeout_s: float = Field(default=10.0, gt=0)
 
     log_level: str = "INFO"
     allowed_origins: list[str] = Field(default_factory=list)
