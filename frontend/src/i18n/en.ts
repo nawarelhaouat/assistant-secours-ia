@@ -149,7 +149,6 @@ export const en: Texts = {
     removePosition: "Remove",
     copy: "Copy the report",
     print: "Print or PDF",
-    privacy: "What you fill in here stays on this page.",
   },
 
   history: {

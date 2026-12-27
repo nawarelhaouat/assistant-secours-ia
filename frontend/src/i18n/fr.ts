@@ -151,7 +151,6 @@ export const fr = {
     removePosition: "Retirer",
     copy: "Copier le bilan",
     print: "Imprimer ou PDF",
-    privacy: "Ce que vous complétez ici reste dans cette page.",
   },
 
   history: {
