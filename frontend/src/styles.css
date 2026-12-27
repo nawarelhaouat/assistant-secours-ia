@@ -501,11 +501,13 @@ h1 { font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); line-height: 1.18; font-w
   overflow-y: auto;
   mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
 }
-.chat-column { display: flex; flex-direction: column; gap: 24px; max-width: 832px; min-height: 100%; margin: 0 auto; padding: 24px 16px 28px; }
+.chat-column { display: flex; flex-direction: column; gap: 6px; max-width: 832px; min-height: 100%; margin: 0 auto; padding: 20px 16px 24px; }
+/* An answer stays close to its question; a new question starts a little further down. */
+.message:not(:first-child).user { margin-top: 8px; }
 .message p { text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-wrap; }
 .meta { font-size: 0.82rem; color: var(--muted); }
 
-.message.user { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; max-width: min(80%, 560px); }
+.message.user { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: min(80%, 560px); }
 .bubble { position: relative; padding: 13px 20px; border-radius: 25px; background: var(--pink); color: var(--on-pink); box-shadow: var(--shadow); }
 .bubble::before, .bubble::after { content: ""; position: absolute; border-radius: 50%; background: var(--pink); }
 .bubble::before { inset-inline-end: 5px; bottom: 0; width: 13px; height: 13px; }
@@ -513,9 +515,9 @@ h1 { font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); line-height: 1.18; font-w
 
 .message.bot { display: flex; align-items: flex-start; gap: 14px; }
 .avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 8px 16px rgb(120 60 120 / 0.2); }
-.bot-body { min-width: 0; max-width: 660px; margin-top: 14px; }
+.bot-body { min-width: 0; max-width: 660px; }
 .bot-content { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
-.bot-meta { display: flex; align-items: center; min-height: 40px; padding-top: 4px; }
+.bot-meta { display: flex; align-items: center; min-height: 36px; }
 .bot-meta > :first-child { margin-inline-end: auto; }
 .auto-read { min-height: 32px; margin-inline-end: 4px; padding: 3px 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
 .auto-read:hover { background: var(--tint); }
@@ -707,8 +709,10 @@ h1 { font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); line-height: 1.18; font-w
   .message.user { max-width: 88%; }
   /* The answer takes the full width; the orb sits above it. */
   .message.bot:not(.loading) { flex-direction: column; gap: 0; }
+  /* The orb shares the line of the time above it, on the other side. */
+  .message.user + .message.bot { margin-top: -26px; }
   .avatar { width: 34px; height: 34px; }
-  .bot-body { width: 100%; margin-top: 8px; }
+  .bot-body { width: 100%; margin-top: 4px; }
   .bot-content { padding: 16px 14px; }
   .report-form { grid-template-columns: minmax(0, 1fr); }
   .report-actions > button { flex: 1 1 auto; justify-content: center; padding-inline: 12px; }
