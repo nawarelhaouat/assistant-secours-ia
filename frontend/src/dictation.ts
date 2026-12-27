@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DictationError, transcribe } from "./api";
+import { stopReading } from "./reader";
 import type { DictationErrorCode, RequestLanguage } from "./types";
 
 // Below MAX_AUDIO_SECONDS of the API (60 s): the last chunk of a recording can run over a little.
@@ -53,6 +54,8 @@ export function useDictation(language: RequestLanguage, onText: (text: string) =
 
   const start = useCallback(async () => {
     if (state !== "idle") return;
+    // Otherwise the microphone hears the answer being read.
+    stopReading();
     run.current = new AbortController();
     const { signal } = run.current;
     setError(null);

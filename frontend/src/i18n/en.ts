@@ -64,6 +64,13 @@ export const en: Texts = {
     },
   },
 
+  reading: {
+    listen: "Listen to the answer",
+    stop: "Stop reading",
+    auto: "Read automatically",
+    noVoice: "No voice is installed on this device for: {languages}. Add it in the speech settings of the system, then restart the browser.",
+  },
+
   answer: {
     step: "Step",
     how: "How to do it",
