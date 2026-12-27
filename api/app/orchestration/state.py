@@ -52,6 +52,9 @@ class GuidanceState(TypedDict, total=False):
     message_language: str
     # ---- Result of the current turn
     route: str
+    reported: dict[str, str]  # during a guidance: what the new message says
+    reported_signs: list[str]
+    reported_category: str | None
     target: str | None  # protocol step to go to
     notice: str | None
     fallback_reason: str | None
@@ -99,6 +102,9 @@ def new_turn(
         "event": event,
         "message_language": message_language,
         "route": "",
+        "reported": {},
+        "reported_signs": [],
+        "reported_category": None,
         "target": None,
         "notice": None,
         "fallback_reason": None,

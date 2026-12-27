@@ -109,6 +109,7 @@ QUESTIONS: dict[str, Question] = {
                 "darija": "لا، ما بقاش قادر يكحّ",
             },
         },
+        answered_by_sign=(ReportedSign.UNABLE_TO_SPEAK_OR_COUGH, NO),
     ),
     "compression_type": Question(
         text={
