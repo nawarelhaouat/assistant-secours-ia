@@ -39,6 +39,7 @@ from app.domain.emergencies.enums import (
     EmergencyType,
     FallbackReason,
     ObservationField,
+    ReportedSign,
     RequestLanguage,
 )
 from app.domain.protocols.adaptation import (
@@ -113,6 +114,8 @@ _KNOWN_EARLY: Mapping[str, frozenset[str]] = {
 _ABOUT_THIS_EMERGENCY = frozenset(
     {"bleeding_site", "vomits_blood", "burn_cause", "burn_severe", "able_to_cough"}
 )
+# The LLM tends to see an answer to these in unrelated words: keywords only, until they are asked.
+_NOT_READ_EARLY_BY_LLM = frozenset({"helper_present"})
 # "no, it's his nose": the first question of these protocols can be corrected later.
 _CORRECTABLE = {
     EmergencyType.EXTERNAL_BLEEDING.value: ("bleeding_site", "site"),
@@ -337,7 +340,11 @@ class GuidanceService:
         asked, missed = state["asked"], None
         if question:
             understood = question == GENERAL or observations[question] != "unknown"
-            if not understood and (choice := await self._read_yes_no(question, text)):
+            # A choking person who cannot speak may well be conscious: that is not an answer.
+            unclear = question == _C and any(
+                s.sign is ReportedSign.UNABLE_TO_SPEAK_OR_COUGH for s in found.reported_signs
+            )
+            if not understood and not unclear and (choice := await self._read_vital(question, text)):
                 observations[question] = str(ANSWER_VALUES[ObservationField(question)][choice])
                 understood = True
             prompt_id = f"clarification:{question}"
@@ -482,7 +489,7 @@ class GuidanceService:
         if prompt is None:
             return {"notice": Notice.KEEP_GOING.value, "route": END}
         if state["recheck"]:
-            choice = self._reported_choice(state) or await self._read_yes_no(state["recheck"], text)
+            choice = self._reported_choice(state) or await self._read_vital(state["recheck"], text)
         else:
             question = self._current_step(state).question
             choice = self._reported_choice(state) or await self._read_choice(question or DONE, state)
@@ -511,7 +518,11 @@ class GuidanceService:
                     target = step.next[known]
                     if QUESTIONS[step.question or ""].asked_once:
                         answers[step.question or ""] = known
-                elif may_read and step.question in _KNOWN_EARLY and not step.instructions:
+                elif (
+                    may_read
+                    and step.question in _KNOWN_EARLY.keys() - _NOT_READ_EARLY_BY_LLM
+                    and not step.instructions
+                ):
                     may_read = False  # one reading for all the questions of the protocol
                     answers |= await self._read_early(step.question, protocol, state, answers)
                     continue
@@ -631,6 +642,7 @@ class GuidanceService:
             name
             for name in dict.fromkeys((question, *(s.question for s in found.steps)))
             if name in _KNOWN_EARLY
+            and name not in _NOT_READ_EARLY_BY_LLM
             and name not in answers
             and self._early_text(name, protocol, state) == text
         ]
@@ -653,14 +665,23 @@ class GuidanceService:
         sign = question.answered_by_sign if question else None
         return sign[1] if sign and sign[0].value in state["reported_signs"] else None
 
-    async def _read_yes_no(self, question: str, text: str) -> str | None:
-        return leading_yes_no(text) or (await self._reader.read([question], text)).get(question)
+    async def _read_vital(self, question: str, text: str) -> str | None:
+        """Does the person respond, breathe normally?
+
+        "Yes" is never concluded by the LLM alone from loose words: the question is asked again.
+        """
+        choice = leading_yes_no(text) or find_answer(question, text)
+        if choice is None and (await self._reader.read([question], text)).get(question) == NO:
+            choice = NO
+        return choice
 
     async def _read_choice(self, question: str, state: GuidanceState) -> str | None:
         """Which answer of ``question`` the message gives: plain words first, then the LLM."""
         text = state["text"] or ""
         if question == "bleeding_controlled":
             return await self._read_bleeding_controlled(state)
+        if question in QUESTIONS and QUESTIONS[question].field:
+            return await self._read_vital(question, text)
         choice = find_answer(question, text)
         if choice is None and question in QUESTIONS and {YES, NO} <= set(QUESTIONS[question].choices):
             choice = leading_yes_no(text)
