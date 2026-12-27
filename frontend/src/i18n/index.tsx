@@ -10,7 +10,7 @@ export type InterfaceLanguage = "fr" | "en" | "ar" | "darija";
 const TEXTS: Record<InterfaceLanguage, Texts> = { fr, en, ar, darija };
 
 // tag: HTML lang attribute. dates: ar-MA writes 25 دجنبر with Latin digits, as in Morocco.
-// Same tags and directions in the inline script of index.html.
+// Same tags and directions in public/first-paint.js.
 const INFO: Record<InterfaceLanguage, { name: string; tag: string; dir: "ltr" | "rtl"; dates: string }> = {
   fr: { name: "Français", tag: "fr", dir: "ltr", dates: "fr-FR" },
   en: { name: "English", tag: "en", dir: "ltr", dates: "en-GB" },

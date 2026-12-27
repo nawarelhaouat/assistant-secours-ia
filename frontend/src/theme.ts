@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
 
-// Also read by the inline script in index.html.
+// Also read by public/first-paint.js.
 const KEY = "secours:theme";
 const BAR_COLOR: Record<Theme, string> = { light: "#fbf3f3", dark: "#17141d" };
 
