@@ -41,7 +41,7 @@ export function useConversations(responseLanguage: InterfaceLanguage) {
           }
           throw err;
         });
-        message = { id: newId(), at: Date.now(), role: "bot", response };
+        message = { id: newId(), at: Date.now(), role: "bot", response, language: responseLanguage };
         session = response.session_id;
       } catch (err) {
         const { code, detail } = err instanceof ApiError ? err : { code: "unexpected" as const, detail: undefined };

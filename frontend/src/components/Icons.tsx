@@ -58,6 +58,9 @@ export const MicIcon = icon(
   </>,
 );
 export const StopIcon = icon(<rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" />);
+export const SpeakerIcon = icon(
+  <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4ZM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />,
+);
 export const GlobeIcon = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />

@@ -66,6 +66,13 @@ export const fr = {
     },
   },
 
+  reading: {
+    listen: "Écouter la réponse",
+    stop: "Arrêter la lecture",
+    auto: "Lecture automatique",
+    noVoice: "Pas de voix installée sur cet appareil pour : {languages}. Ajoutez-la dans les paramètres vocaux du système, puis relancez le navigateur.",
+  },
+
   answer: {
     step: "Étape",
     how: "Comment faire",

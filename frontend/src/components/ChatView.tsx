@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import orbSmall from "../assets/orb-small.webp";
 import { responseText, time } from "../format";
-import { useI18n } from "../i18n";
+import { type InterfaceLanguage, LANGUAGES, useI18n } from "../i18n";
+import { readAloud, stopReading, useAutoRead, useReader } from "../reader";
 import type { Conversation, GuidanceResponse, TurnInput } from "../types";
 import { BotMessage } from "./BotMessage";
-import { CheckIcon, CopyIcon, RetryIcon } from "./Icons";
+import { CheckIcon, CopyIcon, RetryIcon, SpeakerIcon, StopIcon } from "./Icons";
 
 interface Props {
   conversation: Conversation;
@@ -14,7 +15,8 @@ interface Props {
 }
 
 export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
-  const { t, dates } = useI18n();
+  const { t, dates, language } = useI18n();
+  const [autoRead, toggleAutoRead] = useAutoRead();
   const { messages } = conversation;
   const last = messages.at(-1);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -30,6 +32,20 @@ export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
     scroller.scrollTo({ top, behavior: opened.current && !reduced ? "smooth" : "instant" });
     opened.current = true;
   }, [last?.id, last?.role, loading]);
+
+  // Only an answer that arrives while the conversation is open, not the one found when opening it.
+  const known = useRef(last?.id);
+  useEffect(() => {
+    if (!last || last.id === known.current) return;
+    known.current = last.id;
+    if (last.role === "bot" && autoRead) void readAloud(last.id, last.response, last.language ?? language);
+  }, [last, autoRead, language]);
+
+  // The old answer is outdated as soon as something new is sent.
+  useEffect(() => {
+    if (loading) stopReading();
+  }, [loading]);
+  useEffect(() => stopReading, []);
 
   return (
     <div className="chat" ref={scrollerRef}>
@@ -53,8 +69,15 @@ export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
                   <BotMessage response={m.response} onAnswer={m === last && !loading ? onAnswer : undefined} />
                   <div className="meta bot-meta">
                     <span>{time(m.at, dates)}</span>
+                    {m === last && (
+                      <button type="button" className="auto-read" aria-pressed={autoRead} onClick={toggleAutoRead}>
+                        {t.reading.auto}
+                      </button>
+                    )}
+                    <ReadButton id={m.id} response={m.response} language={m.language ?? language} />
                     <CopyButton response={m.response} />
                   </div>
+                  <MissingVoice id={m.id} />
                 </div>
               </>
             )}
@@ -100,6 +123,35 @@ function RetryButton({ onRetry }: { onRetry: () => void }) {
       <RetryIcon size={16} />
       {t.chat.retry}
     </button>
+  );
+}
+
+function ReadButton({ id, response, language }: { id: string; response: GuidanceResponse; language: InterfaceLanguage }) {
+  const { t } = useI18n();
+  const reading = useReader().reading === id;
+  const label = reading ? t.reading.stop : t.reading.listen;
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      aria-label={label}
+      title={label}
+      onClick={() => (reading ? stopReading() : void readAloud(id, response, language))}
+    >
+      {reading ? <StopIcon size={18} /> : <SpeakerIcon size={18} />}
+    </button>
+  );
+}
+
+function MissingVoice({ id }: { id: string }) {
+  const { t } = useI18n();
+  const { incomplete } = useReader();
+  if (incomplete?.id !== id) return null;
+  const names = LANGUAGES.filter((l) => incomplete.languages.includes(l.value)).map((l) => l.label);
+  return (
+    <p className="notice" role="status">
+      {t.reading.noVoice.replace("{languages}", names.join(", "))}
+    </p>
   );
 }
 

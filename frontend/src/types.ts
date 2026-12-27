@@ -1,3 +1,5 @@
+import type { InterfaceLanguage } from "./i18n";
+
 // Mirrors GuidanceResponse in api/app/schemas/guidance.py.
 
 export type RequestLanguage = "auto" | "fr" | "en" | "ar" | "darija";
@@ -103,7 +105,8 @@ export type DictationErrorCode =
 export type Message =
   // input: what was sent to the API, reused by "Réessayer". text: what the user typed or the button's label.
   | { id: string; at: number; role: "user"; text: string; input: TurnInput }
-  | { id: string; at: number; role: "bot"; response: GuidanceResponse }
+  // language: the one of the predefined texts, needed to read them aloud (absent in older saved messages).
+  | { id: string; at: number; role: "bot"; response: GuidanceResponse; language?: InterfaceLanguage }
   | { id: string; at: number; role: "error"; code: ErrorCode; detail?: string };
 
 export interface Conversation {

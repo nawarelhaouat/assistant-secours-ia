@@ -403,7 +403,11 @@ h1 { font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); line-height: 1.18; font-w
 .avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 8px 16px rgb(120 60 120 / 0.2); }
 .bot-body { min-width: 0; max-width: 660px; margin-top: 14px; }
 .bot-content { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
-.bot-meta { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding-top: 4px; }
+.bot-meta { display: flex; align-items: center; min-height: 40px; padding-top: 4px; }
+.bot-meta > :first-child { margin-inline-end: auto; }
+.auto-read { min-height: 32px; margin-inline-end: 4px; padding: 3px 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+.auto-read:hover { background: var(--tint); }
+.auto-read[aria-pressed="true"] { border-color: transparent; background: var(--halo); color: var(--text); font-weight: 600; }
 
 .message.error {
   align-self: center;
