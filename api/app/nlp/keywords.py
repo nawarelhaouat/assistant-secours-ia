@@ -154,8 +154,8 @@ KEYWORDS: dict[str, dict[str, re.Pattern[str]]] = {
     },
     DONE: {
         DONE: _words(
-            r"(?:i )?(?:did|done) (?:it|that)|it'?s done|(?:and )?(?:now )?what(?:'s)? (?:now|next)|next step",
-            r"c'est (?:fait|bon)|c bon|je l'ai fait|et maintenant|ensuite",
+            r"(?:i )?(?:did|done) (?:it|that)|it'?s done|(?:i )?put it on|it'?s on|(?:and )?(?:now )?what(?:'s)? (?:now|next)|next step",
+            r"c'est (?:fait|bon)|c bon|je l'ai (?:fait|mis|pos[eé])|et maintenant|ensuite",
             r"درتها|درتو|ومن بعد|والان ماذا|فعلت ذلك",
             r"derteha|dertha|derto|w daba|mn b3d",
         ),
@@ -176,7 +176,7 @@ _NOT_ABOUT_THE_PERSON = re.compile(
 _CLAUSES = re.compile(r"(?<=[?؟])|[.,;:!\n،؛]+")
 # "il parle plus", "she barely answers": never read as a good sign.
 _NOT_FINE = _words(
-    r"ne|n'\w+|plus|peine|difficilement|longer|stopped|barely|hardly|almost|nearly|before|earlier|avant|presque|بصعوبة|توقف|بقاش|حبس"
+    r"ne|n'\w+|plus|peine|difficilement|longer|was|were|until|stopped|barely|hardly|almost|nearly|before|earlier|avant|[eé]tait|presque|كان|كانت|بصعوبة|توقف|بقاش|حبس"
 )
 _VITAL = frozenset({"consciousness", "breathing", "breathing_normally"})
 _UNFINISHED = re.compile(r"\?|؟")
@@ -239,9 +239,12 @@ def find_answer(question: str, text: str) -> str | None:
         if _UNFINISHED.search(clause) and question != DONE:
             continue
         said = _NOT_ABOUT_THE_PERSON.sub(" ", normalize_for_matching(clause))
-        if question not in _NEGATION_IS_FINE and _NEGATION.search(said):
+        negated = question not in _NEGATION_IS_FINE and _NEGATION.search(said)
+        if question in _VITAL and (negated or _NOT_FINE.search(said)):
+            if any(pattern.search(said) for pattern in patterns.values()):
+                return None  # "he was talking", "she doesn't answer": no good sign elsewhere counts
             continue
-        if question in _VITAL and _NOT_FINE.search(said):
+        if negated:
             continue
         found |= {answer for answer, pattern in patterns.items() if pattern.search(said)}
     return found.pop() if len(found) == 1 else None
