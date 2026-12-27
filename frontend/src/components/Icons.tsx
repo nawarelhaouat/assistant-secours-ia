@@ -51,6 +51,13 @@ export const PhoneIcon = icon(
   <path d="M8.6 4H6a2 2 0 0 0-2 2.200A15.5 15.5 0 0 0 17.8 20a2 2 0 0 0 2.2-2v-2.600l-4.3-1.7-1.8 1.900a12 12 0 0 1-5.5-5.500l1.9-1.800L8.6 4Z" />,
 );
 export const SendIcon = icon(<path className="flip-rtl" d="M20 4 3.8 9.800l6.7 3.700L20 4Zm0 0-5.8 16.2-3.7-6.7" />);
+export const MicIcon = icon(
+  <>
+    <rect x="9" y="3.5" width="6" height="11" rx="3" />
+    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+  </>,
+);
+export const StopIcon = icon(<rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" />);
 export const GlobeIcon = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />

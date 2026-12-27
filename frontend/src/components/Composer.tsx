@@ -1,14 +1,17 @@
-import type { FormEvent, RefObject } from "react";
+import { type FormEvent, type RefObject, useState } from "react";
+import { useDictation } from "../dictation";
 import { LANGUAGES, useI18n } from "../i18n";
 import type { Phase, RequestLanguage } from "../types";
 import { MAX_LENGTH } from "../useConversations";
 import { Dropdown } from "./Dropdown";
-import { ChevronIcon, GlobeIcon, SendIcon } from "./Icons";
+import { ChevronIcon, GlobeIcon, MicIcon, SendIcon, StopIcon } from "./Icons";
 
 interface Props {
   inputRef: RefObject<HTMLTextAreaElement | null>;
   value: string;
   onChange: (value: string) => void;
+  /** Text of a recording, to add to what is already written. */
+  onDictated: (text: string) => void;
   onSend: () => void;
   language: RequestLanguage;
   onLanguage: (language: RequestLanguage) => void;
@@ -17,16 +20,33 @@ interface Props {
   phase: Phase | null;
 }
 
-export function Composer({ inputRef, value, onChange, onSend, language, onLanguage, loading, phase }: Props) {
+export function Composer({ inputRef, value, onChange, onDictated, onSend, language, onLanguage, loading, phase }: Props) {
   const { t } = useI18n();
   const languages = [{ value: "auto" as const, label: t.composer.auto }, ...LANGUAGES];
+
+  // True from a dictated text until it is sent or erased.
+  const [dictated, setDictated] = useState(false);
+  const dictation = useDictation(language, (text) => {
+    onDictated(text);
+    setDictated(true);
+    inputRef.current?.focus();
+  });
+  const recording = dictation.state === "recording";
+  const busy = dictation.state !== "idle";
 
   const invitation =
     phase === "clarification" ? t.composer.answer : phase === "guidance" ? t.composer.change : t.composer.describe;
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    submit();
+  }
+
+  function submit() {
+    // Otherwise the end of the recording would land in the next message.
+    if (busy) return;
     onSend();
+    if (!loading) setDictated(false);
   }
 
   return (
@@ -46,7 +66,7 @@ export function Composer({ inputRef, value, onChange, onSend, language, onLangua
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                onSend();
+                submit();
               }
             }}
           />
@@ -68,11 +88,31 @@ export function Composer({ inputRef, value, onChange, onSend, language, onLangua
                 {value.length} / {MAX_LENGTH}
               </span>
             )}
-            <button type="submit" className="send" disabled={loading || !value.trim()}>
+            <button
+              type="button"
+              className={`mic${recording ? " recording" : ""}`}
+              aria-label={recording ? t.voice.stop : t.voice.dictate}
+              title={recording ? t.voice.stop : t.voice.dictate}
+              disabled={busy && !recording}
+              onClick={recording ? dictation.stop : dictation.start}
+            >
+              {recording ? <StopIcon size={19} /> : busy ? <span className="spinner" aria-hidden="true" /> : <MicIcon size={19} />}
+              {recording && <span className="mic-time">{`0:${String(dictation.seconds).padStart(2, "0")}`}</span>}
+            </button>
+            <button type="submit" className="send" disabled={loading || busy || !value.trim()}>
               <SendIcon size={17} />
               {t.composer.send}
             </button>
           </div>
+          <p className={`voice-status${dictation.error ? " error" : ""}`} role="status">
+            {dictation.state === "transcribing"
+              ? t.voice.transcribing
+              : dictation.error
+                ? t.voice.errors[dictation.error]
+                : dictated && value && !busy
+                  ? t.voice.check
+                  : ""}
+          </p>
         </div>
       </form>
       <p className="disclaimer">

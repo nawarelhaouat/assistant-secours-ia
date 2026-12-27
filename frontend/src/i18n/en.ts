@@ -34,6 +34,22 @@ export const en: Texts = {
     disclaimer: "Real emergency: call the emergency services first. ENSA academic prototype, not medically validated.",
   },
 
+  voice: {
+    dictate: "Dictate the message",
+    stop: "Stop and transcribe",
+    transcribing: "Transcribing…",
+    check: "Check the text before you send it: speech recognition can make mistakes.",
+    errors: {
+      unsupported: "The microphone only works on https or localhost, in a recent browser.",
+      denied: "Microphone access was refused. Allow it in the browser's address bar.",
+      noMicrophone: "No usable microphone was found.",
+      silent: "No speech was heard. Move closer to the microphone and try again.",
+      notInstalled: "Speech recognition is not installed (python scripts/setup_speech.py).",
+      unreachable: "The API can't be reached. Is it running?",
+      failed: "The transcription failed. Try again or type the message.",
+    },
+  },
+
   chat: {
     loading: "Analysing (up to 30 s with the local model)…",
     interrupted: "The analysis was interrupted before the answer.",

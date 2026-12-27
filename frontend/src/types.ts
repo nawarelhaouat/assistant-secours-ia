@@ -91,6 +91,15 @@ export type TurnInput =
 
 export type ErrorCode = "unreachable" | "rejected" | "expired" | "unexpected";
 
+export type DictationErrorCode =
+  | "unsupported"
+  | "denied"
+  | "noMicrophone"
+  | "silent"
+  | "notInstalled"
+  | "unreachable"
+  | "failed";
+
 export type Message =
   // input: what was sent to the API, reused by "Réessayer". text: what the user typed or the button's label.
   | { id: string; at: number; role: "user"; text: string; input: TurnInput }
