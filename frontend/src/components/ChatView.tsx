@@ -6,6 +6,7 @@ import { readAloud, stopReading, useAutoRead, useReader } from "../reader";
 import type { Conversation, GuidanceResponse, TurnInput } from "../types";
 import { BotMessage } from "./BotMessage";
 import { CheckIcon, CopyIcon, RetryIcon, SpeakerIcon, StopIcon } from "./Icons";
+import { ReportButton } from "./ReportDialog";
 
 interface Props {
   conversation: Conversation;
@@ -67,6 +68,7 @@ export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
                 <Avatar />
                 <div className="bot-body">
                   <BotMessage response={m.response} onAnswer={m === last && !loading ? onAnswer : undefined} />
+                  <ReportButton response={m.response} last={m === last && !loading} />
                   <div className="meta bot-meta">
                     <span>{time(m.at, dates)}</span>
                     {m === last && (

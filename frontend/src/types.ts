@@ -65,6 +65,8 @@ export interface Choice {
 export interface GuidanceResponse {
   request_id: string;
   session_id: string;
+  // Situation number in the session, for the report. Absent in answers saved by older versions.
+  case?: number;
   phase: Phase;
   language: string;
   emergency_type: EmergencyType;
@@ -80,6 +82,41 @@ export interface GuidanceResponse {
   protocol_status: ProtocolStatus;
   protocol: Protocol | null;
   sources: SourceReference[];
+  disclaimer: string;
+}
+
+// Mirrors ReportResponse in api/app/schemas/report.py. Dates are ISO strings (UTC).
+
+export interface ReportObservation {
+  field: string;
+  label: string;
+  value: string;
+  value_label: string;
+  at: string | null;
+  // "message": extracted by the LLM from the user's words, to be checked.
+  origin: "message" | "answer" | "event" | null;
+}
+
+export interface ReportAnswer {
+  at: string;
+  question: string;
+  answer: string;
+}
+
+export interface Report {
+  request_id: string;
+  case: number;
+  generated_at: string;
+  started_at: string;
+  help_arrived_at: string | null;
+  protocols: { at: string; emergency_type: EmergencyType }[];
+  observations: ReportObservation[];
+  history: ReportObservation[];
+  signs: { sign: string; label: string; at: string }[];
+  answers: ReportAnswer[];
+  // done_at: only when the user pressed "done". Displayed does not mean performed.
+  steps: { at: string; title: string; section_code: string; done_at: string | null; answer: ReportAnswer | null }[];
+  messages: { at: string; text: string }[];
   disclaimer: string;
 }
 

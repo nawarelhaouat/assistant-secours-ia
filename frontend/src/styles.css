@@ -271,6 +271,65 @@ button.pill:hover { background: var(--surface); }
 .location-call .choice { display: grid; place-items: center; }
 .location-privacy { font-size: 0.8rem; color: var(--muted); }
 
+/* ---------- Report for the emergency services ---------- */
+
+/* Same frame as the location dialog. */
+.report { width: min(640px, calc(100vw - 24px)); }
+.report-open { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 44px; }
+.report-warning { padding: 10px 14px; border-radius: 14px; background: var(--ask-bg); color: var(--ask-fg); font-size: 0.9rem; }
+.report-section h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--accent); }
+.report-section ul { padding: 0; list-style: none; }
+.report-section li { padding: 5px 0; overflow-wrap: anywhere; }
+.report-section li + li, .report-section dl > div + div { border-top: 1px solid var(--line); }
+.report-section dl { margin: 0; }
+.report-section dl > div { display: flex; gap: 12px; padding: 6px 0; }
+.report-section dt { flex: 0 0 8.5em; color: var(--muted); }
+.report-section dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; }
+.report-section small { font-size: 0.82rem; color: var(--ask-fg); }
+.report-section q { quotes: "« " " »"; }
+.report-time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.report-done { color: var(--ok-fg); }
+.report-answer { display: block; font-size: 0.92rem; }
+.report-form { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.report-form label { width: 100%; font-size: 0.88rem; color: var(--muted); }
+.report-form input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+.report-position { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.report-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.report-actions .choice { display: flex; align-items: center; gap: 7px; }
+
+.report-print { display: none; }
+@media print {
+  body:has(> .report-print) { height: auto; background: none; }
+  body:has(> .report-print) #root { display: none; }
+  .report-print {
+    --text: #000;
+    --muted: #444;
+    --accent: #000;
+    --line: #bbb;
+    --ask-fg: #444;
+    --ok-fg: #000;
+    display: block;
+    color: #000;
+    font-size: 11pt;
+  }
+  .report-print h1 { font-size: 18pt; letter-spacing: 0; }
+  .report-print > p { margin: 4px 0; }
+  .report-print .report-section { margin-top: 14px; }
+  .report-print .report-section h3, .report-print li { break-inside: avoid; break-after: auto; }
+}
+
 /* ---------- Welcome ---------- */
 
 .conversation { flex: 1; min-height: 0; display: flex; flex-direction: column; }

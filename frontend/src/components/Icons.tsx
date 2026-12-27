@@ -68,6 +68,12 @@ export const PinIcon = icon(
   </>,
 );
 export const MapIcon = icon(<path d="m9 5-5 2v12l5-2 6 2 5-2V5l-5 2-6-2ZM9 5v12M15 7v12" />);
+export const ReportIcon = icon(
+  <path d="M9 5H7.500A2 2 0 0 0 5.500 7v11.500a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H15M9 3.500h6v3H9ZM12 10.500v5.500M9.250 13.250h5.500" />,
+);
+export const PrintIcon = icon(
+  <path d="M7.500 9V4h9v5M7.500 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1.500M7.500 14h9v6h-9Z" />,
+);
 export const CloseIcon = icon(<path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />);
 export const GlobeIcon = icon(
   <>
