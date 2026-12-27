@@ -1,0 +1,120 @@
+"""What the guidance workflow remembers about one conversation.
+
+Only plain JSON values are stored: LangGraph's checkpointer can save them
+anywhere, and no Python object has to be revived from a saved session.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Any, TypedDict
+
+from app.domain.emergencies.enums import (
+    Breathing,
+    Consciousness,
+    EmergencyType,
+    ExternalBleeding,
+    ObservationField,
+    ReportedSign,
+)
+from app.schemas.observations import Observations, ReportedSignObservation
+
+
+class Phase(StrEnum):
+    NEW = "new"  # nothing understood yet: the next message is a first description
+    CLARIFICATION = "clarification"  # a predefined question is waiting for its answer
+    GUIDANCE = "guidance"  # a protocol step is displayed
+    COMPLETED = "completed"  # the user said that help has arrived
+    STOPPED = "stopped"  # secure fallback: no guidance, redirected to the emergency services
+
+
+class GuidanceState(TypedDict, total=False):
+    # ---- Remembered from one turn to the next
+    phase: str
+    description: str  # what the user wrote, used while the situation is being clarified
+    language: str  # detected language of the messages
+    category: str
+    candidates: list[str]
+    contradictory: bool
+    observations: dict[str, str]  # ObservationField -> value
+    signs: list[str]
+    asked: list[str]  # observation fields already asked, "general" included
+    question: str | None  # field being asked in the clarification phase, or "general"
+    protocol: str | None
+    step: str | None
+    recheck: str | None  # observation to confirm before going on with the current step
+    answers: dict[str, str]  # questions asked only once -> answer
+    step_count: int
+    # ---- Input of the current turn (exactly one of text, choice, event)
+    text: str | None
+    choice: str | None
+    event: str | None
+    message_language: str
+    # ---- Result of the current turn
+    route: str
+    target: str | None  # protocol step to go to
+    notice: str | None
+    fallback_reason: str | None
+    warnings: list[str]
+    changed_from: str | None  # protocol left during this turn
+    protocol_status: str
+    fiche: dict[str, Any] | None
+    passages: list[dict[str, Any]]
+
+
+UNKNOWN_OBSERVATIONS: dict[str, str] = {f.value: "unknown" for f in ObservationField}
+
+
+def new_situation() -> GuidanceState:
+    """Empty memory: used for a new session and after the end of a guidance."""
+    return {
+        "phase": Phase.NEW.value,
+        "description": "",
+        "category": EmergencyType.UNDETERMINED.value,
+        "candidates": [],
+        "contradictory": False,
+        "observations": dict(UNKNOWN_OBSERVATIONS),
+        "signs": [],
+        "asked": [],
+        "question": None,
+        "protocol": None,
+        "step": None,
+        "recheck": None,
+        "answers": {},
+        "step_count": 0,
+    }
+
+
+def new_turn(
+    *,
+    text: str | None = None,
+    choice: str | None = None,
+    event: str | None = None,
+    message_language: str = "auto",
+) -> GuidanceState:
+    """Input of a turn; resets the results of the previous one."""
+    return {
+        "text": text,
+        "choice": choice,
+        "event": event,
+        "message_language": message_language,
+        "route": "",
+        "target": None,
+        "notice": None,
+        "fallback_reason": None,
+        "warnings": [],
+        "changed_from": None,
+        "protocol_status": "not_applicable",
+        "fiche": None,
+        "passages": [],
+    }
+
+
+def to_observations(state: GuidanceState) -> Observations:
+    values = state["observations"]
+    return Observations(
+        consciousness=Consciousness(values["consciousness"]),
+        breathing=Breathing(values["breathing"]),
+        external_bleeding=ExternalBleeding(values["external_bleeding"]),
+        reported_signs=[ReportedSignObservation(sign=ReportedSign(s), evidence="") for s in state["signs"]],
+    )
