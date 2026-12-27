@@ -21,6 +21,10 @@ services:
       # Inter-container communication uses Docker DNS names, never localhost.
       OLLAMA_BASE_URL: http://ollama:11434
       QDRANT_URL: http://qdrant:6333
+      SPEECH_MODEL_DIR: /models/speech
+    volumes:
+      # Empty until scripts/setup_speech.py has run: dictation is then unavailable, the rest works.
+      - ./models/speech:/models/speech:ro
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     networks:

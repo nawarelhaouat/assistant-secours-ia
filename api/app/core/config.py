@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field, HttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -76,6 +77,11 @@ class Settings(BaseSettings):
     max_sessions: int = Field(default=500, ge=1)
     # The full fiche is a complement of the steps: never wait longer than this for it.
     guidance_retrieval_timeout_s: float = Field(default=10.0, gt=0)
+
+    # Speech recognition (Whisper on this machine). Files installed by scripts/setup_speech.py.
+    speech_model_dir: Path = Path("models/speech")
+    speech_num_threads: int = Field(default=4, ge=1, le=64)
+    max_audio_seconds: int = Field(default=60, ge=5, le=300)
 
     log_level: str = "INFO"
     allowed_origins: list[str] = Field(default_factory=list)
