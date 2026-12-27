@@ -53,7 +53,6 @@ export const darija: Texts = {
     messageLanguage: "لغة الميساج",
     auto: "كشف أوتوماتيكي",
     send: "صيفط",
-    disclaimer: "إلا كانت حالة مستعجلة بصح: عيّط للإسعاف هو الأول. نموذج تجريبي ديال ENSA، ما مصادقش عليه طبياً.",
   },
 
   voice: {
@@ -73,7 +72,7 @@ export const darija: Texts = {
   },
 
   chat: {
-    loading: "كنحللو الحالة (تقريبا 25 ثانية)…",
+    loading: "كنحللو الحالة…",
     interrupted: "التحليل تقطع قبل ما يوصل الجواب.",
     retry: "عاود جرب",
     copy: "كوبي الجواب",
@@ -162,7 +161,6 @@ export const darija: Texts = {
 
   history: {
     title: "المحادثات اللي فاتو",
-    subtitle: "محفوظين فهاد الصفحة، وكيتمسحو ملي تسدها.",
     clear: "مسح كلشي",
     cancel: "لا، خليهم",
     confirm: "آه، مسح",

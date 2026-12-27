@@ -55,7 +55,6 @@ export const fr = {
     messageLanguage: "Langue du message",
     auto: "Détection auto",
     send: "Envoyer",
-    disclaimer: "Urgence réelle : appelez d'abord les secours. Prototype académique ENSA, non validé médicalement.",
   },
 
   voice: {
@@ -75,7 +74,7 @@ export const fr = {
   },
 
   chat: {
-    loading: "Analyse en cours (jusqu’à 30 s avec le modèle local)…",
+    loading: "Analyse en cours…",
     interrupted: "L'analyse a été interrompue avant la réponse.",
     retry: "Réessayer",
     copy: "Copier la réponse",
@@ -166,7 +165,6 @@ export const fr = {
 
   history: {
     title: "Historique",
-    subtitle: "Conservé dans cet onglet, effacé à sa fermeture.",
     clear: "Tout effacer",
     cancel: "Annuler",
     confirm: "Confirmer",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { pages, quotedLine, statusOf } from "../format";
+import { pages, quotedLine } from "../format";
 import { useI18n } from "../i18n";
 import type { GuidanceResponse, Protocol, SourceSection, Step, TurnInput } from "../types";
 import { ProtocolText } from "./ProtocolText";
@@ -13,14 +13,8 @@ interface Props {
 export function BotMessage({ response, onAnswer }: Props) {
   const { t } = useI18n();
   const { step, prompt, protocol } = response;
-  const status = statusOf(response);
   return (
     <div className="bot-content">
-      <div className="chips">
-        <span className={`chip chip-${status}`}>{t.status[status]}</span>
-        {response.phase !== "stopped" && <span className="chip">{t.emergencyType[response.emergency_type]}</span>}
-      </div>
-
       <p dir="auto">{response.user_message}</p>
 
       {step && <StepCard step={step} />}
