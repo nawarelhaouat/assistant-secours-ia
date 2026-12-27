@@ -31,7 +31,6 @@ sys.path[:0] = [str(ROOT / "api")]
 
 from app.inference.ollama_client import OllamaClient  # noqa: E402
 from app.nlp.answers import ANSWERS_PROMPT_VERSION, NOT_SAID, AnswerReader  # noqa: E402
-from app.nlp.keywords import find_answer  # noqa: E402
 
 DATASET = ROOT / "data" / "evaluation" / "answers.src.tsv"
 
@@ -67,14 +66,14 @@ async def run(args: argparse.Namespace) -> list[dict]:
         reader = AnswerReader(OllamaClient(http, args.ollama_url, args.model))
         for case in load_cases()[: args.limit]:
             started = time.perf_counter()
-            read = find_answer(case["question"], case["message"]) if not args.llm_only else None
-            by = "keywords" if read else "llm"
-            if read is None:
-                found = await reader.read([case["question"]], case["message"], case["earlier"])
-                read = found.get(case["question"], NOT_SAID)
-            records.append(
-                {**case, "read": read, "by": by, "latency_s": round(time.perf_counter() - started, 2)}
-            )
+            question, message, earlier = case["question"], case["message"], case["earlier"]
+            if args.llm_only:
+                read = (await reader.read([question], message, earlier)).get(question)
+            else:
+                read = await reader.answer(question, message, earlier)
+            read = read or NOT_SAID
+            latency = round(time.perf_counter() - started, 2)
+            records.append({**case, "read": read, "latency_s": latency})
             mark = "ok " if read == case["expected"] else "BAD"
             print(f"{mark} {case['question']}: {case['message']} -> {read}", flush=True)
     return records

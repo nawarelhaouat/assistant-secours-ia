@@ -1,0 +1,843 @@
+{
+  "date": "2026-12-27T17:12:32+00:00",
+  "model": "qwen2.5:7b",
+  "prompt_version": "answers-v1.0.0",
+  "summary": {
+    "correct": 86,
+    "total": 88,
+    "wrong": [],
+    "missed": [
+      {
+        "question": "bleeding_site",
+        "language": "fr",
+        "message": "du né",
+        "earlier": "",
+        "expected": "nose",
+        "read": "not_said",
+        "latency_s": 2.81
+      },
+      {
+        "question": "breathing_normally",
+        "language": "fr",
+        "message": "oui son ventre se soulève bien",
+        "earlier": "",
+        "expected": "yes",
+        "read": "not_said",
+        "latency_s": 3.76
+      }
+    ],
+    "per_language": {
+      "ar": [
+        9,
+        9
+      ],
+      "darija": [
+        17,
+        17
+      ],
+      "en": [
+        34,
+        34
+      ],
+      "fr": [
+        26,
+        28
+      ]
+    },
+    "median_latency_s": 0.0
+  },
+  "records": [
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "I already told you that he is bleeding from hir arm",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "He is bleeding a lot from his arm.",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "she cut her finger with a knife",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "it's her nose",
+      "earlier": "",
+      "expected": "nose",
+      "read": "nose",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "she's coughing up blood",
+      "earlier": "",
+      "expected": "orifice",
+      "read": "orifice",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "please hurry there is blood everywhere",
+      "earlier": "",
+      "expected": "not_said",
+      "read": "not_said",
+      "latency_s": 4.34
+    },
+    {
+      "question": "bleeding_site",
+      "language": "fr",
+      "message": "Il saigne beaucoup, venez vite",
+      "earlier": "",
+      "expected": "not_said",
+      "read": "not_said",
+      "latency_s": 2.88
+    },
+    {
+      "question": "bleeding_site",
+      "language": "fr",
+      "message": "je vous ai déjà dit, c'est son bras",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "fr",
+      "message": "de la tete, il s'est cogné",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "fr",
+      "message": "du né",
+      "earlier": "",
+      "expected": "nose",
+      "read": "not_said",
+      "latency_s": 2.81
+    },
+    {
+      "question": "bleeding_site",
+      "language": "ar",
+      "message": "ينزف من ساقه",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "ar",
+      "message": "الدم يخرج من أنفه",
+      "earlier": "",
+      "expected": "nose",
+      "read": "nose",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "darija",
+      "message": "كينزف من يديه بزاف",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "darija",
+      "message": "kaysil lih dem mn nifo",
+      "earlier": "",
+      "expected": "nose",
+      "read": "nose",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "darija",
+      "message": "jrah rasso",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "en",
+      "message": "yes it stoped",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "en",
+      "message": "no, still bleeding",
+      "earlier": "He is bleeding a lot from his arm.",
+      "expected": "no_limb",
+      "read": "no_limb",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "en",
+      "message": "it won't stop",
+      "earlier": "He was stabbed in the belly",
+      "expected": "no_other",
+      "read": "no_other",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "fr",
+      "message": "ça coule toujours, c'est sa cuisse",
+      "earlier": "",
+      "expected": "no_limb",
+      "read": "no_limb",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "fr",
+      "message": "oui ça ne coule plus",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "fr",
+      "message": "j'appuie",
+      "earlier": "Il saigne du bras",
+      "expected": "not_said",
+      "read": "not_said",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "ar",
+      "message": "توقف النزيف",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "darija",
+      "message": "باقي كيسيل",
+      "earlier": "كينزف من يديه",
+      "expected": "no_limb",
+      "read": "no_limb",
+      "latency_s": 0.0
+    },
+    {
+      "question": "vomits_blood",
+      "language": "en",
+      "message": "yes he threw up blood",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 4.13
+    },
+    {
+      "question": "vomits_blood",
+      "language": "fr",
+      "message": "non elle ne vomit pas",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 3.54
+    },
+    {
+      "question": "vomits_blood",
+      "language": "darija",
+      "message": "آه كيتقيا الدم",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "helper_present",
+      "language": "en",
+      "message": "I'm alone with her",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "helper_present",
+      "language": "en",
+      "message": "my brother is here with me",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "helper_present",
+      "language": "en",
+      "message": "my father is not breathing",
+      "earlier": "",
+      "expected": "not_said",
+      "read": "not_said",
+      "latency_s": 3.31
+    },
+    {
+      "question": "helper_present",
+      "language": "fr",
+      "message": "ma femme est avec moi",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "helper_present",
+      "language": "fr",
+      "message": "je suis tout seul",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "helper_present",
+      "language": "ar",
+      "message": "أنا وحدي معه",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "helper_present",
+      "language": "darija",
+      "message": "معايا خويا",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "helper_present",
+      "language": "darija",
+      "message": "ana bo7di",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "en",
+      "message": "he fell off a ladder",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "en",
+      "message": "I don't know, I found her like that",
+      "earlier": "",
+      "expected": "unknown",
+      "read": "unknown",
+      "latency_s": 5.41
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "en",
+      "message": "no she was just sitting on the sofa",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 4.05
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "fr",
+      "message": "il a eu un accident de moto",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "fr",
+      "message": "elle est tombée dans les escaliers",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "ar",
+      "message": "سقط من السلم",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "darija",
+      "message": "ta7 mn lmotor",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "able_to_cough",
+      "language": "en",
+      "message": "he is coughing a lot",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "able_to_cough",
+      "language": "en",
+      "message": "no sound at all, he's holding his throat",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 5.07
+    },
+    {
+      "question": "able_to_cough",
+      "language": "fr",
+      "message": "elle arrive a parler un peu",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 3.53
+    },
+    {
+      "question": "able_to_cough",
+      "language": "ar",
+      "message": "لا يستطيع الكلام",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "able_to_cough",
+      "language": "darija",
+      "message": "walo ma kaykhrej ta sawt",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 4.04
+    },
+    {
+      "question": "airway_cleared",
+      "language": "en",
+      "message": "it came out!! he's crying",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "airway_cleared",
+      "language": "en",
+      "message": "nothing, still stuck",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "airway_cleared",
+      "language": "fr",
+      "message": "toujours pareil",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "airway_cleared",
+      "language": "fr",
+      "message": "c'est sorti il respire",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "airway_cleared",
+      "language": "darija",
+      "message": "خرجات، كيتنفس",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "airway_cleared",
+      "language": "darija",
+      "message": "mazal 7asla",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "still_coughing",
+      "language": "en",
+      "message": "he's fine now, breathing well",
+      "earlier": "",
+      "expected": "relieved",
+      "read": "relieved",
+      "latency_s": 4.27
+    },
+    {
+      "question": "still_coughing",
+      "language": "fr",
+      "message": "il ne tousse plus et devient bleu",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 3.38
+    },
+    {
+      "question": "compression_type",
+      "language": "en",
+      "message": "my 4 month old baby",
+      "earlier": "",
+      "expected": "infant",
+      "read": "infant",
+      "latency_s": 0.0
+    },
+    {
+      "question": "compression_type",
+      "language": "en",
+      "message": "my dad is choking on meat",
+      "earlier": "",
+      "expected": "adult_or_child",
+      "read": "adult_or_child",
+      "latency_s": 4.52
+    },
+    {
+      "question": "compression_type",
+      "language": "fr",
+      "message": "ma femme enceinte de 8 mois",
+      "earlier": "",
+      "expected": "cannot_encircle",
+      "read": "cannot_encircle",
+      "latency_s": 3.9
+    },
+    {
+      "question": "compression_type",
+      "language": "fr",
+      "message": "mon fils de 6 ans",
+      "earlier": "",
+      "expected": "adult_or_child",
+      "read": "adult_or_child",
+      "latency_s": 0.0
+    },
+    {
+      "question": "compression_type",
+      "language": "ar",
+      "message": "رضيع عمره خمسة أشهر",
+      "earlier": "",
+      "expected": "infant",
+      "read": "infant",
+      "latency_s": 0.0
+    },
+    {
+      "question": "compression_type",
+      "language": "darija",
+      "message": "مراتي حاملة",
+      "earlier": "",
+      "expected": "cannot_encircle",
+      "read": "cannot_encircle",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "en",
+      "message": "boiling water",
+      "earlier": "",
+      "expected": "heat",
+      "read": "heat",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "en",
+      "message": "he touched a bare electric wire",
+      "earlier": "",
+      "expected": "electricity",
+      "read": "electricity",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "fr",
+      "message": "elle a touché le fer à repasser",
+      "earlier": "",
+      "expected": "heat",
+      "read": "heat",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "fr",
+      "message": "de la javel dans les yeux",
+      "earlier": "",
+      "expected": "chemical",
+      "read": "chemical",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "ar",
+      "message": "احترقت بالزيت الساخن",
+      "earlier": "",
+      "expected": "heat",
+      "read": "heat",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "darija",
+      "message": "darbo do",
+      "earlier": "",
+      "expected": "electricity",
+      "read": "electricity",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "darija",
+      "message": "تحرقات بالما القاطع",
+      "earlier": "",
+      "expected": "chemical",
+      "read": "chemical",
+      "latency_s": 4.28
+    },
+    {
+      "question": "burn_severe",
+      "language": "en",
+      "message": "he has big blisters on his face",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_severe",
+      "language": "en",
+      "message": "My daughter burned her hand with boiling water",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_severe",
+      "language": "en",
+      "message": "no just a small red mark",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 5.0
+    },
+    {
+      "question": "burn_severe",
+      "language": "fr",
+      "message": "je sais pas trop",
+      "earlier": "",
+      "expected": "unknown",
+      "read": "unknown",
+      "latency_s": 3.01
+    },
+    {
+      "question": "burn_severe",
+      "language": "fr",
+      "message": "non aucun",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "consciousness",
+      "language": "en",
+      "message": "he keeps looking at me and mumbling",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "consciousness",
+      "language": "en",
+      "message": "no he won't wake up",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 4.25
+    },
+    {
+      "question": "consciousness",
+      "language": "fr",
+      "message": "oui il me parle",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "consciousness",
+      "language": "fr",
+      "message": "il est tombé dans la cuisine",
+      "earlier": "",
+      "expected": "not_said",
+      "read": "not_said",
+      "latency_s": 2.46
+    },
+    {
+      "question": "consciousness",
+      "language": "ar",
+      "message": "لا يستجيب أبداً",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "consciousness",
+      "language": "darija",
+      "message": "makayjawbnich",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 3.06
+    },
+    {
+      "question": "breathing_normally",
+      "language": "en",
+      "message": "his chest isn't moving",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 4.45
+    },
+    {
+      "question": "breathing_normally",
+      "language": "en",
+      "message": "what should I do ??",
+      "earlier": "",
+      "expected": "not_said",
+      "read": "not_said",
+      "latency_s": 2.7
+    },
+    {
+      "question": "breathing_normally",
+      "language": "fr",
+      "message": "il fait un bruit bizarre comme un ronflement",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 4.42
+    },
+    {
+      "question": "breathing_normally",
+      "language": "fr",
+      "message": "oui son ventre se soulève bien",
+      "earlier": "",
+      "expected": "yes",
+      "read": "not_said",
+      "latency_s": 3.76
+    },
+    {
+      "question": "breathing_normally",
+      "language": "darija",
+      "message": "ما كيتنفسش",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 3.46
+    },
+    {
+      "question": "done",
+      "language": "en",
+      "message": "ok I did it",
+      "earlier": "",
+      "expected": "done",
+      "read": "done",
+      "latency_s": 0.0
+    },
+    {
+      "question": "done",
+      "language": "en",
+      "message": "I'm scared what if he dies",
+      "earlier": "",
+      "expected": "not_said",
+      "read": "not_said",
+      "latency_s": 3.15
+    },
+    {
+      "question": "done",
+      "language": "fr",
+      "message": "ok c bon et maintenant ?",
+      "earlier": "",
+      "expected": "done",
+      "read": "done",
+      "latency_s": 0.0
+    },
+    {
+      "question": "done",
+      "language": "fr",
+      "message": "j'y arrive pas",
+      "earlier": "",
+      "expected": "not_said",
+      "read": "not_said",
+      "latency_s": 2.48
+    },
+    {
+      "question": "done",
+      "language": "darija",
+      "message": "safi derteha",
+      "earlier": "",
+      "expected": "done",
+      "read": "done",
+      "latency_s": 0.0
+    }
+  ]
+}
