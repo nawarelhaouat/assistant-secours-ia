@@ -12,6 +12,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Arabic/French text intentionally cont
 # Natural-language content (prompts, predefined user messages) is kept on one line per sentence.
 "api/app/nlp/prompts.py" = ["E501"]
 "api/app/guardrails/fallback.py" = ["E501"]
+"api/app/guardrails/guidance.py" = ["E501"]
 
 [lint.isort]
 known-first-party = ["app"]
