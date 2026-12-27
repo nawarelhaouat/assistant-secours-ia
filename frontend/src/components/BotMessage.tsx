@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { messageOf, pages, quotedLine } from "../format";
+import { lineOf, messageOf, pages } from "../format";
 import { useI18n } from "../i18n";
 import type { GuidanceResponse, SourceSection, Step, TurnInput } from "../types";
 import { ProtocolText } from "./ProtocolText";
@@ -57,36 +57,30 @@ export function BotMessage({ response, onAnswer }: Props) {
 
 function StepCard({ step }: { step: Step }) {
   const { t } = useI18n();
+  if (step.instructions.length === 0) return null; // only a question
   return (
     <section className="protocol">
-      <h2>{step.title}</h2>
-      {step.instructions.length > 0 && (
-        <>
-          <Quote lines={step.instructions} />
-          {step.techniques.map((technique) => (
-            <details key={technique.source.section_code}>
-              <summary>
-                {t.answer.how}: <bdi lang="fr">{technique.source.section_title}</bdi>
-              </summary>
-              <Quote lines={technique.instructions} />
-            </details>
-          ))}
-        </>
-      )}
+      <Lines lines={step.instructions} french={!step.quotes} lead />
+      {step.techniques.map((technique, i) => (
+        <details key={i}>
+          <summary dir="auto">{technique.title ?? `${t.answer.how}: ${technique.source?.section_title}`}</summary>
+          <Lines lines={technique.instructions} french={!technique.title} />
+        </details>
+      ))}
     </section>
   );
 }
 
-const LEVEL_CLASS = ["pt-bullet", "pt-sub", "pt-sub2"] as const;
+const LEVEL_CLASS = ["pt-line", "pt-sub", "pt-sub2"] as const;
 
-/** Quoted word for word: only the bullet marks are replaced by the layout. */
-function Quote({ lines }: { lines: string[] }) {
+/** french: quotes of the source, whatever the language of the page. lead: the first line is the main action. */
+function Lines({ lines, french, lead }: { lines: string[]; french?: boolean; lead?: boolean }) {
   return (
-    <div className="step-text" lang="fr" dir="ltr">
+    <div className="step-text" {...(french ? { lang: "fr", dir: "ltr" } : { dir: "auto" })}>
       {lines.map((line, i) => {
-        const { level, text } = quotedLine(line);
+        const { level, text } = lineOf(line);
         return (
-          <p key={i} className={LEVEL_CLASS[level]}>
+          <p key={i} className={lead && i === 0 ? "step-lead" : LEVEL_CLASS[level]}>
             {text}
           </p>
         );
@@ -114,11 +108,17 @@ function Sources({ response }: { response: GuidanceResponse }) {
   return (
     <details className="sources" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t.answer.source}</summary>
-      {step && <Source source={step.source} />}
-      {step?.techniques.map((technique) => <Source key={technique.source.section_code} source={technique.source} />)}
+      {step?.quotes && step.quotes.length > 0 && <p>{t.answer.reworded}</p>}
+      {step?.quotes?.map(({ source, lines }) => (
+        <div key={source.section_code}>
+          <Source source={source} />
+          <Lines lines={lines} french />
+        </div>
+      ))}
+      {step && !step.quotes?.length && <Source source={step.source} />}
       {!step && protocol && <Source source={protocol} />}
       {/* The notice says that the emergency numbers of the sheet are those of France. */}
-      {protocol ? <p dir="auto">{protocol.notice}</p> : step && <p>{t.answer.quoted}</p>}
+      {protocol && <p dir="auto">{protocol.notice}</p>}
       {/* Mounted once visible: ProtocolText measures its content to open on "Conduite à tenir". */}
       {protocol && open && <ProtocolText text={protocol.text} />}
       {step && status === "unavailable" && <p>{t.answer.unavailable}</p>}

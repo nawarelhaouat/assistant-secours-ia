@@ -589,7 +589,12 @@ h1 { font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); line-height: 1.18; font-w
 .pt-sub2 { position: relative; padding-inline-start: 48px; }
 .pt-sub2::before { content: "·"; position: absolute; inset-inline-start: 36px; color: var(--muted); }
 .step-text { padding-inline-end: 12px; }
-.step-text p { margin: 5px 0; }
+.step-text p { margin: 8px 0; }
+.step-text .step-lead { margin-top: 0; font-weight: 650; }
+.step-text .pt-sub { margin: 4px 0; padding-inline-start: 16px; }
+.step-text .pt-sub::before { inset-inline-start: 2px; }
+.sources .step-text { margin: 4px 0 12px; }
+.sources .step-text p { margin: 3px 0; }
 .protocol details { margin-top: 10px; padding-inline-end: 12px; }
 .protocol summary { min-height: 32px; cursor: pointer; font-weight: 600; color: var(--accent); }
 .pt-note { font-size: 0.8rem; color: var(--muted); }

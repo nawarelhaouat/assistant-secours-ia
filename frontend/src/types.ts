@@ -50,10 +50,13 @@ export interface Step {
   id: string;
   number: number;
   title: string;
-  // Exact quotes, in French. "o " and "§ " start the sub-levels, as in the source.
+  // In the language of the answer. The first line is the main action, "- " starts an item of a list.
   instructions: string[];
-  techniques: { source: SourceSection; instructions: string[] }[];
+  // Answers saved by older versions have the quotes here, with a source instead of a title.
+  techniques: { title?: string; source?: SourceSection; instructions: string[] }[];
   source: SourceSection;
+  // Exact quotes, in French. "o " and "§ " start the sub-levels, as in the source.
+  quotes?: { source: SourceSection; lines: string[] }[];
   is_final: boolean;
 }
 

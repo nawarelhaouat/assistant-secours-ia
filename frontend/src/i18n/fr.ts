@@ -97,7 +97,7 @@ export const fr = {
   answer: {
     how: "Comment faire",
     changed: "La situation change ?",
-    quoted: "Consignes citées mot pour mot depuis la fiche, en français.",
+    reworded: "Ces conseils ont été reformulés à partir de ce texte :",
     source: "Source",
     sheet: "fiche",
     page: "p.",

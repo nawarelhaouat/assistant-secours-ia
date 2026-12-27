@@ -31,9 +31,9 @@ export function statusOf({ phase, notice }: GuidanceResponse): Status {
   return notice === "stopped_failure" ? "technical_failure" : "unclear";
 }
 
-/** Level of a quoted line: the source marks its sub-levels with "o " and "§ ". */
-export function quotedLine(line: string): { level: 0 | 1 | 2; text: string } {
-  if (line.startsWith("o ")) return { level: 1, text: line.slice(2) };
+/** Level of a line: "- " in our texts, "o " and "§ " in the quotes of the source. */
+export function lineOf(line: string): { level: 0 | 1 | 2; text: string } {
+  if (line.startsWith("o ") || line.startsWith("- ")) return { level: 1, text: line.slice(2) };
   if (line.startsWith("§ ")) return { level: 2, text: line.slice(2) };
   return { level: 0, text: line };
 }
@@ -46,20 +46,21 @@ export function messageOf({ notice, step, prompt, user_message }: GuidanceRespon
   return INTRODUCTIONS.has(notice) && (step || prompt?.question) ? null : user_message;
 }
 
-/** Plain text of an answer, for the clipboard. The instructions are copied word for word. */
+/** Plain text of an answer, for the clipboard. */
 export function responseText(response: GuidanceResponse, t: Texts): string {
   const { step, prompt } = response;
   const message = messageOf(response);
   const parts = message ? [message] : [];
   if (step) {
     const { source, sheet } = t.answer;
-    const lines = step.instructions.map(quotedLine).map(({ level, text }) => `${"  ".repeat(level)}- ${text}`);
-    parts.push(
-      "",
-      step.title,
-      ...lines,
-      `${source}: ${step.source.source_title}, ${sheet} ${step.source.section_code}, ${pages(t, step.source.page_start, step.source.page_end)}`,
-    );
+    const lines = step.instructions.map(lineOf).map(({ level, text }) => (level ? `- ${text}` : text));
+    if (lines.length > 0) {
+      parts.push(
+        "",
+        ...lines,
+        `${source}: ${step.source.source_title}, ${sheet} ${step.source.section_code}, ${pages(t, step.source.page_start, step.source.page_end)}`,
+      );
+    }
   }
   if (prompt?.question) parts.push("", prompt.question);
   return parts.join("\n").trim();
