@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { pages, quotedLine } from "../format";
+import { messageOf, pages, quotedLine } from "../format";
 import { useI18n } from "../i18n";
-import type { GuidanceResponse, Protocol, SourceSection, Step, TurnInput } from "../types";
+import type { GuidanceResponse, SourceSection, Step, TurnInput } from "../types";
 import { ProtocolText } from "./ProtocolText";
 
 interface Props {
@@ -12,10 +12,11 @@ interface Props {
 
 export function BotMessage({ response, onAnswer }: Props) {
   const { t } = useI18n();
-  const { step, prompt, protocol } = response;
+  const { step, prompt } = response;
+  const message = messageOf(response);
   return (
     <div className="bot-content">
-      <p dir="auto">{response.user_message}</p>
+      {message && <p dir="auto">{message}</p>}
 
       {step && <StepCard step={step} />}
 
@@ -40,43 +41,16 @@ export function BotMessage({ response, onAnswer }: Props) {
       )}
 
       {onAnswer && response.events.length > 0 && (
-        <div className="changes">
-          <p>{t.answer.changed}</p>
-          <div className="choices">
-            {response.events.map((e) => (
-              <button key={e.id} type="button" className="quiet" onClick={() => onAnswer(e.label, { event: e.id })}>
-                {e.label}
-              </button>
-            ))}
-          </div>
+        <div className="choices changes" role="group" aria-label={t.answer.changed}>
+          {response.events.map((e) => (
+            <button key={e.id} type="button" className="quiet" onClick={() => onAnswer(e.label, { event: e.id })}>
+              {e.label}
+            </button>
+          ))}
         </div>
       )}
 
-      {protocol && <FullSheet protocol={protocol} />}
-      {step && response.protocol_status === "unavailable" && <p className="notice">{t.answer.unavailable}</p>}
-      {step && response.protocol_status === "not_found" && <p className="notice">{t.answer.notFound}</p>}
-
-      {response.sources.length > 0 && (
-        <details className="sources">
-          <summary>
-            {t.answer.passages} ({response.sources.length})
-          </summary>
-          <ul>
-            {response.sources.map((s, i) => (
-              <li key={i}>
-                <bdi lang="fr">
-                  {s.source_title}
-                  {s.section_title ? ` - ${s.section_title}` : ""}
-                </bdi>
-                , {pages(t, s.page_start, s.page_end)}{" "}
-                <span className="score">
-                  {t.answer.score} {s.score.toFixed(3)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <Sources response={response} />
     </div>
   );
 }
@@ -85,9 +59,7 @@ function StepCard({ step }: { step: Step }) {
   const { t } = useI18n();
   return (
     <section className="protocol">
-      <h2>
-        {t.answer.step} {step.number}: <bdi>{step.title}</bdi>
-      </h2>
+      <h2>{step.title}</h2>
       {step.instructions.length > 0 && (
         <>
           <Quote lines={step.instructions} />
@@ -97,11 +69,8 @@ function StepCard({ step }: { step: Step }) {
                 {t.answer.how}: <bdi lang="fr">{technique.source.section_title}</bdi>
               </summary>
               <Quote lines={technique.instructions} />
-              <Source source={technique.source} />
             </details>
           ))}
-          <Source source={step.source} />
-          <p className="source">{t.answer.quoted}</p>
         </>
       )}
     </section>
@@ -129,29 +98,47 @@ function Quote({ lines }: { lines: string[] }) {
 function Source({ source }: { source: SourceSection }) {
   const { t } = useI18n();
   return (
-    <p className="source">
-      {t.answer.source}: <bdi lang="fr">{source.source_title}</bdi>, {t.answer.sheet} {source.section_code},{" "}
+    <p>
+      <bdi lang="fr">{source.source_title}</bdi>, {t.answer.sheet} {source.section_code},{" "}
       {pages(t, source.page_start, source.page_end)}
     </p>
   );
 }
 
-function FullSheet({ protocol }: { protocol: Protocol }) {
+/** Where the instructions come from. Closed by default, with everything that is not needed to act. */
+function Sources({ response }: { response: GuidanceResponse }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const { step, protocol, sources, protocol_status: status } = response;
+  if (!step && !protocol && sources.length === 0) return null;
   return (
-    <section className="protocol">
-      <details className="full-sheet" onToggle={(e) => setOpen(e.currentTarget.open)}>
-        <summary>
-          {t.answer.full}: <bdi lang="fr">{protocol.section_title}</bdi>
-        </summary>
-        {/* Mounted once visible: ProtocolText measures its content to open on "Conduite à tenir". */}
-        {open && <ProtocolText text={protocol.text} />}
-      </details>
-      <Source source={protocol} />
-      <p className="notice" dir="auto">
-        {protocol.notice}
-      </p>
-    </section>
+    <details className="sources" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{t.answer.source}</summary>
+      {step && <Source source={step.source} />}
+      {step?.techniques.map((technique) => <Source key={technique.source.section_code} source={technique.source} />)}
+      {!step && protocol && <Source source={protocol} />}
+      {/* The notice says that the emergency numbers of the sheet are those of France. */}
+      {protocol ? <p dir="auto">{protocol.notice}</p> : step && <p>{t.answer.quoted}</p>}
+      {/* Mounted once visible: ProtocolText measures its content to open on "Conduite à tenir". */}
+      {protocol && open && <ProtocolText text={protocol.text} />}
+      {step && status === "unavailable" && <p>{t.answer.unavailable}</p>}
+      {step && status === "not_found" && <p>{t.answer.notFound}</p>}
+      {sources.length > 0 && (
+        <>
+          <p>{t.answer.passages}</p>
+          <ul>
+            {sources.map((s, i) => (
+              <li key={i}>
+                <bdi lang="fr">
+                  {s.source_title}
+                  {s.section_title ? ` - ${s.section_title}` : ""}
+                </bdi>
+                , {pages(t, s.page_start, s.page_end)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </details>
   );
 }

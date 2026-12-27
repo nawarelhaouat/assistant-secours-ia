@@ -75,14 +75,14 @@ export const fr = {
 
   chat: {
     loading: "Analyse en cours…",
-    interrupted: "L'analyse a été interrompue avant la réponse.",
+    interrupted: "La réponse a été interrompue.",
     retry: "Réessayer",
     copy: "Copier la réponse",
     copied: "Réponse copiée",
     errors: {
-      unreachable: "Impossible de joindre l'API. Est-elle démarrée ?",
-      rejected: "L'API a refusé la requête.",
-      expired: "La session a expiré. Décrivez de nouveau la situation pour reprendre le guidage.",
+      unreachable: "L'assistant ne répond pas.",
+      rejected: "Le message n'a pas été accepté.",
+      expired: "La session a expiré. Décrivez de nouveau la situation.",
       unexpected: "Erreur inattendue.",
     },
   },
@@ -95,16 +95,13 @@ export const fr = {
   },
 
   answer: {
-    step: "Étape",
     how: "Comment faire",
-    full: "Voir la fiche complète",
     changed: "La situation change ?",
     quoted: "Consignes citées mot pour mot depuis la fiche, en français.",
     source: "Source",
     sheet: "fiche",
     page: "p.",
     passages: "Passages consultés",
-    score: "score",
     unavailable: "La fiche complète est indisponible pour le moment (Qdrant ou modèle d'embedding). Les étapes restent utilisables.",
     notFound: "La fiche complète n'est pas indexée. Les étapes restent utilisables.",
   },

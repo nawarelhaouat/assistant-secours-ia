@@ -73,14 +73,14 @@ export const en: Texts = {
 
   chat: {
     loading: "Analysing…",
-    interrupted: "The analysis was interrupted before the answer.",
+    interrupted: "The answer was interrupted.",
     retry: "Try again",
     copy: "Copy the answer",
     copied: "Answer copied",
     errors: {
-      unreachable: "The API can't be reached. Is it running?",
-      rejected: "The API refused the request.",
-      expired: "The session has expired. Describe the situation again to resume the guidance.",
+      unreachable: "The assistant is not responding.",
+      rejected: "The message was not accepted.",
+      expired: "The session has expired. Describe the situation again.",
       unexpected: "Unexpected error.",
     },
   },
@@ -93,16 +93,13 @@ export const en: Texts = {
   },
 
   answer: {
-    step: "Step",
     how: "How to do it",
-    full: "See the full sheet",
     changed: "Has the situation changed?",
     quoted: "Instructions quoted word for word from the sheet, in French.",
     source: "Source",
     sheet: "sheet",
     page: "p.",
     passages: "Passages consulted",
-    score: "score",
     unavailable: "The full sheet is unavailable right now (Qdrant or the embedding model). The steps still work.",
     notFound: "The full sheet is not indexed. The steps still work.",
   },

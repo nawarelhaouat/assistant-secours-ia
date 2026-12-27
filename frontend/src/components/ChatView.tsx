@@ -20,6 +20,7 @@ interface Props {
 export function ChatView({ conversation, loading, onScroll, onRetry, onAnswer }: Props) {
   const { t, dates, language } = useI18n();
   const [autoRead, toggleAutoRead] = useAutoRead();
+  const { reading } = useReader();
   const { messages } = conversation;
   const last = messages.at(-1);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -110,7 +111,7 @@ export function ChatView({ conversation, loading, onScroll, onRetry, onAnswer }:
                   <ReportButton response={m.response} last={m === last && !loading} />
                   <div className="meta bot-meta">
                     <span>{time(m.at, dates)}</span>
-                    {m === last && (
+                    {m === last && (autoRead || reading === m.id) && (
                       <button type="button" className="auto-read" aria-pressed={autoRead} onClick={toggleAutoRead}>
                         {t.reading.auto}
                       </button>
@@ -124,10 +125,7 @@ export function ChatView({ conversation, loading, onScroll, onRetry, onAnswer }:
             )}
             {m.role === "error" && (
               <>
-                <p>
-                  {t.chat.errors[m.code] ?? t.chat.errors.unexpected}
-                  {m.detail && <bdi> ({m.detail})</bdi>}
-                </p>
+                <p title={m.detail}>{t.chat.errors[m.code] ?? t.chat.errors.unexpected}</p>
                 {m === last && !loading && m.code !== "expired" && <RetryButton onRetry={onRetry} />}
               </>
             )}
