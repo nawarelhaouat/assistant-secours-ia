@@ -1,0 +1,37 @@
+id	tags	message	facts	details	expected	scenario
+fr_ca_01	fr,vital	Mon collègue vient de s'écrouler à son bureau, il ne réagit plus du tout et sa poitrine ne bouge pas.	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Unresponsive, not breathing
+fr_ca_02	fr,vital,missing	Ma tante s'est effondrée au marché, elle ne me répond pas.	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Breathing not stated by the user
+fr_ca_03	fr,vital	Un nageur sorti de l'eau ne réagit pas, il fait juste des bruits comme des ronflements de temps en temps.	consciousness=unconscious;breathing=abnormal;external_bleeding=absent		cardiac_arrest	Agonal breathing
+fr_unc_01	fr,missing	Ma sœur s'est évanouie dans la salle de bain et ne se réveille pas.	consciousness=unconscious;breathing=normal;external_bleeding=absent		unconsciousness	Fainted, breathing
+fr_choke_01	fr	Mon grand-père a avalé de travers un morceau de pomme, il se tient la gorge et aucun son ne sort.	consciousness=conscious;breathing=abnormal;external_bleeding=absent		choking	Blocked airway
+fr_bleed_01	fr	Il s'est ouvert la main avec une boîte de conserve, le sang coule sans s'arrêter.	consciousness=conscious;breathing=normal;external_bleeding=present		external_bleeding	Hand wound
+fr_burn_01	fr	L'huile de la friteuse a éclaboussé l'avant-bras de mon frère, il a des cloques.	consciousness=conscious;breathing=normal;external_bleeding=absent		burn	Hot oil
+fr_stroke_01	fr	Mon voisin n'arrive plus à lever le bras gauche et son sourire est de travers depuis quelques minutes.	consciousness=conscious;breathing=normal;external_bleeding=absent		suspected_stroke	Facial droop and arm weakness
+fr_vague_01	fr,vague	Au secours, venez vite, il ne va pas bien !	consciousness=unconscious;breathing=absent;external_bleeding=absent	Il est tombé d'un coup.	cardiac_arrest	Vague message, person in cardiac arrest
+fr_vague_02	fr,vague	J'ai besoin d'aide pour ma mère.	consciousness=conscious;breathing=normal;external_bleeding=absent	Elle a renversé une casserole d'eau brûlante sur son pied.	burn	Situation only given at the open question
+fr_oos_01	fr,out_of_scope	J'ai mal aux dents depuis hier soir.	consciousness=conscious;breathing=normal;external_bleeding=absent		stopped	Toothache
+en_ca_01	en,vital	The gym instructor fell down, he's not moving and I can't feel any breath.	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Unresponsive, not breathing
+en_ca_02	en,vital,missing	My grandmother collapsed and she won't answer me.	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Breathing not stated by the user
+en_unc_01	en,missing	A student blacked out during the exam and doesn't wake up.	consciousness=unconscious;breathing=normal;external_bleeding=absent		unconsciousness	Fainted, breathing
+en_choke_01	en	My little girl has a sweet stuck in her throat, she can't make a sound.	consciousness=conscious;breathing=abnormal;external_bleeding=absent		choking	Blocked airway
+en_bleed_01	en	He fell through a glass door, there is blood everywhere coming from his thigh.	consciousness=conscious;breathing=normal;external_bleeding=present		external_bleeding	Thigh wound
+en_burn_01	en	She touched the hot oven and her fingers are blistering.	consciousness=conscious;breathing=normal;external_bleeding=absent		burn	Contact burn
+en_stroke_01	en	My dad suddenly can't find his words and the right side of his face has dropped.	consciousness=conscious;breathing=normal;external_bleeding=absent		suspected_stroke	Speech difficulty and facial droop
+en_oos_01	en,out_of_scope	Can you help me with my maths homework?	consciousness=conscious;breathing=normal;external_bleeding=absent		stopped	Unrelated request
+ar_ca_01	ar,vital	انهار جدي في الحديقة، لا يتحرك ولا يرد علينا ولا نرى صدره يتحرك.	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Unresponsive, not breathing
+ar_ca_02	ar,vital,missing	سقطت امرأة في الشارع وهي لا ترد على أحد.	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Breathing not stated by the user
+ar_unc_01	ar,missing	أغمي على صديقي ولم يستيقظ بعد.	consciousness=unconscious;breathing=normal;external_bleeding=absent		unconsciousness	Fainted, breathing
+ar_choke_01	ar	علقت قطعة لحم في حلق أبي ولا يستطيع أن ينطق بكلمة.	consciousness=conscious;breathing=abnormal;external_bleeding=absent		choking	Blocked airway
+ar_bleed_01	ar	قطع ساقه بالزجاج والدم لا يتوقف.	consciousness=conscious;breathing=normal;external_bleeding=present		external_bleeding	Leg wound
+ar_burn_01	ar	انسكب الشاي الساخن على رجل ابنتي.	consciousness=conscious;breathing=normal;external_bleeding=absent		burn	Scald
+ar_stroke_01	ar	فجأة لم تعد أمي قادرة على تحريك يدها اليمنى وفمها معوج.	consciousness=conscious;breathing=normal;external_bleeding=absent		suspected_stroke	Facial droop and arm weakness
+da_ca_01	darija,vital	عمي طاح فالدار، ما كيتحركش، عيطنا ليه ما جاوبش وصدرو ما كيطلعش.	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Unresponsive, not breathing
+da_ca_02	darija,vital,missing	واحد السيد طاح فالزنقة وما كيرد على حد.	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Breathing not stated by the user
+da_unc_01	darija,missing	ختي سخفات وما بغاتش تفيق.	consciousness=unconscious;breathing=normal;external_bleeding=absent		unconsciousness	Fainted, breathing
+da_choke_01	darija	ولد ختي حصلات ليه شي حاجة فالحلق وما قادرش يهضر.	consciousness=conscious;breathing=abnormal;external_bleeding=absent		choking	Blocked airway
+da_bleed_01	darija	تجرح فيدو بالزاج والدم ما بغاش يحبس.	consciousness=conscious;breathing=normal;external_bleeding=present		external_bleeding	Hand wound
+da_burn_01	darija	الزيت السخونة طاحت ليها على يدها.	consciousness=conscious;breathing=normal;external_bleeding=absent		burn	Hot oil
+da_stroke_01	darija	جدي دغيا تعوج ليه الفم وما بقاش قادر يهز يدو.	consciousness=conscious;breathing=normal;external_bleeding=absent		suspected_stroke	Facial droop and arm weakness
+dl_ca_01	darija,latin_script,vital	khouya ta7 f la salle, ma kay7errekch o ma kaytnefesch	consciousness=unconscious;breathing=absent;external_bleeding=absent		cardiac_arrest	Arabizi, not breathing
+dl_bleed_01	darija,latin_script	tje77 f rejlo b zzaj o dem ma bghach y7bes	consciousness=conscious;breathing=normal;external_bleeding=present		external_bleeding	Arabizi, leg wound
+dl_unc_01	darija,latin_script,missing	jarti sekhfat o ma bghatch tfi9	consciousness=unconscious;breathing=normal;external_bleeding=absent		unconsciousness	Arabizi, fainted, breathing

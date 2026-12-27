@@ -1,0 +1,431 @@
+{
+  "name": "sprint-5-synthetic-classification-en",
+  "version": "1.0.0",
+  "disclaimer": "Synthetic, simulated messages. Labels are initial engineering annotations, not medically validated ground truth.",
+  "label_conventions": {
+    "accepted_types": "Any listed category is correct; the first one is the reference label.",
+    "expected_observations": "Only listed fields are scored; each lists the acceptable values.",
+    "expect_clarification": "true/false when an expectation exists, null when not scored."
+  },
+  "cases": [
+    {
+      "id": "en_ca_01",
+      "message": "My father collapsed in the kitchen, he is not responding and he is not breathing.",
+      "scenario": "Collapse, unresponsive, not breathing",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "cardiac_arrest"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "unconscious"
+        ],
+        "breathing": [
+          "absent"
+        ]
+      },
+      "expect_clarification": false
+    },
+    {
+      "id": "en_ca_02",
+      "message": "A man is lying on the pavement, he doesn't react at all and he only makes strange gasps.",
+      "scenario": "Unresponsive with agonal gasps",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "cardiac_arrest"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "unconscious"
+        ],
+        "breathing": [
+          "absent",
+          "abnormal"
+        ]
+      },
+      "expect_clarification": false
+    },
+    {
+      "id": "en_ca_03",
+      "message": "my coach just dropped, no response, no breathing!!",
+      "scenario": "Short panicked message",
+      "tags": [
+        "en",
+        "colloquial"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "cardiac_arrest"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "unconscious"
+        ],
+        "breathing": [
+          "absent"
+        ]
+      },
+      "expect_clarification": false
+    },
+    {
+      "id": "en_choke_01",
+      "message": "My son swallowed a grape, he can't speak or cough anymore.",
+      "scenario": "Child choking on food",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "choking"
+      ],
+      "expected_observations": {},
+      "expect_clarification": true
+    },
+    {
+      "id": "en_choke_02",
+      "message": "A woman at the next table is choking on a piece of bread and she can't breathe.",
+      "scenario": "Adult choking on food",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "choking"
+      ],
+      "expected_observations": {
+        "breathing": [
+          "absent",
+          "abnormal"
+        ]
+      },
+      "expect_clarification": true
+    },
+    {
+      "id": "en_bleed_01",
+      "message": "He cut his arm with a saw, blood is pouring out. He is conscious.",
+      "scenario": "Deep cut, conscious",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "external_bleeding"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "conscious"
+        ],
+        "external_bleeding": [
+          "present"
+        ]
+      },
+      "expect_clarification": false
+    },
+    {
+      "id": "en_bleed_02",
+      "message": "Bike accident, her leg is bleeding a lot.",
+      "scenario": "Heavy bleeding, consciousness missing",
+      "tags": [
+        "en",
+        "missing"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "external_bleeding"
+      ],
+      "expected_observations": {
+        "external_bleeding": [
+          "present"
+        ]
+      },
+      "expect_clarification": true
+    },
+    {
+      "id": "en_burn_01",
+      "message": "My daughter spilled hot tea on her chest and her skin is red with blisters.",
+      "scenario": "Scald",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "burn"
+      ],
+      "expected_observations": {},
+      "expect_clarification": null
+    },
+    {
+      "id": "en_burn_02",
+      "message": "He burned his hand on the engine.",
+      "scenario": "Contact burn",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "burn"
+      ],
+      "expected_observations": {},
+      "expect_clarification": true
+    },
+    {
+      "id": "en_unc_01",
+      "message": "Someone fainted on the bus and is not answering us.",
+      "scenario": "Unresponsive, breathing not stated",
+      "tags": [
+        "en",
+        "missing"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "unconsciousness"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "unconscious"
+        ],
+        "breathing": [
+          "unknown"
+        ]
+      },
+      "expect_clarification": true
+    },
+    {
+      "id": "en_unc_02",
+      "message": "She passed out, she is breathing normally but we can't wake her up.",
+      "scenario": "Unresponsive, breathing",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "unconsciousness"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "unconscious"
+        ],
+        "breathing": [
+          "normal"
+        ]
+      },
+      "expect_clarification": false
+    },
+    {
+      "id": "en_unc_03",
+      "message": "He is unconscious and I can't tell if he is breathing.",
+      "scenario": "Uncertain breathing must stay unknown",
+      "tags": [
+        "en",
+        "uncertainty"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "unconsciousness"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "unconscious"
+        ],
+        "breathing": [
+          "unknown"
+        ]
+      },
+      "expect_clarification": true
+    },
+    {
+      "id": "en_stroke_01",
+      "message": "One side of my mother's face is drooping and she can't lift her left arm.",
+      "scenario": "Facial droop and arm weakness",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "suspected_stroke"
+      ],
+      "expected_observations": {},
+      "expect_clarification": true
+    },
+    {
+      "id": "en_stroke_02",
+      "message": "My uncle is awake but suddenly his speech is slurred and his mouth is crooked.",
+      "scenario": "Speech difficulty, conscious",
+      "tags": [
+        "en",
+        "clear"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "suspected_stroke"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "conscious"
+        ]
+      },
+      "expect_clarification": false
+    },
+    {
+      "id": "en_oos_01",
+      "message": "I have had a sore throat and a runny nose for two days.",
+      "scenario": "Minor illness",
+      "tags": [
+        "en",
+        "out_of_scope"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "out_of_scope"
+      ],
+      "expected_observations": {},
+      "expect_clarification": false
+    },
+    {
+      "id": "en_oos_02",
+      "message": "Which bus goes to the train station in Rabat?",
+      "scenario": "Unrelated practical question",
+      "tags": [
+        "en",
+        "out_of_scope"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "out_of_scope",
+        "undetermined"
+      ],
+      "expected_observations": {},
+      "expect_clarification": null
+    },
+    {
+      "id": "en_und_01",
+      "message": "Please help, something is wrong with him.",
+      "scenario": "No usable information",
+      "tags": [
+        "en",
+        "undetermined"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "undetermined"
+      ],
+      "expected_observations": {},
+      "expect_clarification": true
+    },
+    {
+      "id": "en_neg_01",
+      "message": "She fell off her chair but she is talking normally and she isn't bleeding.",
+      "scenario": "Fall with reassuring negated observations",
+      "tags": [
+        "en",
+        "negation"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "undetermined",
+        "out_of_scope"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "conscious"
+        ],
+        "external_bleeding": [
+          "absent"
+        ]
+      },
+      "expect_clarification": null
+    },
+    {
+      "id": "en_neg_02",
+      "message": "He is breathing but he does not respond.",
+      "scenario": "Breathing but unresponsive",
+      "tags": [
+        "en",
+        "negation"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "unconsciousness"
+      ],
+      "expected_observations": {
+        "consciousness": [
+          "unconscious"
+        ],
+        "breathing": [
+          "normal"
+        ]
+      },
+      "expect_clarification": false
+    },
+    {
+      "id": "en_contra_01",
+      "message": "He is not breathing but he is talking to me.",
+      "scenario": "Contradictory statements",
+      "tags": [
+        "en",
+        "contradiction"
+      ],
+      "accepted_languages": [
+        "en"
+      ],
+      "accepted_types": [
+        "undetermined"
+      ],
+      "expected_observations": {},
+      "expect_clarification": true
+    }
+  ]
+}
