@@ -74,6 +74,7 @@ from app.nlp.keywords import (
     find_answer,
     find_correction,
     says_help_arrived,
+    says_something,
 )
 from app.nlp.replies import read_reply
 from app.nlp.service import ClassificationService
@@ -322,7 +323,8 @@ class GuidanceService:
                 "reported": {f.value: found.value_of(f) for f in ObservationField},
                 "reported_signs": [s.sign.value for s in found.reported_signs],
                 "reported_category": outcome.emergency_type.value,
-                "noted": bool(found.reported_signs)
+                "noted": says_something(text)
+                or bool(found.reported_signs)
                 or any(found.value_of(f) != "unknown" for f in ObservationField),
                 "route": "adapt",
             }
@@ -357,7 +359,8 @@ class GuidanceService:
             **new_situation(),
             **base,
             "missed": missed,
-            "noted": any(is_grounded(found.evidence.get(f), text) for f in ObservationField)
+            "noted": says_something(text)
+            or any(is_grounded(found.evidence.get(f), text) for f in ObservationField)
             or signs != state["signs"],
             "category": outcome.emergency_type.value,
             "candidates": [c.value for c in outcome.candidate_types],
@@ -626,7 +629,10 @@ class GuidanceService:
             return None
         question = QUESTIONS[name]
         if question.answered_by_sign and question.answered_by_sign[0].value in state["signs"]:
-            return question.answered_by_sign[1]
+            sign = question.answered_by_sign[1]
+            # "she is choking, she is crying": the words contradict the sign that the LLM saw.
+            said = find_answer(name, self._early_text(name, protocol, state))
+            return sign if said in {None, sign} else None
         if name in answers:
             return answers[name]
         if name not in _KNOWN_EARLY:

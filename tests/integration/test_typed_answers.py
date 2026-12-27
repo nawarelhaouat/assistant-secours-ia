@@ -176,8 +176,8 @@ def test_a_worse_situation_comes_before_the_question(chat):
 
 def test_the_llm_alone_never_says_that_the_person_is_fine(chat):
     chat.say(FAINTED_TEXT, FAINTED)
-    reads(chat, breathing_normally=("yes", "son visage"))
-    body = chat.say("son visage est rouge", NOTHING)
+    reads(chat, breathing_normally=("yes", "tout rouge"))
+    body = chat.say("il est tout rouge", NOTHING)
     assert (chat.step, body["notice"]) == ("unconsciousness/check_breathing", "not_understood")
     reads(chat, breathing_normally=("no", "bizarre"))
     chat.say("c'est bizarre", NOTHING)
@@ -193,6 +193,18 @@ def test_unable_to_speak_is_not_unresponsive(chat):
     assert (body["notice"], body["observations"]["consciousness"]) == ("noted", "unknown")
     chat.answer("yes")
     assert chat.step == "choking/back_slaps"
+
+
+def test_a_choking_person_who_cries_is_not_slapped_without_asking(chat):
+    sign = [{"sign": "unable_to_speak_or_cough", "evidence": "choking"}]
+    chat.say("my baby is choking, she is crying", model_output(emergency_type="choking", reported_signs=sign))
+    assert chat.step == "choking/assess_cough"
+
+
+def test_repeating_something_during_the_clarification_is_acknowledged(chat):
+    chat.say("he is bleeding a lot", ARM | {"consciousness": {"value": "unknown", "evidence": None}})
+    body = chat.say("I already told you that he is bleeding from hir arm", NOTHING)
+    assert (body["notice"], body["prompt"]["id"]) == ("noted", "clarification:consciousness")
 
 
 def test_the_llm_does_not_guess_who_is_there(chat):
