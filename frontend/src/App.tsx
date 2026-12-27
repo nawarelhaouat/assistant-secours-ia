@@ -21,6 +21,8 @@ export default function App() {
   const [language, setLanguage] = useState<RequestLanguage>("auto");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const loading = active !== null && pending.has(active.id);
+  // Conversation being read: its message box is reduced to one line until it is used again.
+  const [reading, setReading] = useState<string | null>(null);
 
   function openConversation(id: string | null) {
     open(id);
@@ -56,6 +58,7 @@ export default function App() {
                 key={active.id}
                 conversation={active}
                 loading={loading}
+                onScroll={() => setReading(active.id)}
                 onRetry={() => retry(language)}
                 onAnswer={(label, turn) => send(label, turn, language)}
               />
@@ -72,6 +75,8 @@ export default function App() {
               onLanguage={setLanguage}
               loading={loading}
               phase={phase}
+              compact={active !== null && reading === active.id}
+              onExpand={() => setReading(null)}
             />
           </main>
         )}

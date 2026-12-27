@@ -11,11 +11,13 @@ import { ReportButton } from "./ReportDialog";
 interface Props {
   conversation: Conversation;
   loading: boolean;
+  /** The user moves through the conversation (not the scrolling done by the page itself). */
+  onScroll: () => void;
   onRetry: () => void;
   onAnswer: (label: string, input: TurnInput) => void;
 }
 
-export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
+export function ChatView({ conversation, loading, onScroll, onRetry, onAnswer }: Props) {
   const { t, dates, language } = useI18n();
   const [autoRead, toggleAutoRead] = useAutoRead();
   const { messages } = conversation;
@@ -23,6 +25,9 @@ export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const lastRef = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
+  // True while the page scrolls by itself.
+  const automatic = useRef(false);
+  const height = useRef(0);
 
   // A new answer is shown from its first line (protocols are long); anything else scrolls to the end.
   useLayoutEffect(() => {
@@ -30,9 +35,35 @@ export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
     if (!scroller) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const top = last?.role === "bot" && !loading ? (lastRef.current?.offsetTop ?? 0) - 24 : scroller.scrollHeight;
+    automatic.current = true;
     scroller.scrollTo({ top, behavior: opened.current && !reduced ? "smooth" : "instant" });
     opened.current = true;
   }, [last?.id, last?.role, loading]);
+
+  // The message box grew over the end of the conversation: keep the end visible.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const observer = new ResizeObserver(() => {
+      const before = height.current;
+      height.current = scroller.clientHeight;
+      if (height.current < before && scroller.scrollTop + before >= scroller.scrollHeight - 2) {
+        automatic.current = true;
+        scroller.scrollTop = scroller.scrollHeight;
+      }
+    });
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, []);
+
+  const byHand = () => {
+    automatic.current = false;
+  };
+
+  function onScrolled() {
+    // A change of height (draft erased, keyboard closed) can also move the conversation.
+    if (!automatic.current && scrollerRef.current?.clientHeight === height.current) onScroll();
+  }
 
   // Only an answer that arrives while the conversation is open, not the one found when opening it.
   const known = useRef(last?.id);
@@ -49,7 +80,15 @@ export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
   useEffect(() => stopReading, []);
 
   return (
-    <div className="chat" ref={scrollerRef}>
+    <div
+      className="chat"
+      ref={scrollerRef}
+      onScroll={onScrolled}
+      onScrollEnd={byHand}
+      onWheel={byHand}
+      onTouchMove={byHand}
+      onPointerDown={byHand}
+    >
       <div className="chat-column" role="log" aria-label={t.nav.conversation}>
         {messages.map((m) => (
           <div key={m.id} ref={m === last ? lastRef : undefined} className={`message ${m.role}`}>

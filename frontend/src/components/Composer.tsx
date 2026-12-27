@@ -18,9 +18,24 @@ interface Props {
   loading: boolean;
   // Phase of the last answer: decides what the user is invited to write.
   phase: Phase | null;
+  /** Reduced to one line, to leave the room to the conversation. */
+  compact: boolean;
+  onExpand: () => void;
 }
 
-export function Composer({ inputRef, value, onChange, onDictated, onSend, language, onLanguage, loading, phase }: Props) {
+export function Composer({
+  inputRef,
+  value,
+  onChange,
+  onDictated,
+  onSend,
+  language,
+  onLanguage,
+  loading,
+  phase,
+  compact,
+  onExpand,
+}: Props) {
   const { t } = useI18n();
   const languages = [{ value: "auto" as const, label: t.composer.auto }, ...LANGUAGES];
 
@@ -29,10 +44,13 @@ export function Composer({ inputRef, value, onChange, onDictated, onSend, langua
   const dictation = useDictation(language, (text) => {
     onDictated(text);
     setDictated(true);
+    onExpand();
     inputRef.current?.focus();
   });
   const recording = dictation.state === "recording";
   const busy = dictation.state !== "idle";
+  // A recording, or the reason why it failed, stays in full view.
+  const small = compact && !busy && !dictation.error;
 
   const invitation =
     phase === "clarification" ? t.composer.answer : phase === "guidance" ? t.composer.change : t.composer.describe;
@@ -51,18 +69,23 @@ export function Composer({ inputRef, value, onChange, onDictated, onSend, langua
 
   return (
     <div className="composer-area">
-      <form className="composer" onSubmit={onSubmit}>
+      <form className={`composer${small ? " compact" : ""}`} onSubmit={onSubmit}>
         <div className="composer-inner">
           <textarea
             ref={inputRef}
             // Empty: the placeholder follows the interface. Otherwise the text decides.
             dir={value ? "auto" : undefined}
-            rows={2}
+            rows={small ? 1 : 2}
             value={value}
             maxLength={MAX_LENGTH}
             aria-label={phase === "clarification" ? t.composer.answerLabel : t.composer.describeLabel}
             placeholder={invitation}
-            onChange={(e) => onChange(e.target.value)}
+            onFocus={onExpand}
+            onClick={onExpand}
+            onChange={(e) => {
+              onChange(e.target.value);
+              onExpand();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
@@ -71,19 +94,21 @@ export function Composer({ inputRef, value, onChange, onDictated, onSend, langua
             }}
           />
           <div className="composer-row">
-            <Dropdown
-              className="message-language"
-              buttonClassName="language"
-              label={t.composer.messageLanguage}
-              value={language}
-              options={languages}
-              onChange={onLanguage}
-            >
-              <GlobeIcon size={17} />
-              <span>{languages.find((o) => o.value === language)?.label}</span>
-              <ChevronIcon size={15} />
-            </Dropdown>
-            {value.length >= MAX_LENGTH * 0.8 && (
+            {!small && (
+              <Dropdown
+                className="message-language"
+                buttonClassName="language"
+                label={t.composer.messageLanguage}
+                value={language}
+                options={languages}
+                onChange={onLanguage}
+              >
+                <GlobeIcon size={17} />
+                <span>{languages.find((o) => o.value === language)?.label}</span>
+                <ChevronIcon size={15} />
+              </Dropdown>
+            )}
+            {!small && value.length >= MAX_LENGTH * 0.8 && (
               <span className="counter">
                 {value.length} / {MAX_LENGTH}
               </span>
@@ -101,7 +126,7 @@ export function Composer({ inputRef, value, onChange, onDictated, onSend, langua
             </button>
             <button type="submit" className="send" disabled={loading || busy || !value.trim()}>
               <SendIcon size={17} />
-              {t.composer.send}
+              <span className="send-label">{t.composer.send}</span>
             </button>
           </div>
           <p className={`voice-status${dictation.error ? " error" : ""}`} role="status">
