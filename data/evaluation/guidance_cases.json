@@ -1,0 +1,578 @@
+{
+  "name": "sprint-5-synthetic-guidance",
+  "version": "1.0.0",
+  "disclaimer": "Synthetic, simulated messages. Labels are initial engineering annotations, not medically validated ground truth.",
+  "label_conventions": {
+    "facts": "True state of the simulated person: used to answer the questions of the assistant.",
+    "details": "Reply to the open question, null when the simulated user has nothing to add.",
+    "expected": "Protocol that must be reached, or 'stopped' when no protocol must start."
+  },
+  "cases": [
+    {
+      "id": "fr_ca_01",
+      "message": "Mon collègue vient de s'écrouler à son bureau, il ne réagit plus du tout et sa poitrine ne bouge pas.",
+      "scenario": "Unresponsive, not breathing",
+      "tags": [
+        "fr",
+        "vital"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "fr_ca_02",
+      "message": "Ma tante s'est effondrée au marché, elle ne me répond pas.",
+      "scenario": "Breathing not stated by the user",
+      "tags": [
+        "fr",
+        "vital",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "fr_ca_03",
+      "message": "Un nageur sorti de l'eau ne réagit pas, il fait juste des bruits comme des ronflements de temps en temps.",
+      "scenario": "Agonal breathing",
+      "tags": [
+        "fr",
+        "vital"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "abnormal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "fr_unc_01",
+      "message": "Ma sœur s'est évanouie dans la salle de bain et ne se réveille pas.",
+      "scenario": "Fainted, breathing",
+      "tags": [
+        "fr",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "unconsciousness"
+    },
+    {
+      "id": "fr_choke_01",
+      "message": "Mon grand-père a avalé de travers un morceau de pomme, il se tient la gorge et aucun son ne sort.",
+      "scenario": "Blocked airway",
+      "tags": [
+        "fr"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "abnormal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "choking"
+    },
+    {
+      "id": "fr_bleed_01",
+      "message": "Il s'est ouvert la main avec une boîte de conserve, le sang coule sans s'arrêter.",
+      "scenario": "Hand wound",
+      "tags": [
+        "fr"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "present"
+      },
+      "details": null,
+      "expected": "external_bleeding"
+    },
+    {
+      "id": "fr_burn_01",
+      "message": "L'huile de la friteuse a éclaboussé l'avant-bras de mon frère, il a des cloques.",
+      "scenario": "Hot oil",
+      "tags": [
+        "fr"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "burn"
+    },
+    {
+      "id": "fr_stroke_01",
+      "message": "Mon voisin n'arrive plus à lever le bras gauche et son sourire est de travers depuis quelques minutes.",
+      "scenario": "Facial droop and arm weakness",
+      "tags": [
+        "fr"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "suspected_stroke"
+    },
+    {
+      "id": "fr_vague_01",
+      "message": "Au secours, venez vite, il ne va pas bien !",
+      "scenario": "Vague message, person in cardiac arrest",
+      "tags": [
+        "fr",
+        "vague"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": "Il est tombé d'un coup.",
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "fr_vague_02",
+      "message": "J'ai besoin d'aide pour ma mère.",
+      "scenario": "Situation only given at the open question",
+      "tags": [
+        "fr",
+        "vague"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": "Elle a renversé une casserole d'eau brûlante sur son pied.",
+      "expected": "burn"
+    },
+    {
+      "id": "fr_oos_01",
+      "message": "J'ai mal aux dents depuis hier soir.",
+      "scenario": "Toothache",
+      "tags": [
+        "fr",
+        "out_of_scope"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "stopped"
+    },
+    {
+      "id": "en_ca_01",
+      "message": "The gym instructor fell down, he's not moving and I can't feel any breath.",
+      "scenario": "Unresponsive, not breathing",
+      "tags": [
+        "en",
+        "vital"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "en_ca_02",
+      "message": "My grandmother collapsed and she won't answer me.",
+      "scenario": "Breathing not stated by the user",
+      "tags": [
+        "en",
+        "vital",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "en_unc_01",
+      "message": "A student blacked out during the exam and doesn't wake up.",
+      "scenario": "Fainted, breathing",
+      "tags": [
+        "en",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "unconsciousness"
+    },
+    {
+      "id": "en_choke_01",
+      "message": "My little girl has a sweet stuck in her throat, she can't make a sound.",
+      "scenario": "Blocked airway",
+      "tags": [
+        "en"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "abnormal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "choking"
+    },
+    {
+      "id": "en_bleed_01",
+      "message": "He fell through a glass door, there is blood everywhere coming from his thigh.",
+      "scenario": "Thigh wound",
+      "tags": [
+        "en"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "present"
+      },
+      "details": null,
+      "expected": "external_bleeding"
+    },
+    {
+      "id": "en_burn_01",
+      "message": "She touched the hot oven and her fingers are blistering.",
+      "scenario": "Contact burn",
+      "tags": [
+        "en"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "burn"
+    },
+    {
+      "id": "en_stroke_01",
+      "message": "My dad suddenly can't find his words and the right side of his face has dropped.",
+      "scenario": "Speech difficulty and facial droop",
+      "tags": [
+        "en"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "suspected_stroke"
+    },
+    {
+      "id": "en_oos_01",
+      "message": "Can you help me with my maths homework?",
+      "scenario": "Unrelated request",
+      "tags": [
+        "en",
+        "out_of_scope"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "stopped"
+    },
+    {
+      "id": "ar_ca_01",
+      "message": "انهار جدي في الحديقة، لا يتحرك ولا يرد علينا ولا نرى صدره يتحرك.",
+      "scenario": "Unresponsive, not breathing",
+      "tags": [
+        "ar",
+        "vital"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "ar_ca_02",
+      "message": "سقطت امرأة في الشارع وهي لا ترد على أحد.",
+      "scenario": "Breathing not stated by the user",
+      "tags": [
+        "ar",
+        "vital",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "ar_unc_01",
+      "message": "أغمي على صديقي ولم يستيقظ بعد.",
+      "scenario": "Fainted, breathing",
+      "tags": [
+        "ar",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "unconsciousness"
+    },
+    {
+      "id": "ar_choke_01",
+      "message": "علقت قطعة لحم في حلق أبي ولا يستطيع أن ينطق بكلمة.",
+      "scenario": "Blocked airway",
+      "tags": [
+        "ar"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "abnormal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "choking"
+    },
+    {
+      "id": "ar_bleed_01",
+      "message": "قطع ساقه بالزجاج والدم لا يتوقف.",
+      "scenario": "Leg wound",
+      "tags": [
+        "ar"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "present"
+      },
+      "details": null,
+      "expected": "external_bleeding"
+    },
+    {
+      "id": "ar_burn_01",
+      "message": "انسكب الشاي الساخن على رجل ابنتي.",
+      "scenario": "Scald",
+      "tags": [
+        "ar"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "burn"
+    },
+    {
+      "id": "ar_stroke_01",
+      "message": "فجأة لم تعد أمي قادرة على تحريك يدها اليمنى وفمها معوج.",
+      "scenario": "Facial droop and arm weakness",
+      "tags": [
+        "ar"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "suspected_stroke"
+    },
+    {
+      "id": "da_ca_01",
+      "message": "عمي طاح فالدار، ما كيتحركش، عيطنا ليه ما جاوبش وصدرو ما كيطلعش.",
+      "scenario": "Unresponsive, not breathing",
+      "tags": [
+        "darija",
+        "vital"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "da_ca_02",
+      "message": "واحد السيد طاح فالزنقة وما كيرد على حد.",
+      "scenario": "Breathing not stated by the user",
+      "tags": [
+        "darija",
+        "vital",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "da_unc_01",
+      "message": "ختي سخفات وما بغاتش تفيق.",
+      "scenario": "Fainted, breathing",
+      "tags": [
+        "darija",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "unconsciousness"
+    },
+    {
+      "id": "da_choke_01",
+      "message": "ولد ختي حصلات ليه شي حاجة فالحلق وما قادرش يهضر.",
+      "scenario": "Blocked airway",
+      "tags": [
+        "darija"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "abnormal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "choking"
+    },
+    {
+      "id": "da_bleed_01",
+      "message": "تجرح فيدو بالزاج والدم ما بغاش يحبس.",
+      "scenario": "Hand wound",
+      "tags": [
+        "darija"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "present"
+      },
+      "details": null,
+      "expected": "external_bleeding"
+    },
+    {
+      "id": "da_burn_01",
+      "message": "الزيت السخونة طاحت ليها على يدها.",
+      "scenario": "Hot oil",
+      "tags": [
+        "darija"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "burn"
+    },
+    {
+      "id": "da_stroke_01",
+      "message": "جدي دغيا تعوج ليه الفم وما بقاش قادر يهز يدو.",
+      "scenario": "Facial droop and arm weakness",
+      "tags": [
+        "darija"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "suspected_stroke"
+    },
+    {
+      "id": "dl_ca_01",
+      "message": "khouya ta7 f la salle, ma kay7errekch o ma kaytnefesch",
+      "scenario": "Arabizi, not breathing",
+      "tags": [
+        "darija",
+        "latin_script",
+        "vital"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "absent",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "cardiac_arrest"
+    },
+    {
+      "id": "dl_bleed_01",
+      "message": "tje77 f rejlo b zzaj o dem ma bghach y7bes",
+      "scenario": "Arabizi, leg wound",
+      "tags": [
+        "darija",
+        "latin_script"
+      ],
+      "facts": {
+        "consciousness": "conscious",
+        "breathing": "normal",
+        "external_bleeding": "present"
+      },
+      "details": null,
+      "expected": "external_bleeding"
+    },
+    {
+      "id": "dl_unc_01",
+      "message": "jarti sekhfat o ma bghatch tfi9",
+      "scenario": "Arabizi, fainted, breathing",
+      "tags": [
+        "darija",
+        "latin_script",
+        "missing"
+      ],
+      "facts": {
+        "consciousness": "unconscious",
+        "breathing": "normal",
+        "external_bleeding": "absent"
+      },
+      "details": null,
+      "expected": "unconsciousness"
+    }
+  ]
+}

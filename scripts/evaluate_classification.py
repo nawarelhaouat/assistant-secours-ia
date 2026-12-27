@@ -269,7 +269,7 @@ def plot_confusion(path: Path, cm: dict[str, Any]) -> bool:
     ax.set_yticks(range(len(rows)), rows)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Reference (see conventions)")
-    ax.set_title("Sprint 1 - confusion matrix (synthetic dataset)")
+    ax.set_title("Confusion matrix (synthetic dataset)")
     peak = max(max(r) for r in data) or 1
     for i, row in enumerate(data):
         for j, value in enumerate(row):
@@ -290,7 +290,7 @@ def _pct(x: float | None) -> str:
 
 def render_report(m: dict[str, Any], meta: dict[str, Any], png: bool) -> str:
     lines = [
-        "# Rapport d'évaluation expérimentale - Sprint 1",
+        f"# Rapport d'évaluation expérimentale : {meta['dataset_name']}",
         "",
         f"- Date d'exécution : {meta['executed_at']}",
         f"- Modèle : `{meta['model']}` | Version du prompt : `{meta['prompt_version']}`",
@@ -386,6 +386,7 @@ def main() -> int:
         "dataset": str(args.dataset.relative_to(ROOT))
         if args.dataset.is_relative_to(ROOT)
         else str(args.dataset),
+        "dataset_name": dataset.get("name"),
         "dataset_version": dataset.get("version"),
         "limit": args.limit,
     }

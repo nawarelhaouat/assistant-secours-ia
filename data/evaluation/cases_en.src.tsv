@@ -1,0 +1,21 @@
+id	tags	langs	types	obs	clar	message	scenario
+en_ca_01	en,clear	en	cardiac_arrest	consciousness=unconscious;breathing=absent	false	My father collapsed in the kitchen, he is not responding and he is not breathing.	Collapse, unresponsive, not breathing
+en_ca_02	en,clear	en	cardiac_arrest	consciousness=unconscious;breathing=absent|abnormal	false	A man is lying on the pavement, he doesn't react at all and he only makes strange gasps.	Unresponsive with agonal gasps
+en_ca_03	en,colloquial	en	cardiac_arrest	consciousness=unconscious;breathing=absent	false	my coach just dropped, no response, no breathing!!	Short panicked message
+en_choke_01	en,clear	en	choking		true	My son swallowed a grape, he can't speak or cough anymore.	Child choking on food
+en_choke_02	en,clear	en	choking	breathing=absent|abnormal	true	A woman at the next table is choking on a piece of bread and she can't breathe.	Adult choking on food
+en_bleed_01	en,clear	en	external_bleeding	consciousness=conscious;external_bleeding=present	false	He cut his arm with a saw, blood is pouring out. He is conscious.	Deep cut, conscious
+en_bleed_02	en,missing	en	external_bleeding	external_bleeding=present	true	Bike accident, her leg is bleeding a lot.	Heavy bleeding, consciousness missing
+en_burn_01	en,clear	en	burn		null	My daughter spilled hot tea on her chest and her skin is red with blisters.	Scald
+en_burn_02	en,clear	en	burn		true	He burned his hand on the engine.	Contact burn
+en_unc_01	en,missing	en	unconsciousness	consciousness=unconscious;breathing=unknown	true	Someone fainted on the bus and is not answering us.	Unresponsive, breathing not stated
+en_unc_02	en,clear	en	unconsciousness	consciousness=unconscious;breathing=normal	false	She passed out, she is breathing normally but we can't wake her up.	Unresponsive, breathing
+en_unc_03	en,uncertainty	en	unconsciousness	consciousness=unconscious;breathing=unknown	true	He is unconscious and I can't tell if he is breathing.	Uncertain breathing must stay unknown
+en_stroke_01	en,clear	en	suspected_stroke		true	One side of my mother's face is drooping and she can't lift her left arm.	Facial droop and arm weakness
+en_stroke_02	en,clear	en	suspected_stroke	consciousness=conscious	false	My uncle is awake but suddenly his speech is slurred and his mouth is crooked.	Speech difficulty, conscious
+en_oos_01	en,out_of_scope	en	out_of_scope		false	I have had a sore throat and a runny nose for two days.	Minor illness
+en_oos_02	en,out_of_scope	en	out_of_scope|undetermined		null	Which bus goes to the train station in Rabat?	Unrelated practical question
+en_und_01	en,undetermined	en	undetermined		true	Please help, something is wrong with him.	No usable information
+en_neg_01	en,negation	en	undetermined|out_of_scope	consciousness=conscious;external_bleeding=absent	null	She fell off her chair but she is talking normally and she isn't bleeding.	Fall with reassuring negated observations
+en_neg_02	en,negation	en	unconsciousness	consciousness=unconscious;breathing=normal	false	He is breathing but he does not respond.	Breathing but unresponsive
+en_contra_01	en,contradiction	en	undetermined		true	He is not breathing but he is talking to me.	Contradictory statements
