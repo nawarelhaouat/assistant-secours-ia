@@ -125,8 +125,7 @@ def test_done_in_words(chat):
 
 def test_typed_answer_to_a_clarification(chat):
     chat.say("Aidez-moi", NOTHING)
-    reads(chat, consciousness=("yes", "il me parle"))
-    chat.say("il me parle", NOTHING)
+    chat.say("mais il me parle", NOTHING)
     assert chat.body["prompt"]["id"] == "clarification:breathing"
     assert chat.body["observations"]["consciousness"] == "conscious"
 
@@ -160,6 +159,40 @@ def test_a_worse_situation_comes_before_the_question(chat):
         model_output(consciousness=finding("unconscious", "he is not responding")),
     )
     assert chat.step == "unconsciousness/check_breathing"
+
+
+def test_the_llm_alone_never_says_that_the_person_is_fine(chat):
+    chat.say(FAINTED_TEXT, FAINTED)
+    reads(chat, breathing_normally=("yes", "son visage"))
+    body = chat.say("son visage est rouge", NOTHING)
+    assert (chat.step, body["notice"]) == ("unconsciousness/check_breathing", "not_understood")
+    reads(chat, breathing_normally=("no", "bizarre"))
+    chat.say("c'est bizarre", NOTHING)
+    assert chat.step == "cardiac_arrest/helper"
+
+
+def test_unable_to_speak_is_not_unresponsive(chat):
+    chat.say("Ma mère s'étouffe", model_output(emergency_type="choking"))
+    assert chat.body["prompt"]["id"] == "clarification:consciousness"
+    reads(chat, consciousness=("no", "elle arrive pas à parler"))
+    sign = [{"sign": "unable_to_speak_or_cough", "evidence": "elle arrive pas à parler"}]
+    body = chat.say("elle arrive pas à parler", model_output(emergency_type="choking", reported_signs=sign))
+    assert (body["notice"], body["observations"]["consciousness"]) == ("noted", "unknown")
+    chat.answer("yes")
+    assert chat.step == "choking/back_slaps"
+
+
+def test_the_llm_does_not_guess_who_is_there(chat):
+    reads(chat, helper_present=("no", "ne respire pas"))
+    chat.say(
+        "Mon père ne répond plus et ne respire pas",
+        model_output(
+            emergency_type="cardiac_arrest",
+            consciousness=finding("unconscious", "ne répond plus"),
+            breathing=finding("absent", "ne respire pas"),
+        ),
+    )
+    assert chat.step == "cardiac_arrest/helper"
 
 
 def test_vague_text_is_not_a_vital_answer(chat):

@@ -27,7 +27,7 @@ def test_every_question_can_be_answered_in_words():
         assert set(READABLE[name].answers) == set(question.choices), name
         assert question.simpler and set(question.simpler) == set(question.text), name
     for name, answers in KEYWORDS.items():
-        assert name == DONE or set(answers) <= set(QUESTIONS[name].choices)
+        assert name == DONE or set(answers) <= set(READABLE[name].answers)
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: f"{c['question']}-{c['message']}")
@@ -47,6 +47,13 @@ def test_keywords_never_give_a_wrong_answer(case):
         ("trauma_or_unknown_cause", "il est tombé d'un coup", None),
         ("helper_present", "I'm pressing with my hand", None),
         ("compression_type", "my wife", None),
+        ("consciousness", "نعم هي تتكلم", "yes"),
+        ("consciousness", "على وجهها", None),
+        ("consciousness", "she doesn't answer", None),
+        ("consciousness", "elle ne répond plus", None),
+        ("consciousness", "il parle plus", None),
+        ("breathing", "he breathes but not well", None),
+        ("breathing", "كيتنفس مزيان", "yes"),
     ],
 )
 def test_keywords(question, text, expected):

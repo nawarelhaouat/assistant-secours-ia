@@ -28,7 +28,24 @@ def _ar(*stems: str) -> str:
 _CHILD_AGE = r"(?:[1-9]|1\d) ?(?:years?|yrs?|yo|ans|سنوات|سنين|عام|3am|snin)"
 _BABY_AGE = r"(?:\d|1[01]) ?(?:months?|mois|weeks?|semaines?|شهور|اشهر|شهر|chhor|chhour)"
 
+_TALKS = _words(
+    r"talk\w*|speak\w*|answer\w*|respond\w*|reacts?|awake|conscious|mumbl\w*|cr(?:ies|ying)|scream\w*",
+    r"parle|r[eé]pond|r[eé]agit|r[eé]veill[eé]e?|consciente?|marmonne|pleure|crie",
+    r"[يت]تكلم|[يت]جيب|[يت]رد|[يت]ستجيب|واع|واعي|واعية|[يت]بكي",
+    r"كي?[ته]?هضر|كتهضر|كيجاوب|كتجاوب|فايق|فايقة|كيبكي|كتبكي",
+    r"ka[yt]?hder|ka[yt]hdar|ka[yt]ja[wo]\w*b|faye?9a?",
+)
+_BREATHES_WELL = _words(
+    r"breath\w* (?:is |are )?(?:normal\w*|well|fine|ok|okay|good)",
+    r"respire (?:tr[eè]s |plut[oô]t )?(?:bien|normalement)|respiration (?:est )?normale",
+    r"[يت]تنفس (?:جيدا|بشكل طبيعي|بشكل جيد|طبيعيا|عادي)|(?:كيتنفس|كتتنفس) (?:مزيان|عادي)",
+    r"ka[yt]tn[ea]f+[ei]?s (?:mzyan|mezyan|3adi)",
+)
+
 KEYWORDS: dict[str, dict[str, re.Pattern[str]]] = {
+    "consciousness": {YES: _TALKS},
+    "breathing": {YES: _BREATHES_WELL},
+    "breathing_normally": {YES: _BREATHES_WELL},
     "bleeding_site": {
         "wound": _words(
             r"arms?|hands?|legs?|foot|feet|fingers?|thumb|toes?|heads?|forehead|knees?|elbows?|thighs?|wrists?|shoulders?"
@@ -157,6 +174,11 @@ _NOT_ABOUT_THE_PERSON = re.compile(
 )
 # "not the nose, it is his arm": the negation only concerns its own part of the sentence.
 _CLAUSES = re.compile(r"(?<=[?؟])|[.,;:!\n،؛]+")
+# "il parle plus", "she barely answers": never read as a good sign.
+_NOT_FINE = _words(
+    r"ne|n'\w+|plus|peine|difficilement|longer|stopped|barely|hardly|almost|nearly|before|earlier|avant|presque|بصعوبة|توقف|بقاش|حبس"
+)
+_VITAL = frozenset({"consciousness", "breathing", "breathing_normally"})
 _UNFINISHED = re.compile(r"\?|؟")
 
 _YES = _words(r"yes|yeah|yep|oui|ouais|نعم|اجل|اه|ايه|na3am|iyeh")
@@ -218,6 +240,8 @@ def find_answer(question: str, text: str) -> str | None:
             continue
         said = _NOT_ABOUT_THE_PERSON.sub(" ", normalize_for_matching(clause))
         if question not in _NEGATION_IS_FINE and _NEGATION.search(said):
+            continue
+        if question in _VITAL and _NOT_FINE.search(said):
             continue
         found |= {answer for answer, pattern in patterns.items() if pattern.search(said)}
     return found.pop() if len(found) == 1 else None
