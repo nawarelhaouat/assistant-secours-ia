@@ -19,8 +19,10 @@ from app.core.exceptions import (
     InferenceTimeoutError,
     InferenceUnavailableError,
 )
+from app.domain.protocols.questions import NO, YES
 from app.inference.base import ChatMessage, InferenceClient
 from app.nlp.extraction import is_grounded
+from app.nlp.keywords import VITAL, bleeding_controlled, find_answer, is_limb, leading_yes_no
 
 logger = logging.getLogger(__name__)
 
@@ -219,6 +221,23 @@ class AnswerReader:
     def __init__(self, inference: InferenceClient) -> None:
         self._inference = inference
 
+    async def answer(self, question: str, text: str, earlier: str = "") -> str | None:
+        """Fixed answer to ``question`` that ``text`` gives: plain words first, then the LLM.
+
+        ``earlier``: what the user wrote before, to understand the message.
+        """
+        if question == "bleeding_controlled":
+            return _bleeding_controlled(text, earlier)
+        choice = find_answer(question, text)
+        if choice is None and {YES, NO} <= READABLE[question].answers.keys():
+            choice = leading_yes_no(text)
+        if choice is None:
+            choice = (await self.read([question], text, earlier)).get(question)
+            # The LLM alone never concludes that the person responds or breathes normally.
+            if question in VITAL and choice != NO:
+                return None
+        return choice
+
     async def read(self, names: Sequence[str], message: str, earlier: str = "") -> dict[str, str]:
         """Answers stated by ``message``. Empty when nothing is said, or when the LLM fails."""
         if not names:
@@ -245,3 +264,21 @@ class AnswerReader:
             ):
                 found[name] = answer
         return found
+
+
+def _bleeding_controlled(text: str, earlier: str) -> str | None:
+    """A tourniquet only goes on an arm or a leg that still bleeds: both must have been said.
+
+    The LLM is not asked: it takes "he is bleeding from his arm", said again, for a failure.
+    """
+    stopped = bleeding_controlled(text)
+    if stopped is None and (word := leading_yes_no(text)):
+        stopped = word == YES
+    if stopped is None:
+        return None
+    if stopped:
+        return YES
+    limb = is_limb(text)
+    if limb is None:
+        limb = is_limb(earlier)
+    return None if limb is None else "no_limb" if limb else "no_other"

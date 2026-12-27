@@ -101,10 +101,10 @@ NOTICES: dict[Notice, Texts] = {
         "darija": "سمح ليا، ما فهمتش مزيان.",
     },
     Notice.KEEP_GOING: {
-        "fr": "D'accord. Continuez comme ça.",
-        "en": "OK. Keep going with this.",
-        "ar": "حسناً. واصل هكذا.",
-        "darija": "واخا. كمّل هكاك.",
+        "fr": "Je suis là. Continuez cette étape, et dites-moi si quelque chose change.",
+        "en": "I'm here. Keep going with this step, and tell me if anything changes.",
+        "ar": "أنا معك. واصل هذه الخطوة، وأخبرني إذا تغيّر أي شيء.",
+        "darija": "أنا معاك. كمّل هاد المرحلة، وقول ليا إلا تبدّلات شي حاجة.",
     },
     Notice.ANALYSIS_FAILED: {
         "fr": f"Je n'ai pas pu lire votre message. Continuez cette étape, ou appelez le {_N['fr']}.",

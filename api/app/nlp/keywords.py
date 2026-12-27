@@ -43,6 +43,9 @@ _BREATHES_WELL = _words(
 )
 
 KEYWORDS: dict[str, dict[str, re.Pattern[str]]] = {
+    "able_to_cough": {
+        YES: _words(r"cough(?:s|ing)", r"tousse", r"[يت]سعل|كي?كح|كيكح|كتكح", r"ka[yt]ko7|ka[yt]kohh?"),
+    },
     "consciousness": {YES: _TALKS},
     "breathing": {YES: _BREATHES_WELL},
     "breathing_normally": {YES: _BREATHES_WELL},
@@ -163,7 +166,7 @@ KEYWORDS: dict[str, dict[str, re.Pattern[str]]] = {
 }
 
 _NEGATION = _words(
-    r"no|not|non|pas|never|jamais|without|sans|aucune?|neither|nor|cannot|\w+n't",
+    r"no|not|non|pas|never|jamais|without|sans|aucune?|neither|nor|cannot|(?:do|does|did|is|was|are|were|has|have|ca|could|wo|would|ai)n'?t",
     r"لا|ليس|ليست|لم|لن|ماشي|بلا|بدون|ما كاين\w*|مكاين\w*|ما\w+ش",
     r"machi|bla|makayn\w*|ma\w+ch",
 )
@@ -176,9 +179,9 @@ _NOT_ABOUT_THE_PERSON = re.compile(
 _CLAUSES = re.compile(r"(?<=[?؟])|[.,;:!\n،؛]+")
 # "il parle plus", "she barely answers": never read as a good sign.
 _NOT_FINE = _words(
-    r"ne|n'\w+|plus|peine|difficilement|longer|was|were|until|stopped|barely|hardly|almost|nearly|before|earlier|avant|[eé]tait|presque|كان|كانت|بصعوبة|توقف|بقاش|حبس"
+    r"ne|n'\w+|plus|peine|difficilement|longer|was|were|until|stopped|barely|hardly|almost|nearly|before|earlier|avant|[eé]tait|presque|كان|كانت|بصعوبة|ما|مش|ma ka\w+|توقف|بقاش|حبس"
 )
-_VITAL = frozenset({"consciousness", "breathing", "breathing_normally"})
+VITAL = frozenset({"consciousness", "breathing", "breathing_normally"})
 _UNFINISHED = re.compile(r"\?|؟")
 
 _YES = _words(r"yes|yeah|yep|oui|ouais|نعم|اجل|اه|ايه|na3am|iyeh")
@@ -190,7 +193,7 @@ _MAX_WORDS_AFTER = 2
 
 
 _STILL_BLEEDS = _words(
-    r"still (?:bleed\w*|flowing|coming)|(?:won't|doesn't|didn't|not|isn't|hasn't|can't) stop\w*|keeps? bleeding",
+    r"still (?:bleed\w*|flowing|coming)|(?:(?:wo|does|did|is|has|ca|do)n'?t|not) (?:\w+ )?stop\w*|(?:does|did|is|has)n'?t (?:work\w*|help\w*)|keeps? bleeding",
     r"(?:coule|saigne) (?:toujours|encore)|toujours (?:du sang|en train)|(?:ne )?s'arr[eê]te (?:pas|toujours pas)|continue (?:de|à|a) (?:couler|saigner)",
     r"(?:باقي|مازال|ما زال|لا يزال|لسه) (?:كي|ي)?\w*(?:سيل|نزف|نزيف)|لا يتوقف|لم يتوقف|ما ?حبسش",
     r"(?:mazal|ba9i) (?:kaysil|kay?nzef|dem)|ma ?7bess?ch",
@@ -240,7 +243,7 @@ def find_answer(question: str, text: str) -> str | None:
             continue
         said = _NOT_ABOUT_THE_PERSON.sub(" ", normalize_for_matching(clause))
         negated = question not in _NEGATION_IS_FINE and _NEGATION.search(said)
-        if question in _VITAL and (negated or _NOT_FINE.search(said)):
+        if question in VITAL and (negated or _NOT_FINE.search(said)):
             if any(pattern.search(said) for pattern in patterns.values()):
                 return None  # "he was talking", "she doesn't answer": no good sign elsewhere counts
             continue
