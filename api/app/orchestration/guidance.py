@@ -116,6 +116,7 @@ _ABOUT_THIS_EMERGENCY = frozenset(
 )
 # The LLM tends to see an answer to these in unrelated words: keywords only, until they are asked.
 _NOT_READ_EARLY_BY_LLM = frozenset({"helper_present"})
+_HURT = frozenset({EmergencyType.EXTERNAL_BLEEDING, EmergencyType.BURN, EmergencyType.CHOKING})
 # "no, it's his nose": the first question of these protocols can be corrected later.
 _CORRECTABLE = {
     EmergencyType.EXTERNAL_BLEEDING.value: ("bleeding_site", "site"),
@@ -336,6 +337,9 @@ class GuidanceService:
             fresh = is_grounded(found.evidence.get(field), text)
             if value != "unknown" and (observations[field.value] == "unknown" or fresh):
                 observations[field.value] = value
+        # "She is crying", "he is talking to me": enough not to ask whether a hurt person responds.
+        if observations[_C] == "unknown" and outcome.emergency_type in _HURT and find_answer(_C, text) == YES:
+            observations[_C] = Consciousness.CONSCIOUS.value
         question = state["question"]
         asked, missed = state["asked"], None
         if question:

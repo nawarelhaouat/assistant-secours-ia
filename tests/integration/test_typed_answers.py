@@ -57,6 +57,16 @@ def test_two_answers_in_the_first_message(chat):
     assert chat.step == "burn/severe"
 
 
+def test_a_hurt_person_who_talks_responds(chat):
+    chat.say("Ma fille s'est brûlée avec du thé, elle pleure", model_output(emergency_type="burn"))
+    assert chat.step == "burn/cool"
+
+
+def test_someone_crying_says_nothing_of_an_unknown_situation(chat):
+    chat.say("Mon père est par terre, ma mère pleure", NOTHING)
+    assert chat.body["prompt"]["id"] == "clarification:consciousness"
+
+
 def test_a_burn_is_never_presumed_mild(chat):
     reads(chat, burn_cause=("heat", "brûlée"), burn_severe=("no", "brûlée"))
     chat.say(BURN_TEXT, BURN)
