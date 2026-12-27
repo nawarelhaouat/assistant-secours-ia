@@ -1,0 +1,64 @@
+# Évaluation : méthode et résultats
+
+Mesures faites le 2026-12-27 avec le vrai modèle local `qwen2.5:7b`, sur 4 cœurs sans carte graphique.
+Messages **synthétiques**, annotés par l'équipe : ces chiffres décrivent le prototype sur ces jeux de test, pas son
+efficacité auprès de vraies personnes. **Rien n'est validé médicalement.**
+
+## Résultats
+
+| Ce qui est mesuré | Jeu de données | Résultat |
+|---|---|---|
+| Guidage : bon protocole atteint | 36 scénarios, 4 langues | **34 / 36 (94 %)** |
+| Guidage : arrêts cardiaques menés au bon protocole | 11 scénarios | **11 / 11** |
+| Guidage : bonne catégorie avant toute question | 34 scénarios | 24 / 34 (71 %) |
+| Classification en anglais | 20 messages | **19 / 20 (95 %)** |
+| Classification français, arabe, darija | 59 messages du Sprint 1 | **51 / 59 (86 %)**, contre 46 / 59 (78 %) au Sprint 1 |
+| Durée de la première réponse, en guidage | 36 scénarios | médiane 20 s, maximum 32 s |
+
+Détails : [guidage](../../results/sprint-5/guidance-run-1/guidance_report.md),
+[anglais](../../results/sprint-5/classification-en-run-1/evaluation_report.md),
+[59 cas](../../results/sprint-5/classification-run-2/evaluation_report.md),
+[Sprint 1](../../results/sprint-1/run-1-baseline/evaluation_report.md).
+
+## Ce qu'on en retient
+
+* **Les questions prédéfinies corrigent le modèle.** Seul, il ne reconnaît que 3 arrêts cardiaques sur 6 dans les
+  59 messages : il répond « perte de connaissance ». En guidage, la question sur la respiration mène au bon protocole.
+* **Point faible : la darija en lettres latines** (« tje77 f rejlo »). 3 messages sur 7 bien classés, et les 2 échecs du
+  guidage, dont une hémorragie. L'assistant a répondu « hors périmètre », avec les numéros 141 et 15. Il n'a pas donné
+  de mauvais protocole, mais il n'a pas aidé. C'est la première chose à améliorer.
+* **De 78 % à 86 %** : le modèle et le prompt sont les mêmes. Sur les 5 cas gagnés, 4 le sont grâce aux règles ajoutées
+  après la première mesure, et 1 vient d'une réponse différente du modèle.
+
+## Limites
+
+* L'utilisateur simulé répond toujours juste. Un témoin paniqué peut se tromper : les résultats du guidage sont un
+  maximum.
+* 11 arrêts cardiaques sur 11, c'est trop peu pour conclure que l'assistant n'en manquera jamais.
+* Les messages ont été écrits par l'équipe du projet et par l'IA qui l'assiste, pas par de vrais témoins. L'arabe et
+  la darija sont à relire par une personne qui les parle.
+* Non mesurés : Groq, la darija dictée au micro, la qualité des gestes réalisés.
+* Les durées ont été relevées sur une machine qui faisait aussi d'autres tâches.
+
+## Méthode
+
+* **Guidage.** Chaque scénario contient un premier message et l'état réel de la personne. Le script envoie le message,
+  puis répond aux questions sur la conscience, la respiration et le saignement à partir de cet état. Le protocole
+  affiché à la fin est comparé au protocole attendu.
+* **Classification.** Un message, une réponse, comparée aux catégories acceptées.
+* Une panne compte toujours comme une erreur. Aucun résultat n'est simulé : si l'API n'est pas prête, le script s'arrête.
+
+## Refaire les mesures
+
+L'API doit tourner sur le port 8000 (mode développement). Compter environ 15 minutes, 8 minutes puis 25 minutes.
+
+```
+python scripts/evaluate_guidance.py --model-label "qwen2.5:7b" --output results/sprint-5/guidance-run-2
+python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --dataset data/evaluation/classification_cases_en.json --output results/sprint-5/classification-en-run-2
+python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --output results/sprint-5/classification-run-3
+```
+
+Ajouter `--limit 3` pour un essai rapide. Avec Groq (`LLM_PROVIDER=groq`), ajouter `--pause 35` et changer
+`--model-label` : la limite gratuite est d'environ 100 demandes par jour, donc un jeu de données par jour.
+
+Pour ajouter un cas, modifier `data/evaluation/*.src.tsv`, puis lancer `python data/evaluation/build_cases.py`.

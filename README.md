@@ -222,6 +222,9 @@ The default suite uses a mocked inference client: it verifies application behavi
 grounding, fallbacks, output enforcement), **not** the model's accuracy or its resistance to prompt
 injection. Those are measured by the live tests and the evaluation.
 
+GitHub runs the same checks on every pull request (`.github/workflows/ci.yml`), builds the chatbot and
+starts the deployment images. It never calls a real model.
+
 ## Evaluation
 
 ```powershell
@@ -233,6 +236,9 @@ Runs `data/evaluation/classification_cases.json` against the running API and wri
 `results/sprint-1/` (`evaluation_summary.json`, `predictions.csv`, `confusion_matrix.png`,
 `evaluation_report.md`). The dataset is edited in `data/evaluation/cases.src.tsv` and rebuilt with
 `python data/evaluation/build_cases.py`. Metric conventions are documented in the script and report.
+
+The guided mode and the English messages have their own datasets and results:
+[docs/evaluation/protocol.md](docs/evaluation/protocol.md).
 
 ## Troubleshooting
 
@@ -261,10 +267,14 @@ Runs `data/evaluation/classification_cases.json` against the running API and wri
 * Architecture: [docs/architecture/sprint-1-architecture.md](docs/architecture/sprint-1-architecture.md)
 * Step-by-step guidance (LangGraph, `POST /api/guide`): [docs/architecture/guidance-workflow.md](docs/architecture/guidance-workflow.md)
 * Voice and location (`POST /api/transcribe`), what leaves the computer: [docs/architecture/voice-and-location.md](docs/architecture/voice-and-location.md)
+* First aid report (`POST /api/guide/report`), where the data are kept: [docs/architecture/first-aid-report.md](docs/architecture/first-aid-report.md)
+* Deployment (one address for the chatbot and the API): [docs/setup/deployment.md](docs/setup/deployment.md)
+* Evaluation, how and with which results: [docs/evaluation/protocol.md](docs/evaluation/protocol.md)
+* Medical review, **not done yet**: [docs/validation/README.md](docs/validation/README.md)
 * API: [docs/api/classification-api.md](docs/api/classification-api.md)
 * **Step-by-step run and usage guide: [docs/setup/run-and-use-guide.md](docs/setup/run-and-use-guide.md)**
 * **Run and usage guide: [docs/setup/run-and-use-guide.md](docs/setup/run-and-use-guide.md)**
 * Setup: [installation](docs/setup/installation.md), [dependencies](docs/setup/dependencies.md),
   [model selection](docs/setup/model-selection.md), [Git workflow](docs/setup/git-workflow.md)
 * Sprint 1 (FR): [état d'avancement](docs/sprint-1/etat-avancement.md), [backlog](docs/sprint-1/backlog.md)
-* Results: [results/sprint-1/](results/sprint-1/)
+* Results: [results/sprint-1/](results/sprint-1/), [results/sprint-2/](results/sprint-2/), [results/sprint-5/](results/sprint-5/)
