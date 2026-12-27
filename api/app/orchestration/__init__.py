@@ -1,6 +1,6 @@
-"""Future deterministic orchestration (LangGraph, Sprint 3).
+"""Deterministic orchestration with LangGraph.
 
-Sprint 1 keeps the pipeline as plain async functions in ``app.nlp.service`` with
-explicit inputs/outputs, so each step can later become a LangGraph node without
-changing the domain or inference layers.
+The graphs only connect Python functions that already exist (classification,
+rules, retrieval): each node is a plain function and each branch is a rule in
+code. The LLM never chooses the next node.
 """
