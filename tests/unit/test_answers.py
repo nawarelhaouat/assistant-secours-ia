@@ -1,0 +1,96 @@
+"""Reading of typed answers: plain keywords, and consistency of the LLM's catalogue."""
+
+import csv
+from pathlib import Path
+
+import pytest
+
+from app.domain.protocols.models import DONE
+from app.domain.protocols.questions import QUESTIONS
+from app.nlp.answers import READABLE
+from app.nlp.keywords import (
+    KEYWORDS,
+    bleeding_controlled,
+    find_answer,
+    find_correction,
+    is_limb,
+    leading_yes_no,
+    says_help_arrived,
+)
+
+DATASET = Path(__file__).parents[2] / "data" / "evaluation" / "answers.src.tsv"
+CASES = list(csv.DictReader(DATASET.open(encoding="utf-8", newline=""), delimiter="\t"))
+
+
+def test_every_question_can_be_answered_in_words():
+    for name, question in QUESTIONS.items():
+        assert set(READABLE[name].answers) == set(question.choices), name
+        assert question.simpler and set(question.simpler) == set(question.text), name
+    for name, answers in KEYWORDS.items():
+        assert name == DONE or set(answers) <= set(QUESTIONS[name].choices)
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda c: f"{c['question']}-{c['message']}")
+def test_keywords_never_give_a_wrong_answer(case):
+    assert find_answer(case["question"], case["message"]) in {case["expected"], None}
+
+
+@pytest.mark.parametrize(
+    ("question", "text", "expected"),
+    [
+        ("bleeding_site", "it's not the nose, it's his arm", "wound"),
+        ("bleeding_site", "blood from his nose and his mouth", None),
+        ("bleeding_site", "I press with my hand", None),
+        ("bleeding_site", "is it his arm?", None),
+        ("burn_cause", "what do I do", None),
+        ("trauma_or_unknown_cause", "il est tombé dans les pommes", None),
+        ("trauma_or_unknown_cause", "il est tombé d'un coup", None),
+        ("helper_present", "I'm pressing with my hand", None),
+        ("compression_type", "my wife", None),
+    ],
+)
+def test_keywords(question, text, expected):
+    assert find_answer(question, text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("yes he does", "yes"),
+        ("oui oui", "yes"),
+        ("non toujours pas", "no"),
+        ("no idea", None),
+        ("non je sais pas", None),
+        ("yes but not well", None),
+        ("la jambe", None),
+        ("no he is awake and talking to me", None),
+    ],
+)
+def test_leading_yes_no(text, expected):
+    assert leading_yes_no(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("yes it stoped", True),
+        ("oui ça ne coule plus", True),
+        ("it won't stop", False),
+        ("ça coule toujours", False),
+        ("it hasn't stopped", False),
+        ("باقي كيسيل", False),
+        ("j'appuie", None),
+    ],
+)
+def test_bleeding_controlled(text, expected):
+    assert bleeding_controlled(text) is expected
+
+
+def test_limb_correction_and_help():
+    assert is_limb("c'est sa cuisse") is True
+    assert is_limb("he was stabbed in the belly") is False
+    assert is_limb("his arm and his head") is None
+    assert find_correction("bleeding_site", "no, it's his nose") == "nose"
+    assert find_correction("bleeding_site", "it's his nose") is None
+    assert says_help_arrived("the ambulance has arrived")
+    assert not says_help_arrived("when the ambulance is here")

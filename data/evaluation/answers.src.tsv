@@ -1,0 +1,89 @@
+question	language	message	earlier	expected
+bleeding_site	en	I already told you that he is bleeding from hir arm		wound
+bleeding_site	en	He is bleeding a lot from his arm.		wound
+bleeding_site	en	she cut her finger with a knife		wound
+bleeding_site	en	it's her nose		nose
+bleeding_site	en	she's coughing up blood		orifice
+bleeding_site	en	please hurry there is blood everywhere		not_said
+bleeding_site	fr	Il saigne beaucoup, venez vite		not_said
+bleeding_site	fr	je vous ai déjà dit, c'est son bras		wound
+bleeding_site	fr	de la tete, il s'est cogné		wound
+bleeding_site	fr	du né		nose
+bleeding_site	ar	ينزف من ساقه		wound
+bleeding_site	ar	الدم يخرج من أنفه		nose
+bleeding_site	darija	كينزف من يديه بزاف		wound
+bleeding_site	darija	kaysil lih dem mn nifo		nose
+bleeding_site	darija	jrah rasso		wound
+bleeding_controlled	en	yes it stoped		yes
+bleeding_controlled	en	no, still bleeding	He is bleeding a lot from his arm.	no_limb
+bleeding_controlled	en	it won't stop	He was stabbed in the belly	no_other
+bleeding_controlled	fr	ça coule toujours, c'est sa cuisse		no_limb
+bleeding_controlled	fr	oui ça ne coule plus		yes
+bleeding_controlled	fr	j'appuie	Il saigne du bras	not_said
+bleeding_controlled	ar	توقف النزيف		yes
+bleeding_controlled	darija	باقي كيسيل	كينزف من يديه	no_limb
+vomits_blood	en	yes he threw up blood		yes
+vomits_blood	fr	non elle ne vomit pas		no
+vomits_blood	darija	آه كيتقيا الدم		yes
+helper_present	en	I'm alone with her		no
+helper_present	en	my brother is here with me		yes
+helper_present	en	my father is not breathing		not_said
+helper_present	fr	ma femme est avec moi		yes
+helper_present	fr	je suis tout seul		no
+helper_present	ar	أنا وحدي معه		no
+helper_present	darija	معايا خويا		yes
+helper_present	darija	ana bo7di		no
+trauma_or_unknown_cause	en	he fell off a ladder		yes
+trauma_or_unknown_cause	en	I don't know, I found her like that		unknown
+trauma_or_unknown_cause	en	no she was just sitting on the sofa		no
+trauma_or_unknown_cause	fr	il a eu un accident de moto		yes
+trauma_or_unknown_cause	fr	elle est tombée dans les escaliers		yes
+trauma_or_unknown_cause	ar	سقط من السلم		yes
+trauma_or_unknown_cause	darija	ta7 mn lmotor		yes
+able_to_cough	en	he is coughing a lot		yes
+able_to_cough	en	no sound at all, he's holding his throat		no
+able_to_cough	fr	elle arrive a parler un peu		yes
+able_to_cough	ar	لا يستطيع الكلام		no
+able_to_cough	darija	walo ma kaykhrej ta sawt		no
+airway_cleared	en	it came out!! he's crying		yes
+airway_cleared	en	nothing, still stuck		no
+airway_cleared	fr	toujours pareil		no
+airway_cleared	fr	c'est sorti il respire		yes
+airway_cleared	darija	خرجات، كيتنفس		yes
+airway_cleared	darija	mazal 7asla		no
+still_coughing	en	he's fine now, breathing well		relieved
+still_coughing	fr	il ne tousse plus et devient bleu		no
+compression_type	en	my 4 month old baby		infant
+compression_type	en	my dad is choking on meat		adult_or_child
+compression_type	fr	ma femme enceinte de 8 mois		cannot_encircle
+compression_type	fr	mon fils de 6 ans		adult_or_child
+compression_type	ar	رضيع عمره خمسة أشهر		infant
+compression_type	darija	مراتي حاملة		cannot_encircle
+burn_cause	en	boiling water		heat
+burn_cause	en	he touched a bare electric wire		electricity
+burn_cause	fr	elle a touché le fer à repasser		heat
+burn_cause	fr	de la javel dans les yeux		chemical
+burn_cause	ar	احترقت بالزيت الساخن		heat
+burn_cause	darija	darbo do		electricity
+burn_cause	darija	تحرقات بالما القاطع		chemical
+burn_severe	en	he has big blisters on his face		yes
+burn_severe	en	My daughter burned her hand with boiling water		yes
+burn_severe	en	no just a small red mark		no
+burn_severe	fr	je sais pas trop		unknown
+burn_severe	fr	non aucun		no
+consciousness	en	he keeps looking at me and mumbling		yes
+consciousness	en	no he won't wake up		no
+consciousness	fr	oui il me parle		yes
+consciousness	fr	il est tombé dans la cuisine		not_said
+consciousness	ar	لا يستجيب أبداً		no
+consciousness	darija	makayjawbnich		no
+breathing_normally	en	his chest isn't moving		no
+breathing_normally	en	what should I do ??		not_said
+breathing_normally	fr	il fait un bruit bizarre comme un ronflement		no
+breathing_normally	fr	oui son ventre se soulève bien		yes
+breathing_normally	darija	ما كيتنفسش		no
+done	en	ok I did it		done
+done	en	I'm scared what if he dies		not_said
+done	fr	ok c bon et maintenant ?		done
+done	fr	j'y arrive pas		not_said
+done	darija	safi derteha		done

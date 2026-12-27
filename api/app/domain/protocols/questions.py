@@ -33,6 +33,8 @@ class Question:
     answered_by_sign: tuple[ReportedSign, str] | None = None
     # The answer cannot change during the emergency: asked once per session.
     asked_once: bool = False
+    # Plainer wording, used when the reply to ``text`` was not understood.
+    simpler: Texts | None = None
 
 
 def _choices(*ids: str) -> dict[str, Texts]:
@@ -47,6 +49,12 @@ QUESTIONS: dict[str, Question] = {
             "ar": "هل يتنفس الشخص بشكل طبيعي؟",
             "darija": "واش الشخص كيتنفس مزيان؟",
         },
+        simpler={
+            "fr": "Regardez son ventre et sa poitrine : est-ce qu'ils se soulèvent régulièrement ?",
+            "en": "Look at their belly and chest: are they rising and falling regularly?",
+            "ar": "انظر إلى بطنه وصدره: هل يرتفعان وينخفضان بانتظام؟",
+            "darija": "شوف الكرش والصدر ديالو: واش كيطلعو ويهبطو بانتظام؟",
+        },
         choices=_choices(YES, NO, UNKNOWN),
         field=ObservationField.BREATHING,
     ),
@@ -57,6 +65,12 @@ QUESTIONS: dict[str, Question] = {
             "ar": "هل يوجد شخص آخر معك؟",
             "darija": "واش كاين شي واحد آخر معاك؟",
         },
+        simpler={
+            "fr": "Êtes-vous seul avec la personne, ou quelqu'un peut-il vous aider ? Répondez « oui » si quelqu'un est là.",
+            "en": 'Are you on your own with them, or can someone help you? Answer "yes" if someone is there.',
+            "ar": "هل أنت وحدك معه أم هناك من يساعدك؟ أجب «نعم» إن كان هناك أحد.",
+            "darija": "واش بوحدك معاه ولا كاين اللي يعاونك؟ جاوب «آه» إلا كان شي واحد.",
+        },
         choices=_choices(YES, NO),
     ),
     "trauma_or_unknown_cause": Question(
@@ -65,6 +79,12 @@ QUESTIONS: dict[str, Question] = {
             "en": "Did this happen after a blow, a fall or an accident?",
             "ar": "هل حدث ذلك بعد ضربة أو سقوط أو حادث؟",
             "darija": "واش هادشي وقع من بعد شي ضربة ولا طيحة ولا حادثة؟",
+        },
+        simpler={
+            "fr": "Est-ce que la personne est tombée ou a reçu un coup ?",
+            "en": "Did they fall, or were they hit?",
+            "ar": "هل سقط الشخص أو تلقى ضربة؟",
+            "darija": "واش الشخص طاح ولا تضرب؟",
         },
         choices=_choices(YES, NO, UNKNOWN),
         answered_by_sign=(ReportedSign.FALL, YES),
@@ -76,6 +96,12 @@ QUESTIONS: dict[str, Question] = {
             "ar": "هل يستطيع الشخص الكلام أو الصراخ أو السعال؟",
             "darija": "واش الشخص قادر يهضر ولا يغوّت ولا يكحّ؟",
         },
+        simpler={
+            "fr": "Entendez-vous un son quand la personne essaie de parler ou de tousser ?",
+            "en": "Do you hear any sound when they try to speak or cough?",
+            "ar": "هل تسمع صوتاً عندما يحاول الكلام أو السعال؟",
+            "darija": "واش كتسمع شي صوت ملي كيحاول يهضر ولا يكحّ؟",
+        },
         choices=_choices(YES, NO),
         answered_by_sign=(ReportedSign.UNABLE_TO_SPEAK_OR_COUGH, NO),
     ),
@@ -86,49 +112,72 @@ QUESTIONS: dict[str, Question] = {
             "ar": "هل عاد الشخص إلى السعال أو الصراخ أو التنفس؟",
             "darija": "واش الشخص رجع كيكحّ ولا كيغوّت ولا كيتنفس؟",
         },
+        simpler={
+            "fr": "Est-ce que l'air passe de nouveau ?",
+            "en": "Is air getting through again?",
+            "ar": "هل عاد الهواء يمر؟",
+            "darija": "واش الهوا رجع كيدوز؟",
+        },
         choices=_choices(YES, NO),
     ),
     "still_coughing": Question(
         text={
-            "fr": "La toux est-elle toujours efficace ?",
-            "en": "Is the cough still effective?",
-            "ar": "هل ما زال السعال فعالاً؟",
-            "darija": "واش الكحّة باقية خدّامة مزيان؟",
+            "fr": "Comment va la personne maintenant ?",
+            "en": "How are they now?",
+            "ar": "كيف حال الشخص الآن؟",
+            "darija": "كيفاش داير الشخص دابا؟",
+        },
+        simpler={
+            "fr": "Est-ce que la personne respire bien, ou est-ce qu'elle n'arrive plus à tousser ?",
+            "en": "Are they breathing well, or can they no longer cough?",
+            "ar": "هل يتنفس جيداً، أم لم يعد يستطيع السعال؟",
+            "darija": "واش كيتنفس مزيان، ولا ما بقاش قادر يكحّ؟",
         },
         choices={
             "relieved": {
-                "fr": "Oui, elle respire bien",
-                "en": "Yes, breathing well",
-                "ar": "نعم، يتنفس جيداً",
-                "darija": "آه، كيتنفس مزيان",
+                "fr": "Elle respire bien",
+                "en": "Breathing well",
+                "ar": "يتنفس جيداً",
+                "darija": "كيتنفس مزيان",
             },
             NO: {
-                "fr": "Non, elle ne peut plus tousser",
-                "en": "No, they can no longer cough",
-                "ar": "لا، لم يعد يستطيع السعال",
-                "darija": "لا، ما بقاش قادر يكحّ",
+                "fr": "Elle ne peut plus tousser",
+                "en": "Can't cough any more",
+                "ar": "لم يعد يستطيع السعال",
+                "darija": "ما بقاش قادر يكحّ",
             },
         },
         answered_by_sign=(ReportedSign.UNABLE_TO_SPEAK_OR_COUGH, NO),
     ),
     "compression_type": Question(
         text={
-            "fr": "Qui est la victime ?",
-            "en": "Who is the victim?",
-            "ar": "من هو المصاب؟",
-            "darija": "شكون هو المصاب؟",
+            "fr": "Qui s'étouffe ?",
+            "en": "Who is choking?",
+            "ar": "من الذي يختنق؟",
+            "darija": "شكون اللي مخنوق؟",
+        },
+        simpler={
+            "fr": "Est-ce un bébé, ou une personne plus grande ?",
+            "en": "Is it a baby, or someone older?",
+            "ar": "هل هو رضيع أم شخص أكبر؟",
+            "darija": "واش تربية صغيرة ولا شي حد كبر منها؟",
         },
         choices={
             "adult_or_child": {
-                "fr": "Adulte ou enfant",
-                "en": "Adult or child",
+                "fr": "Un adulte ou un enfant",
+                "en": "An adult or a child",
                 "ar": "بالغ أو طفل",
                 "darija": "كبير ولا طفل",
             },
-            "infant": {"fr": "Nourrisson", "en": "Infant", "ar": "رضيع", "darija": "تربية صغيرة (رضيع)"},
+            "infant": {
+                "fr": "Un bébé de moins d'un an",
+                "en": "A baby under one",
+                "ar": "رضيع عمره أقل من سنة",
+                "darija": "تربية قل من عام",
+            },
             "cannot_encircle": {
-                "fr": "Personne obèse, enceinte ou alitée",
-                "en": "Obese, pregnant or bedridden person",
+                "fr": "Une personne enceinte, obèse ou alitée",
+                "en": "Someone pregnant, very overweight or bedridden",
                 "ar": "شخص بدين أو امرأة حامل أو شخص طريح الفراش",
                 "darija": "شخص غليظ بزاف، حاملة ولا ناعس فالفراش",
             },
@@ -142,6 +191,12 @@ QUESTIONS: dict[str, Question] = {
             "ar": "من أين يأتي النزيف؟",
             "darija": "منين كيسيل الدم؟",
         },
+        simpler={
+            "fr": "Le sang vient-il d'une blessure sur le corps, du nez, ou de la bouche ?",
+            "en": "Is the blood coming from an injury on the body, from the nose, or from the mouth?",
+            "ar": "هل يأتي الدم من إصابة في الجسم، أم من الأنف، أم من الفم؟",
+            "darija": "واش الدم جاي من شي جرح فالجسم، ولا من النيف، ولا من الفم؟",
+        },
         choices={
             "wound": {"fr": "D'une plaie", "en": "A wound", "ar": "من جرح", "darija": "من شي جرح"},
             "nose": {"fr": "Du nez", "en": "The nose", "ar": "من الأنف", "darija": "من النيف"},
@@ -152,25 +207,32 @@ QUESTIONS: dict[str, Question] = {
                 "darija": "من الفم ولا شي فتحة طبيعية أخرى",
             },
         },
+        asked_once=True,
     ),
     "bleeding_controlled": Question(
         text={
-            "fr": "La compression arrête-t-elle le saignement ?",
-            "en": "Does the pressure stop the bleeding?",
-            "ar": "هل يوقف الضغط النزيف؟",
-            "darija": "واش الضغط حبس الدم؟",
+            "fr": "Le saignement s'arrête-t-il quand on appuie ?",
+            "en": "Does the bleeding stop when you press?",
+            "ar": "هل يتوقف النزيف عند الضغط؟",
+            "darija": "واش الدم كيحبس ملي كتضغط؟",
+        },
+        simpler={
+            "fr": "Est-ce que le sang coule encore ? Si oui, la blessure est-elle sur un bras ou une jambe, ou ailleurs ?",
+            "en": "Is it still bleeding? If so, is the wound on an arm or a leg, or somewhere else?",
+            "ar": "هل ما زال الدم يسيل؟ إن كان كذلك، هل الجرح في الذراع أو الساق، أم في مكان آخر؟",
+            "darija": "واش الدم باقي كيسيل؟ إلا آه، واش الجرح فالذراع ولا الرجل، ولا فبلاصة أخرى؟",
         },
         choices={
             YES: CHOICE_LABELS[YES],
             "no_limb": {
-                "fr": "Non, et c'est un bras ou une jambe",
-                "en": "No, and it is an arm or a leg",
+                "fr": "Non, c'est un bras ou une jambe",
+                "en": "No, it's an arm or a leg",
                 "ar": "لا، والنزيف في الذراع أو الساق",
                 "darija": "لا، والدم من الذراع ولا الرجل",
             },
             "no_other": {
-                "fr": "Non, et c'est ailleurs sur le corps",
-                "en": "No, and it is elsewhere on the body",
+                "fr": "Non, c'est ailleurs sur le corps",
+                "en": "No, it's somewhere else on the body",
                 "ar": "لا، والنزيف في مكان آخر من الجسم",
                 "darija": "لا، والدم من بلاصة أخرى فالجسم",
             },
@@ -183,6 +245,12 @@ QUESTIONS: dict[str, Question] = {
             "ar": "هل يتقيأ الشخص دماً أو يبصقه؟",
             "darija": "واش الشخص كيتقيّا ولا كيبزق الدم؟",
         },
+        simpler={
+            "fr": "Est-ce que du sang sort de sa bouche ?",
+            "en": "Is blood coming out of their mouth?",
+            "ar": "هل يخرج الدم من فمه؟",
+            "darija": "واش الدم خارج من الفم ديالو؟",
+        },
         choices=_choices(YES, NO),
     ),
     "burn_cause": Question(
@@ -191,6 +259,12 @@ QUESTIONS: dict[str, Question] = {
             "en": "What caused the burn?",
             "ar": "ما سبب الحرق؟",
             "darija": "شنو سبب الحرقة؟",
+        },
+        simpler={
+            "fr": "Est-ce la chaleur, l'électricité ou un produit chimique ?",
+            "en": "Was it heat, electricity or a chemical?",
+            "ar": "هل هي الحرارة أم الكهرباء أم مادة كيميائية؟",
+            "darija": "واش السخونية، ولا الضو، ولا شي مادة كيماوية؟",
         },
         choices={
             "heat": {
@@ -207,13 +281,20 @@ QUESTIONS: dict[str, Question] = {
                 "darija": "شي مادة كيماوية ولا الدخان",
             },
         },
+        asked_once=True,
     ),
     "burn_severe": Question(
         text={
-            "fr": "La brûlure présente-t-elle un des signes de gravité ci-dessus ?",
-            "en": "Does the burn show any of the signs of severity listed above?",
-            "ar": "هل تظهر على الحرق إحدى علامات الخطورة المذكورة أعلاه؟",
-            "darija": "واش فالحرقة شي علامة من علامات الخطورة اللي الفوق؟",
+            "fr": "Voyez-vous un de ces signes ?",
+            "en": "Do you see any of these signs?",
+            "ar": "هل ترى إحدى هذه العلامات؟",
+            "darija": "واش كتشوف شي وحدة من هاد العلامات؟",
+        },
+        simpler={
+            "fr": "Est-ce que la brûlure est grande, profonde, ou sur le visage, le cou, une main ou une articulation ?",
+            "en": "Is the burn large, deep, or on the face, neck, a hand or a joint?",
+            "ar": "هل الحرق كبير أو عميق، أو على الوجه أو الرقبة أو اليد أو أحد المفاصل؟",
+            "darija": "واش الحرقة كبيرة ولا غارقة، ولا فالوجه ولا العنق ولا اليد ولا شي مفصل؟",
         },
         choices=_choices(YES, NO, UNKNOWN),
     ),
