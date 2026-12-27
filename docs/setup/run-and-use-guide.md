@@ -137,6 +137,14 @@ docker compose exec ollama ollama list
 The download is about 4.7 GB. If it stops, run the `pull` command again: it resumes. The model is
 stored in the Docker volume `secours_ollama_models` and is not downloaded again later.
 
+Optional, for the microphone button of the chatbot (about 560 MB, once):
+
+```powershell
+python scripts/setup_speech.py
+```
+
+Details: [voice and location](../architecture/voice-and-location.md).
+
 ### 5.3 Runtime: start everything
 
 ```powershell
@@ -579,6 +587,8 @@ Logs never contain the user's message (only its length and a short hash) or the 
 | `technical_failure` / `inference_timeout` | CPU too slow for the timeout | raise `OLLAMA_INFERENCE_TIMEOUT_S`, or use `qwen2.5:3b` |
 | first request very slow (up to about 2 min) | model loading | normal; next requests are faster |
 | API container restarts or is `unhealthy` | configuration error | `docker compose logs api` |
+| the microphone button says that speech recognition is not installed | model files missing | `python scripts/setup_speech.py`, then `docker compose up -d --build api` |
+| microphone or location refused from a phone | browsers require https or localhost | use the computer that runs the project |
 | port 8000 already in use | another program | set `API_PORT=8010` in `.env`, then `docker compose up -d` |
 | garbled accents or Arabic in PowerShell | PowerShell 5.1 encoding | send UTF-8 bytes (section 9.2) or use PowerShell 7 |
 | 422 `unexpected_field` | extra field in the body | send only `message`, `language` and `response_language` |

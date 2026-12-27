@@ -260,6 +260,7 @@ Runs `data/evaluation/classification_cases.json` against the running API and wri
 
 * Architecture: [docs/architecture/sprint-1-architecture.md](docs/architecture/sprint-1-architecture.md)
 * Step-by-step guidance (LangGraph, `POST /api/guide`): [docs/architecture/guidance-workflow.md](docs/architecture/guidance-workflow.md)
+* Voice and location (`POST /api/transcribe`), what leaves the computer: [docs/architecture/voice-and-location.md](docs/architecture/voice-and-location.md)
 * API: [docs/api/classification-api.md](docs/api/classification-api.md)
 * **Step-by-step run and usage guide: [docs/setup/run-and-use-guide.md](docs/setup/run-and-use-guide.md)**
 * **Run and usage guide: [docs/setup/run-and-use-guide.md](docs/setup/run-and-use-guide.md)**
