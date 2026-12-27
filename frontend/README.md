@@ -50,7 +50,7 @@ l'API (`VITE_API_TARGET`) : pas de configuration CORS nécessaire.
 * `src/App.tsx` et `src/components/` : barre latérale avec trois pages,
   Conversation, Historique et Paramètres (l'équipe du projet).
 * `src/components/BotMessage.tsx` : statut, message prédéfini, étape en cours,
-  boutons de réponse, « La situation change ? », fiche complète (`ProtocolText.tsx`)
+  boutons de réponse, changements de situation, puis « Source » (fermé) : fiche complète (`ProtocolText.tsx`)
   et passages consultés.
 * `src/styles.css` : couleurs des deux thèmes en haut, tailles d'écran en bas.
 
