@@ -1,0 +1,421 @@
+{
+  "date": "2026-12-27T17:24:57+00:00",
+  "dataset": "answers_unseen.src.tsv",
+  "model": "qwen2.5:7b",
+  "prompt_version": "answers-v1.0.0",
+  "summary": {
+    "correct": 29,
+    "total": 36,
+    "wrong": [],
+    "missed": [
+      {
+        "question": "bleeding_controlled",
+        "language": "en",
+        "message": "the blood is slowing down but its not over",
+        "earlier": "his leg is cut",
+        "expected": "no_limb",
+        "read": "not_said",
+        "latency_s": 0.0
+      },
+      {
+        "question": "bleeding_controlled",
+        "language": "en",
+        "message": "all good its dry now",
+        "earlier": "his leg is cut",
+        "expected": "yes",
+        "read": "not_said",
+        "latency_s": 0.0
+      },
+      {
+        "question": "bleeding_controlled",
+        "language": "fr",
+        "message": "le sang continue",
+        "earlier": "elle saigne du crâne",
+        "expected": "no_other",
+        "read": "not_said",
+        "latency_s": 0.0
+      },
+      {
+        "question": "trauma_or_unknown_cause",
+        "language": "fr",
+        "message": "non il regardait la télé",
+        "earlier": "",
+        "expected": "no",
+        "read": "not_said",
+        "latency_s": 3.18
+      },
+      {
+        "question": "consciousness",
+        "language": "en",
+        "message": "his eyes are open and he follows me",
+        "earlier": "",
+        "expected": "yes",
+        "read": "not_said",
+        "latency_s": 4.81
+      },
+      {
+        "question": "breathing_normally",
+        "language": "fr",
+        "message": "je vois rien bouger",
+        "earlier": "",
+        "expected": "no",
+        "read": "not_said",
+        "latency_s": 3.4
+      },
+      {
+        "question": "breathing_normally",
+        "language": "darija",
+        "message": "kaychkher",
+        "earlier": "",
+        "expected": "no",
+        "read": "not_said",
+        "latency_s": 3.3
+      }
+    ],
+    "per_language": {
+      "ar": [
+        2,
+        2
+      ],
+      "darija": [
+        4,
+        5
+      ],
+      "en": [
+        13,
+        16
+      ],
+      "fr": [
+        10,
+        13
+      ]
+    },
+    "median_latency_s": 3.4
+  },
+  "records": [
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "theres a big hole in his calf",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 6.83
+    },
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "it's pouring out of her nostril",
+      "earlier": "",
+      "expected": "nose",
+      "read": "nose",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "en",
+      "message": "from between his teeth",
+      "earlier": "",
+      "expected": "orifice",
+      "read": "orifice",
+      "latency_s": 4.84
+    },
+    {
+      "question": "bleeding_site",
+      "language": "fr",
+      "message": "il s'est ouvert le mollet",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 26.94
+    },
+    {
+      "question": "bleeding_site",
+      "language": "fr",
+      "message": "ça sort de ses narines",
+      "earlier": "",
+      "expected": "nose",
+      "read": "nose",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "ar",
+      "message": "جرح عميق في كتفه",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_site",
+      "language": "darija",
+      "message": "kaynzef mn sba3o",
+      "earlier": "",
+      "expected": "wound",
+      "read": "wound",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "en",
+      "message": "the blood is slowing down but its not over",
+      "earlier": "his leg is cut",
+      "expected": "no_limb",
+      "read": "not_said",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "en",
+      "message": "all good its dry now",
+      "earlier": "his leg is cut",
+      "expected": "yes",
+      "read": "not_said",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "fr",
+      "message": "le sang continue",
+      "earlier": "elle saigne du crâne",
+      "expected": "no_other",
+      "read": "not_said",
+      "latency_s": 0.0
+    },
+    {
+      "question": "bleeding_controlled",
+      "language": "darija",
+      "message": "الدم حبس",
+      "earlier": "كينزف من رجليه",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "helper_present",
+      "language": "en",
+      "message": "theres nobody around",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 5.55
+    },
+    {
+      "question": "helper_present",
+      "language": "en",
+      "message": "my neighbour just came",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 3.53
+    },
+    {
+      "question": "helper_present",
+      "language": "fr",
+      "message": "y a mon collègue à côté",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 3.85
+    },
+    {
+      "question": "helper_present",
+      "language": "darija",
+      "message": "ma3aya jari",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 4.49
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "en",
+      "message": "a car knocked her over",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 6.81
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "fr",
+      "message": "aucune idée, je viens d'arriver",
+      "earlier": "",
+      "expected": "unknown",
+      "read": "unknown",
+      "latency_s": 4.77
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "fr",
+      "message": "non il regardait la télé",
+      "earlier": "",
+      "expected": "no",
+      "read": "not_said",
+      "latency_s": 3.18
+    },
+    {
+      "question": "trauma_or_unknown_cause",
+      "language": "darija",
+      "message": "طاح من الدروج",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 0.0
+    },
+    {
+      "question": "able_to_cough",
+      "language": "en",
+      "message": "he can still whisper",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 3.86
+    },
+    {
+      "question": "able_to_cough",
+      "language": "fr",
+      "message": "plus aucun son",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 3.15
+    },
+    {
+      "question": "airway_cleared",
+      "language": "en",
+      "message": "no change",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 0.0
+    },
+    {
+      "question": "airway_cleared",
+      "language": "fr",
+      "message": "il a recraché le morceau",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 5.59
+    },
+    {
+      "question": "compression_type",
+      "language": "en",
+      "message": "he is 45",
+      "earlier": "",
+      "expected": "adult_or_child",
+      "read": "adult_or_child",
+      "latency_s": 6.12
+    },
+    {
+      "question": "compression_type",
+      "language": "fr",
+      "message": "ma fille de 3 mois",
+      "earlier": "",
+      "expected": "infant",
+      "read": "infant",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "en",
+      "message": "he spilled his tea on himself",
+      "earlier": "",
+      "expected": "heat",
+      "read": "heat",
+      "latency_s": 0.0
+    },
+    {
+      "question": "burn_cause",
+      "language": "fr",
+      "message": "un court-circuit",
+      "earlier": "",
+      "expected": "electricity",
+      "read": "electricity",
+      "latency_s": 4.69
+    },
+    {
+      "question": "burn_cause",
+      "language": "ar",
+      "message": "سائل تنظيف قوي",
+      "earlier": "",
+      "expected": "chemical",
+      "read": "chemical",
+      "latency_s": 4.68
+    },
+    {
+      "question": "burn_severe",
+      "language": "en",
+      "message": "the skin is all white",
+      "earlier": "",
+      "expected": "yes",
+      "read": "yes",
+      "latency_s": 5.04
+    },
+    {
+      "question": "consciousness",
+      "language": "en",
+      "message": "his eyes are open and he follows me",
+      "earlier": "",
+      "expected": "yes",
+      "read": "not_said",
+      "latency_s": 4.81
+    },
+    {
+      "question": "consciousness",
+      "language": "fr",
+      "message": "elle est complètement inerte",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 3.42
+    },
+    {
+      "question": "breathing_normally",
+      "language": "en",
+      "message": "barely, like gasping",
+      "earlier": "",
+      "expected": "no",
+      "read": "no",
+      "latency_s": 4.53
+    },
+    {
+      "question": "breathing_normally",
+      "language": "fr",
+      "message": "je vois rien bouger",
+      "earlier": "",
+      "expected": "no",
+      "read": "not_said",
+      "latency_s": 3.4
+    },
+    {
+      "question": "breathing_normally",
+      "language": "darija",
+      "message": "kaychkher",
+      "earlier": "",
+      "expected": "no",
+      "read": "not_said",
+      "latency_s": 3.3
+    },
+    {
+      "question": "done",
+      "language": "en",
+      "message": "finished",
+      "earlier": "",
+      "expected": "done",
+      "read": "done",
+      "latency_s": 3.14
+    },
+    {
+      "question": "done",
+      "language": "fr",
+      "message": "voilà c'est posé",
+      "earlier": "",
+      "expected": "done",
+      "read": "done",
+      "latency_s": 3.0
+    }
+  ]
+}

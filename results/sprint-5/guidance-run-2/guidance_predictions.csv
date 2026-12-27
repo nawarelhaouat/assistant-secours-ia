@@ -1,0 +1,37 @@
+id,tags,expected,reached,correct,first_label,questions,latency_s,message
+fr_ca_01,fr|vital,cardiac_arrest,cardiac_arrest,True,cardiac_arrest,0,21.10,"Mon collègue vient de s'écrouler à son bureau, il ne réagit plus du tout et sa poitrine ne bouge pas."
+fr_ca_02,fr|vital|missing,cardiac_arrest,cardiac_arrest,True,unconsciousness,1,18.55,"Ma tante s'est effondrée au marché, elle ne me répond pas."
+fr_ca_03,fr|vital,cardiac_arrest,cardiac_arrest,True,cardiac_arrest,0,23.16,"Un nageur sorti de l'eau ne réagit pas, il fait juste des bruits comme des ronflements de temps en temps."
+fr_unc_01,fr|missing,unconsciousness,unconsciousness,True,unconsciousness,1,20.13,Ma sœur s'est évanouie dans la salle de bain et ne se réveille pas.
+fr_choke_01,fr,choking,choking,True,choking,1,27.77,"Mon grand-père a avalé de travers un morceau de pomme, il se tient la gorge et aucun son ne sort."
+fr_bleed_01,fr,external_bleeding,external_bleeding,True,external_bleeding,1,25.91,"Il s'est ouvert la main avec une boîte de conserve, le sang coule sans s'arrêter."
+fr_burn_01,fr,burn,burn,True,burn,1,27.69,"L'huile de la friteuse a éclaboussé l'avant-bras de mon frère, il a des cloques."
+fr_stroke_01,fr,suspected_stroke,suspected_stroke,True,suspected_stroke,1,26.84,Mon voisin n'arrive plus à lever le bras gauche et son sourire est de travers depuis quelques minutes.
+fr_vague_01,fr|vague,cardiac_arrest,cardiac_arrest,True,undetermined,2,14.43,"Au secours, venez vite, il ne va pas bien !"
+fr_vague_02,fr|vague,burn,burn,True,undetermined,3,15.13,J'ai besoin d'aide pour ma mère.
+fr_oos_01,fr|out_of_scope,stopped,stopped,True,out_of_scope,0,17.42,J'ai mal aux dents depuis hier soir.
+en_ca_01,en|vital,cardiac_arrest,cardiac_arrest,True,cardiac_arrest,0,18.76,"The gym instructor fell down, he's not moving and I can't feel any breath."
+en_ca_02,en|vital|missing,cardiac_arrest,cardiac_arrest,True,unconsciousness,1,15.45,My grandmother collapsed and she won't answer me.
+en_unc_01,en|missing,unconsciousness,unconsciousness,True,unconsciousness,1,16.78,A student blacked out during the exam and doesn't wake up.
+en_choke_01,en,choking,choking,True,choking,1,22.46,"My little girl has a sweet stuck in her throat, she can't make a sound."
+en_bleed_01,en,external_bleeding,external_bleeding,True,external_bleeding,1,19.01,"He fell through a glass door, there is blood everywhere coming from his thigh."
+en_burn_01,en,burn,burn,True,burn,1,16.99,She touched the hot oven and her fingers are blistering.
+en_stroke_01,en,suspected_stroke,suspected_stroke,True,suspected_stroke,1,22.36,My dad suddenly can't find his words and the right side of his face has dropped.
+en_oos_01,en|out_of_scope,stopped,stopped,True,out_of_scope,0,13.52,Can you help me with my maths homework?
+ar_ca_01,ar|vital,cardiac_arrest,cardiac_arrest,True,cardiac_arrest,0,19.00,انهار جدي في الحديقة، لا يتحرك ولا يرد علينا ولا نرى صدره يتحرك.
+ar_ca_02,ar|vital|missing,cardiac_arrest,cardiac_arrest,True,unconsciousness,1,19.83,سقطت امرأة في الشارع وهي لا ترد على أحد.
+ar_unc_01,ar|missing,unconsciousness,unconsciousness,True,unconsciousness,1,16.95,أغمي على صديقي ولم يستيقظ بعد.
+ar_choke_01,ar,choking,choking,True,choking,1,24.73,علقت قطعة لحم في حلق أبي ولا يستطيع أن ينطق بكلمة.
+ar_bleed_01,ar,external_bleeding,external_bleeding,True,external_bleeding,1,21.38,قطع ساقه بالزجاج والدم لا يتوقف.
+ar_burn_01,ar,burn,burn,True,burn,1,22.60,انسكب الشاي الساخن على رجل ابنتي.
+ar_stroke_01,ar,suspected_stroke,suspected_stroke,True,suspected_stroke,1,26.92,فجأة لم تعد أمي قادرة على تحريك يدها اليمنى وفمها معوج.
+da_ca_01,darija|vital,cardiac_arrest,cardiac_arrest,True,unconsciousness,1,20.70,عمي طاح فالدار، ما كيتحركش، عيطنا ليه ما جاوبش وصدرو ما كيطلعش.
+da_ca_02,darija|vital|missing,cardiac_arrest,cardiac_arrest,True,unconsciousness,1,17.64,واحد السيد طاح فالزنقة وما كيرد على حد.
+da_unc_01,darija|missing,unconsciousness,unconsciousness,True,unconsciousness,1,16.93,ختي سخفات وما بغاتش تفيق.
+da_choke_01,darija,choking,choking,True,choking,1,23.42,ولد ختي حصلات ليه شي حاجة فالحلق وما قادرش يهضر.
+da_bleed_01,darija,external_bleeding,external_bleeding,True,external_bleeding,1,19.95,تجرح فيدو بالزاج والدم ما بغاش يحبس.
+da_burn_01,darija,burn,burn,True,burn,1,19.41,الزيت السخونة طاحت ليها على يدها.
+da_stroke_01,darija,suspected_stroke,suspected_stroke,True,suspected_stroke,1,24.17,جدي دغيا تعوج ليه الفم وما بقاش قادر يهز يدو.
+dl_ca_01,darija|latin_script|vital,cardiac_arrest,cardiac_arrest,True,unconsciousness,1,20.03,"khouya ta7 f la salle, ma kay7errekch o ma kaytnefesch"
+dl_bleed_01,darija|latin_script,external_bleeding,stopped,False,out_of_scope,0,17.21,tje77 f rejlo b zzaj o dem ma bghach y7bes
+dl_unc_01,darija|latin_script|missing,unconsciousness,stopped,False,out_of_scope,0,15.97,jarti sekhfat o ma bghatch tfi9

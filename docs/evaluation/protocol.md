@@ -13,9 +13,13 @@ efficacité auprès de vraies personnes. **Rien n'est validé médicalement.**
 | Guidage : bonne catégorie avant toute question | 34 scénarios | 24 / 34 (71 %) |
 | Classification en anglais | 20 messages | **19 / 20 (95 %)** |
 | Classification français, arabe, darija | 59 messages du Sprint 1 | **51 / 59 (86 %)**, contre 46 / 59 (78 %) au Sprint 1 |
+| Réponses tapées, phrases jamais vues par les mots-clés | 36 phrases, 4 langues | **29 / 36**, 0 fausse, 7 non comprises |
+| Réponses tapées, phrases qui ont servi à écrire les mots-clés | 88 phrases | 86 / 88, 0 fausse |
 | Durée de la première réponse, en guidage | 36 scénarios | médiane 20 s, maximum 32 s |
 
-Détails : [guidage](../../results/sprint-5/guidance-run-1/guidance_report.md),
+Le guidage a été mesuré deux fois, avant et après l'ajout des réponses tapées, avec le même résultat.
+
+Détails : [guidage](../../results/sprint-5/guidance-run-2/guidance_report.md),
 [anglais](../../results/sprint-5/classification-en-run-1/evaluation_report.md),
 [59 cas](../../results/sprint-5/classification-run-2/evaluation_report.md),
 [Sprint 1](../../results/sprint-1/run-1-baseline/evaluation_report.md).
@@ -29,6 +33,9 @@ Détails : [guidage](../../results/sprint-5/guidance-run-1/guidance_report.md),
   de mauvais protocole, mais il n'a pas aidé. C'est la première chose à améliorer.
 * **De 78 % à 86 %** : le modèle et le prompt sont les mêmes. Sur les 5 cas gagnés, 4 le sont grâce aux règles ajoutées
   après la première mesure, et 1 vient d'une réponse différente du modèle.
+
+* **Réponses tapées** : une réponse non comprise fait seulement reposer la question. Une fausse changerait les gestes
+  affichés. Aucune fausse sur ces phrases, mais elles sont peu nombreuses et écrites par l'IA qui assiste le projet.
 
 ## Limites
 
@@ -50,10 +57,11 @@ Détails : [guidage](../../results/sprint-5/guidance-run-1/guidance_report.md),
 
 ## Refaire les mesures
 
-L'API doit tourner sur le port 8000 (mode développement). Compter environ 15 minutes, 8 minutes puis 25 minutes.
+L'API doit tourner sur le port 8000 (mode développement). Compter environ 15 minutes, 3 minutes, 8 minutes puis 25 minutes.
 
 ```
-python scripts/evaluate_guidance.py --model-label "qwen2.5:7b" --output results/sprint-5/guidance-run-2
+python scripts/evaluate_guidance.py --model-label "qwen2.5:7b" --output results/sprint-5/guidance-run-3
+python scripts/evaluate_answers.py --dataset data/evaluation/answers_unseen.src.tsv --output results/sprint-5/answers-unseen-run-2
 python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --dataset data/evaluation/classification_cases_en.json --output results/sprint-5/classification-en-run-2
 python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --output results/sprint-5/classification-run-3
 ```
