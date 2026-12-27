@@ -107,7 +107,7 @@ class GuidanceResponse(BaseModel):
     ) -> GuidanceResponse:
         language = DetectedLanguage(state["language"])
         lang = content_language(language, response_language)
-        notice = Notice(state["notice"] or Notice.UNCHANGED)
+        notice = Notice(state["notice"] or Notice.NEXT_STEP)
         guided = state["phase"] == Phase.GUIDANCE
         prompt = current_prompt(state, library)
         fiche = state["fiche"]

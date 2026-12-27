@@ -53,6 +53,7 @@ class FakeInferenceClient:
         self.content = json.dumps(content, ensure_ascii=False) if isinstance(content, dict) else content
         self.error = error
         self.health = health or InferenceHealth(reachable=True, model_available=True)
+        self.answers: dict[str, tuple[str, str]] = {}  # question -> (answer, words of the message)
         self.calls: list[Sequence[ChatMessage]] = []
 
     async def generate_structured(
@@ -61,6 +62,10 @@ class FakeInferenceClient:
         self.calls.append(messages)
         if self.error is not None:
             raise self.error
+        if "emergency_type" not in json_schema["properties"]:  # reading of an answer
+            said = {name: self.answers.get(name, ("not_said", None)) for name in json_schema["properties"]}
+            content = json.dumps({name: {"answer": a, "evidence": e} for name, (a, e) in said.items()})
+            return InferenceResult(content=content, model=self.model_name, latency_ms=12.0)
         assert self.content is not None
         return InferenceResult(content=self.content, model=self.model_name, latency_ms=12.0)
 

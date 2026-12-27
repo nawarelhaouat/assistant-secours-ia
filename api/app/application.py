@@ -19,6 +19,7 @@ from app.domain.protocols.library import get_library
 from app.inference.base import InferenceClient
 from app.inference.groq_client import GroqClient
 from app.inference.ollama_client import OllamaClient
+from app.nlp.answers import AnswerReader
 from app.nlp.classifier import LLMClassifier
 from app.nlp.service import ClassificationService
 from app.orchestration.assistance import AssistanceService
@@ -59,6 +60,7 @@ def _wire(
         retriever,
         get_library(),
         SessionStore(settings.session_ttl_minutes * 60, settings.max_sessions),
+        reader=AnswerReader(inference),
         max_message_length=settings.max_message_length,
         retrieval_timeout_s=settings.guidance_retrieval_timeout_s,
     )

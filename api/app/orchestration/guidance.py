@@ -5,15 +5,17 @@ of the session before it and saves it after::
 
     START --(message)--> understand --> clarify | adapt | fallback
           --(answer)---> answer     --> clarify | adapt | navigate
-          --(event)----> adapt      --> navigate
+          --(event)----> adapt      --> interpret | navigate
+    interpret --> answer (the message answers the question) | navigate | END
     clarify  --> END (question asked) | navigate (protocol found) | fallback
     navigate --> END (step shown)     | retrieve (new protocol: full fiche)
 
 Every path goes through ``record`` before END: it writes the turn in the
 journal, from which the first aid report is built.
 
-``understand`` is the only node that calls the LLM, to classify a message and
-extract observations. Every branch is a rule in code, every text is predefined
+The LLM is only called for a typed message: ``understand`` classifies it and
+extracts observations, then ``AnswerReader`` finds which fixed answer of a
+question it gives, when plain keywords do not. Every branch is a rule in code, every text is predefined
 or quoted from a reference document.
 """
 
@@ -59,11 +61,21 @@ from app.domain.protocols.questions import CHOICE_LABELS, NO, QUESTIONS, YES, Te
 from app.guardrails.guidance import (
     CLARIFICATION_CHOICES,
     CLARIFICATION_TEXTS,
+    SIMPLER_CLARIFICATIONS,
     Notice,
     fallback_notice,
 )
 from app.guardrails.input_validation import prepare_input
+from app.nlp.answers import AnswerReader
 from app.nlp.extraction import is_grounded
+from app.nlp.keywords import (
+    bleeding_controlled,
+    find_answer,
+    find_correction,
+    is_limb,
+    leading_yes_no,
+    says_help_arrived,
+)
 from app.nlp.replies import read_reply
 from app.nlp.service import ClassificationService
 from app.orchestration.assistance import ProtocolStatus, fetch_protocol
@@ -83,6 +95,29 @@ logger = logging.getLogger(__name__)
 
 _C = ObservationField.CONSCIOUSNESS.value
 _B = ObservationField.BREATHING.value
+_X = ObservationField.EXTERNAL_BLEEDING.value
+# Answers accepted from what the user wrote before the question was asked. Where one
+# answer is less cautious than the others, it is not accepted: the question is asked.
+_KNOWN_EARLY: Mapping[str, frozenset[str]] = {
+    "bleeding_site": frozenset({"wound", "nose", "orifice"}),
+    "vomits_blood": frozenset({YES}),
+    "burn_cause": frozenset({"heat", "electricity", "chemical"}),
+    "burn_severe": frozenset({YES}),
+    "able_to_cough": frozenset({YES, NO}),
+    "helper_present": frozenset({YES, NO}),
+    "trauma_or_unknown_cause": frozenset({YES}),
+    # An adult may be pregnant or obese: only a child or a baby settles the technique.
+    "compression_type": frozenset({"infant", "cannot_encircle"}),
+}
+# About the emergency itself: what was said of a previous one does not answer them.
+_ABOUT_THIS_EMERGENCY = frozenset(
+    {"bleeding_site", "vomits_blood", "burn_cause", "burn_severe", "able_to_cough"}
+)
+# "no, it's his nose": the first question of these protocols can be corrected later.
+_CORRECTABLE = {
+    EmergencyType.EXTERNAL_BLEEDING.value: ("bleeding_site", "site"),
+    EmergencyType.BURN.value: ("burn_cause", "cause"),
+}
 _MAX_JUMPS = 10  # steps skipped in a row; the protocols need two at most
 
 
@@ -99,7 +134,9 @@ def current_prompt(state: GuidanceState, library: ProtocolLibrary) -> Prompt | N
     if state["phase"] == Phase.CLARIFICATION:
         name = state["question"] or GENERAL
         choices = {} if name == GENERAL else CLARIFICATION_CHOICES
-        return Prompt(f"clarification:{name}", CLARIFICATION_TEXTS[name], choices)
+        prompt_id = f"clarification:{name}"
+        texts = SIMPLER_CLARIFICATIONS if state["missed"] == prompt_id else CLARIFICATION_TEXTS
+        return Prompt(prompt_id, texts[name], choices)
     if state["phase"] != Phase.GUIDANCE:
         return None
     if state["recheck"]:
@@ -114,7 +151,8 @@ def current_prompt(state: GuidanceState, library: ProtocolLibrary) -> Prompt | N
     if step.question is None:
         return Prompt(prompt_id, None, {DONE: CHOICE_LABELS[DONE]})
     question = QUESTIONS[step.question]
-    return Prompt(prompt_id, question.text, question.choices)
+    text = question.simpler if state["missed"] == prompt_id and question.simpler else question.text
+    return Prompt(prompt_id, text, question.choices)
 
 
 class GuidanceService:
@@ -125,6 +163,7 @@ class GuidanceService:
         library: ProtocolLibrary,
         sessions: SessionStore,
         *,
+        reader: AnswerReader,
         max_message_length: int,
         retrieval_timeout_s: float = 10.0,
         clock: Callable[[], float] = time.time,
@@ -133,6 +172,7 @@ class GuidanceService:
         self._retriever = retriever
         self.library = library
         self._sessions = sessions
+        self._reader = reader
         self._max_length = max_message_length
         self._retrieval_timeout_s = retrieval_timeout_s
         self._clock = clock
@@ -144,6 +184,7 @@ class GuidanceService:
         graph.add_node("answer", self._answer)
         graph.add_node("clarify", self._clarify)
         graph.add_node("adapt", self._adapt)
+        graph.add_node("interpret", self._interpret)
         graph.add_node("navigate", self._navigate)
         graph.add_node("retrieve", self._retrieve)
         graph.add_node("fallback", self._fallback)
@@ -153,7 +194,8 @@ class GuidanceService:
             "understand": ["clarify", "adapt", "fallback", END],
             "answer": ["clarify", "adapt", "navigate", END],
             "clarify": ["navigate", "fallback", END],
-            "adapt": ["navigate", END],
+            "adapt": ["interpret", "navigate", END],
+            "interpret": ["answer", "navigate", END],
             "navigate": ["retrieve", END],
         }.items():
             paths = {t: "record" if t == END else t for t in targets}
@@ -178,7 +220,11 @@ class GuidanceService:
         received = self._clock()
         text = prepare_input(message, self._max_length).text
         async with self._sessions.use(session_id):
-            prompt = current_prompt(await self._state(session_id), self.library)
+            state = await self._state(session_id)
+            if state["phase"] == Phase.GUIDANCE and says_help_arrived(text):
+                arrived = new_turn(event=SituationEvent.HELP_ARRIVED.value, at=received)
+                return await self._run(session_id, arrived)
+            prompt = current_prompt(state, self.library)
             choice = read_reply(text, prompt.choices) if prompt else None
             turn = (
                 new_turn(choice=choice, at=received)
@@ -245,10 +291,13 @@ class GuidanceService:
         if phase in {Phase.COMPLETED, Phase.STOPPED}:
             state = {**state, **new_situation()}
         guided = phase == Phase.GUIDANCE
+        description = f"{state['description']}\n{text}".strip()[-self._max_length :]
         # While clarifying, an answer only makes sense with the description before it.
-        description = text if guided else f"{state['description']}\n{text}".strip()[-self._max_length :]
-        outcome = await self._classification.classify(description, RequestLanguage(state["message_language"]))
+        outcome = await self._classification.classify(
+            text if guided else description, RequestLanguage(state["message_language"])
+        )
         base: GuidanceState = {
+            "description": description,
             "language": outcome.language.value,
             "warnings": [w.value for w in outcome.warnings],
         }
@@ -272,6 +321,8 @@ class GuidanceService:
                 "reported": {f.value: found.value_of(f) for f in ObservationField},
                 "reported_signs": [s.sign.value for s in found.reported_signs],
                 "reported_category": outcome.emergency_type.value,
+                "noted": bool(found.reported_signs)
+                or any(found.value_of(f) != "unknown" for f in ObservationField),
                 "route": "adapt",
             }
 
@@ -282,11 +333,24 @@ class GuidanceService:
             fresh = is_grounded(found.evidence.get(field), text)
             if value != "unknown" and (observations[field.value] == "unknown" or fresh):
                 observations[field.value] = value
-        asked = [*state["asked"], state["question"]] if state["question"] else state["asked"]
+        question = state["question"]
+        asked, missed = state["asked"], None
+        if question:
+            understood = question == GENERAL or observations[question] != "unknown"
+            if not understood and (choice := await self._read_yes_no(question, text)):
+                observations[question] = str(ANSWER_VALUES[ObservationField(question)][choice])
+                understood = True
+            prompt_id = f"clarification:{question}"
+            if understood or state["missed"] == prompt_id:
+                asked = [*asked, question]
+            else:  # asked again once, in plainer words
+                missed = prompt_id
         return {
             **new_situation(),
             **base,
-            "description": description,
+            "missed": missed,
+            "noted": any(is_grounded(found.evidence.get(f), text) for f in ObservationField)
+            or signs != state["signs"],
             "category": outcome.emergency_type.value,
             "candidates": [c.value for c in outcome.candidate_types],
             "contradictory": outcome.fallback_reason is FallbackReason.CONTRADICTORY_INFORMATION,
@@ -344,10 +408,15 @@ class GuidanceService:
         )
         if isinstance(decision, Ask):
             confirming = state["contradictory"] and decision.question in {_C, _B}
+            again = state["missed"] == f"clarification:{decision.question}"
+            notice = Notice.CONTRADICTION if confirming else Notice.QUESTION
+            if again:
+                notice = Notice.NOTED if state["noted"] else Notice.NOT_UNDERSTOOD
             return {
                 "phase": Phase.CLARIFICATION.value,
                 "question": decision.question,
-                "notice": (Notice.CONTRADICTION if confirming else Notice.QUESTION).value,
+                "missed": state["missed"] if again else None,
+                "notice": notice.value,
                 "route": END,
             }
         if isinstance(decision, Start):
@@ -381,6 +450,8 @@ class GuidanceService:
             change = adapt_to_report(protocol, observations, news, state["reported_category"])
 
         update: GuidanceState = {"observations": change.observations}
+        if _X in change.changed or state["event"] == SituationEvent.BLEEDING:  # a new bleeding
+            update["answers"] = {k: v for k, v in state["answers"].items() if k != "bleeding_site"}
         if change.target:
             return {**update, "target": self._target(change.target, protocol), "route": "navigate"}
         if change.recheck:
@@ -390,20 +461,45 @@ class GuidanceService:
                 "notice": Notice.RECHECK.value,
                 "route": END,
             }
-        choice = self._implied_choice(state, news)
-        if choice:
-            target = self._target(self._current_step(state).next[choice], protocol)
-            return {**update, "target": target, "route": "navigate"}
-        if news.get(_C) == Consciousness.CONSCIOUS:
-            update["recheck"] = None
-        notice = Notice.WORSENED if change.worsened else Notice.UNCHANGED
-        return {**update, "notice": notice.value, "route": END}
+        if change.worsened:
+            return {**update, "recheck": None, "notice": Notice.WORSENED.value, "route": END}
+        if state["text"] and not state["choice"]:
+            return {**update, "route": "interpret"}
+        return {**update, "notice": Notice.KEEP_GOING.value, "route": END}
 
-    def _navigate(self, state: GuidanceState) -> GuidanceState:
+    async def _interpret(self, state: GuidanceState) -> GuidanceState:
+        """The message does not change the protocol: does it answer the question on screen?"""
+        text = state["text"] or ""
+        protocol = state["protocol"] or ""
+        if protocol in _CORRECTABLE:
+            question, step_id = _CORRECTABLE[protocol]
+            known, said = state["answers"].get(question), find_correction(question, text)
+            if known and said and said != "orifice" and said != known:
+                answers = {**state["answers"], question: said}
+                return {"answers": answers, "target": f"{protocol}/{step_id}", "route": "navigate"}
+
+        prompt = current_prompt(state, self.library)
+        if prompt is None:
+            return {"notice": Notice.KEEP_GOING.value, "route": END}
+        if state["recheck"]:
+            choice = self._reported_choice(state) or await self._read_yes_no(state["recheck"], text)
+        else:
+            question = self._current_step(state).question
+            choice = self._reported_choice(state) or await self._read_choice(question or DONE, state)
+        if choice in prompt.choices:
+            return {"choice": choice, "missed": None, "route": "answer"}
+        if prompt.text is None:
+            return {"notice": Notice.KEEP_GOING.value, "route": END}
+        notice = Notice.NOTED if state["noted"] else Notice.NOT_UNDERSTOOD
+        return {"missed": prompt.id, "notice": notice.value, "route": END}
+
+    async def _navigate(self, state: GuidanceState) -> GuidanceState:
         """Go to the target step, skipping questions whose answer is already known."""
         obs = to_observations(state)
         unconscious = obs.consciousness is Consciousness.UNCONSCIOUS
         protocol, _, step_id = (state["target"] or "").partition("/")
+        answers = dict(state["answers"])
+        may_read = bool(state["text"]) and protocol != state["protocol"]
         for _ in range(_MAX_JUMPS):
             if protocol == EmergencyType.UNCONSCIOUSNESS and breathing_is_bad(obs):
                 target = EmergencyType.CARDIAC_ARREST.value
@@ -411,8 +507,14 @@ class GuidanceService:
                 step = self.library.step(protocol, step_id)
                 if unconscious and step.if_unconscious:
                     target = step.if_unconscious
-                elif known := self._known_answer(step, state):
+                elif known := self._known_answer(step, protocol, state, answers):
                     target = step.next[known]
+                    if QUESTIONS[step.question or ""].asked_once:
+                        answers[step.question or ""] = known
+                elif may_read and step.question in _KNOWN_EARLY and not step.instructions:
+                    may_read = False  # one reading for all the questions of the protocol
+                    answers |= await self._read_early(step.question, protocol, state, answers)
+                    continue
                 else:
                     break
             protocol, _, step_id = self._target(target, protocol).partition("/")
@@ -428,6 +530,8 @@ class GuidanceService:
             "candidates": [],
             "question": None,
             "recheck": None,
+            "answers": answers,
+            "missed": None,
             "protocol": protocol,
             "step": step_id,
             "step_count": state["step_count"] + 1,
@@ -488,26 +592,97 @@ class GuidanceService:
         return "/".join(self.library.resolve(target, protocol))
 
     @staticmethod
-    def _known_answer(step: Step, state: GuidanceState) -> str | None:
-        """Answer already given. A step with instructions is always shown."""
-        if step.question is None or step.instructions:
+    def _early_text(question: str, protocol: str, state: GuidanceState) -> str:
+        """What the user wrote that may already answer ``question``."""
+        if state["event"]:
+            return "" if question in _ABOUT_THIS_EMERGENCY else state["description"]
+        changing = state["protocol"] not in {None, protocol}
+        if changing and question in _ABOUT_THIS_EMERGENCY:
+            return state["text"] or ""
+        return state["description"]
+
+    def _known_answer(
+        self, step: Step, protocol: str, state: GuidanceState, answers: Mapping[str, str]
+    ) -> str | None:
+        """Answer already given. A step with instructions is shown, unless it only lists signs."""
+        name = step.question
+        if name is None or (step.instructions and name != "burn_severe"):
             return None
-        question = QUESTIONS[step.question]
+        question = QUESTIONS[name]
         if question.answered_by_sign and question.answered_by_sign[0].value in state["signs"]:
             return question.answered_by_sign[1]
-        return state["answers"].get(step.question)
+        if name in answers:
+            return answers[name]
+        if name not in _KNOWN_EARLY:
+            return None
+        found = find_answer(name, self._early_text(name, protocol, state))
+        if name == "compression_type" and found == "adult_or_child":
+            return found  # the keywords only know it from the age of a child
+        return found if found in _KNOWN_EARLY[name] else None
 
-    def _implied_choice(self, state: GuidanceState, news: Mapping[str, str]) -> str | None:
-        """Answer to the question on screen, when the message contains it."""
-        if state["recheck"] or not state["text"]:
+    async def _read_early(
+        self, question: str, protocol: str, state: GuidanceState, answers: Mapping[str, str]
+    ) -> dict[str, str]:
+        """Answers to the coming questions of ``protocol`` that the user already wrote (LLM)."""
+        found = self.library.get(protocol)
+        assert found is not None  # noqa: S101 - load_library() requires all six
+        text = self._early_text(question, protocol, state)
+        names = [
+            name
+            for name in dict.fromkeys((question, *(s.question for s in found.steps)))
+            if name in _KNOWN_EARLY
+            and name not in answers
+            and self._early_text(name, protocol, state) == text
+        ]
+        read = await self._reader.read(names, text)
+        return {name: answer for name, answer in read.items() if answer in _KNOWN_EARLY[name]}
+
+    def _reported_choice(self, state: GuidanceState) -> str | None:
+        """Answer given by the observations and signs that the classification found."""
+        field = state["recheck"]
+        question = None
+        if not field:
+            step = self._current_step(state)
+            if step.question is None:
+                return None
+            question = QUESTIONS[step.question]
+            field = question.field.value if question.field else None
+        value = state["reported"].get(field, "unknown") if field else "unknown"
+        if value != "unknown":
+            return YES if value in {Breathing.NORMAL, Consciousness.CONSCIOUS} else NO
+        sign = question.answered_by_sign if question else None
+        return sign[1] if sign and sign[0].value in state["reported_signs"] else None
+
+    async def _read_yes_no(self, question: str, text: str) -> str | None:
+        return leading_yes_no(text) or (await self._reader.read([question], text)).get(question)
+
+    async def _read_choice(self, question: str, state: GuidanceState) -> str | None:
+        """Which answer of ``question`` the message gives: plain words first, then the LLM."""
+        text = state["text"] or ""
+        if question == "bleeding_controlled":
+            return await self._read_bleeding_controlled(state)
+        choice = find_answer(question, text)
+        if choice is None and question in QUESTIONS and {YES, NO} <= set(QUESTIONS[question].choices):
+            choice = leading_yes_no(text)
+        if choice is None:
+            earlier = state["description"].removesuffix(text).strip()
+            choice = (await self._reader.read([question], text, earlier)).get(question)
+        return choice
+
+    async def _read_bleeding_controlled(self, state: GuidanceState) -> str | None:
+        """A tourniquet only goes on an arm or a leg: where the wound is must have been said."""
+        name, text = "bleeding_controlled", state["text"] or ""
+        stopped = bleeding_controlled(text)
+        if stopped is None and (word := leading_yes_no(text)):
+            stopped = word == YES
+        if stopped is None:
+            read = (await self._reader.read([name], text)).get(name)
+            stopped = None if read is None else read == YES
+        if stopped is None:
             return None
-        step = self._current_step(state)
-        if step.question is None:
-            return None
-        question = QUESTIONS[step.question]
-        breathing = news.get(_B, "unknown")
-        if question.field is ObservationField.BREATHING and breathing != "unknown":
-            return YES if breathing == Breathing.NORMAL else NO
-        if question.answered_by_sign and question.answered_by_sign[0].value in state["reported_signs"]:
-            return question.answered_by_sign[1]
-        return None
+        if stopped:
+            return YES
+        limb = is_limb(text)
+        if limb is None:
+            limb = is_limb(state["description"])
+        return None if limb is None else "no_limb" if limb else "no_other"

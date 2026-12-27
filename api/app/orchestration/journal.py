@@ -61,7 +61,9 @@ def turn_entries(state: GuidanceState, now: float) -> tuple[list[dict[str, Any]]
         entries.append({"kind": kind.value, "case": state["case"], "at": at, **data})
 
     received = state["at"]
-    origin = Origin.EVENT if state["event"] else Origin.ANSWER if state["choice"] else Origin.MESSAGE
+    # An answer found in a typed message is still something that was read in a message.
+    tapped = state["choice"] and not state["text"]
+    origin = Origin.EVENT if state["event"] else Origin.ANSWER if tapped else Origin.MESSAGE
     if state["text"]:
         add(Kind.MESSAGE, received, text=state["text"])
     if state["answered"]:
