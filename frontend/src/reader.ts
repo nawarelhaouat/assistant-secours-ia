@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { quotedLine } from "./format";
+import { messageOf, quotedLine } from "./format";
 import type { InterfaceLanguage } from "./i18n";
 import type { GuidanceResponse } from "./types";
 
@@ -66,7 +66,8 @@ function voiceFor(language: InterfaceLanguage, voices: SpeechSynthesisVoice[]): 
 /** What is read: the message, the step, its instructions word for word (in French) and the question. */
 function partsOf(response: GuidanceResponse, language: InterfaceLanguage): Part[] {
   const { step, prompt } = response;
-  const parts: Part[] = [{ text: response.user_message, language }];
+  const message = messageOf(response);
+  const parts: Part[] = message ? [{ text: message, language }] : [];
   if (step) {
     parts.push({ text: step.title, language });
     parts.push(...step.instructions.map((line) => ({ text: quotedLine(line).text, language: "fr" as const })));

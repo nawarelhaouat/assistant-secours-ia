@@ -38,20 +38,29 @@ export function quotedLine(line: string): { level: 0 | 1 | 2; text: string } {
   return { level: 0, text: line };
 }
 
+/** These messages only introduce what follows: the step or the question says enough. */
+const INTRODUCTIONS = new Set<GuidanceResponse["notice"]>(["question", "next_step", "recheck"]);
+
+/** Message to show and read aloud. Null when the step or the question speaks for itself. */
+export function messageOf({ notice, step, prompt, user_message }: GuidanceResponse): string | null {
+  return INTRODUCTIONS.has(notice) && (step || prompt?.question) ? null : user_message;
+}
+
 /** Plain text of an answer, for the clipboard. The instructions are copied word for word. */
 export function responseText(response: GuidanceResponse, t: Texts): string {
   const { step, prompt } = response;
-  const parts = [response.user_message];
+  const message = messageOf(response);
+  const parts = message ? [message] : [];
   if (step) {
     const { source, sheet } = t.answer;
     const lines = step.instructions.map(quotedLine).map(({ level, text }) => `${"  ".repeat(level)}- ${text}`);
     parts.push(
       "",
-      `${t.answer.step} ${step.number}: ${step.title}`,
+      step.title,
       ...lines,
       `${source}: ${step.source.source_title}, ${sheet} ${step.source.section_code}, ${pages(t, step.source.page_start, step.source.page_end)}`,
     );
   }
   if (prompt?.question) parts.push("", prompt.question);
-  return parts.join("\n");
+  return parts.join("\n").trim();
 }
