@@ -1,0 +1,139 @@
+category: external_bleeding
+source_id: psc-rtn-2026
+source_title: "Références techniques nationales - Premiers Secours Citoyen (PSC)"
+section_code: 02PR01
+section_title: "Hémorragies"
+page_start: 15
+page_end: 16
+entry: site
+steps:
+  - id: site
+    title: {fr: "Localiser le saignement", en: "Locate the bleeding", ar: "تحديد مكان النزيف", darija: "شوف منين كيسيل الدم"}
+    question: bleeding_site
+    next: {wound: compress, nose: nosebleed, orifice: natural_orifice}
+
+  - id: compress
+    title: {fr: "Comprimer l'endroit qui saigne", en: "Press on the bleeding area", ar: "الضغط على مكان النزيف", darija: "ضغط على البلاصة اللي كيسيل منها الدم"}
+    instructions:
+      - "constater l’hémorragie, si nécessaire en écartant les vêtements ;"
+      - "arrêter immédiatement l’hémorragie :"
+      - "o en demandant à la victime de comprimer immédiatement l’endroit qui saigne ;"
+      - "o ou à défaut, le faire à sa place ;"
+      - "maintenir la compression (par la victime ou le secouriste) ;"
+      - "allonger confortablement la victime, par exemple sur un lit, un canapé ou à défaut sur le sol ;"
+      - "faire alerter ou alerter les secours et appliquer leurs consignes ;"
+      - "Sans retarder l’action de secours, le secouriste peut se protéger avec des gants ou à défaut en glissant sa main dans un sac plastique, il veillera également à ne porter aucun élément souillé par le sang à la bouche, au nez, ou aux yeux."
+    techniques:
+      - section_code: 02FT01
+        section_title: "Compression"
+        page_start: 17
+        page_end: 17
+        instructions:
+          - "appuyer fortement sur l’endroit qui saigne ;"
+          - "interposer le plus tôt possible entre la main et la plaie une épaisseur de tissu (mouchoirs, torchons, vêtements, etc), si possible propre, pour augmenter la compression ;"
+          - "maintenir la compression de la plaie jusqu’au relais par un pansement compressif."
+    question: bleeding_controlled
+    next: {"yes": pressure_dressing, no_limb: tourniquet, no_other: keep_pressing}
+
+  - id: pressure_dressing
+    title: {fr: "Pansement compressif", en: "Pressure dressing", ar: "ضمادة ضاغطة", darija: "فاصمة ضاغطة"}
+    instructions:
+      - "o un pansement compressif si l’hémorragie est contrôlée manuellement et pour se libérer ;"
+    techniques:
+      - section_code: 02FT01
+        section_title: "Compression"
+        page_start: 17
+        page_end: 17
+        instructions:
+          - "Un pansement compressif est indiqué si :"
+          - "et que l’endroit qui saigne n’est pas situé au cou, à la tête, au thorax ou à l’abdomen."
+          - "recouvrir complètement la plaie par une épaisseur de tissu (mouchoirs, torchons, vêtements, etc.), si possible propre ;"
+          - "fixer ce tissu à l’aide d’un lien large (ou une bande élastique) assez long ;"
+          - "serrer suffisamment et maintenir ainsi l’arrêt du saignement."
+          - "Si le saignement se poursuit après la mise en place d’un pansement compressif, reprendre la compression manuelle par-dessus le pansement compressif."
+    next: {done: watch}
+
+  - id: tourniquet
+    title: {fr: "Garrot", en: "Tourniquet", ar: "العاصبة (الغارو)", darija: "الگارو"}
+    instructions:
+      - "o un garrot si la compression d’une hémorragie d’un membre est inefficace ou impossible."
+    techniques:
+      - section_code: 02FT02
+        section_title: "Garrot"
+        page_start: 18
+        page_end: 19
+        instructions:
+          - "positionner le garrot :"
+          - "o à quelques centimètres de la plaie (idéalement 5 à 7 cm),"
+          - "o entre la plaie et la racine du membre,"
+          - "o jamais sur une articulation."
+          - "Garrot de fabrication industrielle"
+          - "o suivre les instructions du fabricant."
+          - "Garrot improvisé"
+          - "o faire deux tours autour du membre avec le lien large à l’endroit où le garrot doit être placé ;"
+          - "o faire un nœud ;"
+          - "o placer au-dessus du nœud la barre et faire deux nœuds par-dessus pour la maintenir ;"
+          - "o tourner la barre de façon à serrer le garrot jusqu'à l'arrêt du saignement ;"
+          - "noter l’heure de pose du garrot afin de pouvoir la communiquer aux personnes assurant le relais dans la prise en charge de la victime."
+    next: {done: watch}
+
+  - id: keep_pressing
+    title: {fr: "Maintenir la compression", en: "Keep pressing", ar: "الاستمرار في الضغط", darija: "بقا ضاغط"}
+    instructions:
+      - "maintenir la compression (par la victime ou le secouriste) ;"
+      - "en cas d’aggravation, alerter de nouveau les secours et pratiquer les gestes qui s’imposent."
+    next: {done: watch}
+
+  - id: watch
+    title: {fr: "Rassurer, réchauffer, surveiller", en: "Reassure, keep warm, keep watching", ar: "الطمأنة والتدفئة والمراقبة", darija: "طمّنو، دفّيه وبقا حاضيه"}
+    if_unconscious: unconsciousness/check_breathing
+    instructions:
+      - "rassurer la victime, en lui parlant régulièrement et en lui expliquant ce qui se passe ;"
+      - "réchauffer la victime, car l’hypothermie aggrave l’état de la victime ;"
+      - "protéger la victime contre le froid, les intempéries ;"
+      - "surveiller attentivement :"
+      - "o l’efficacité des gestes réalisés ;"
+      - "o l’apparition de signes d’aggravation, notamment : sueurs abondantes, sensation de froid, pâleur intense, perte de connaissance ;"
+      - "en cas d’aggravation, alerter de nouveau les secours et pratiquer les gestes qui s’imposent."
+
+  - id: nosebleed
+    title: {fr: "Saignement de nez", en: "Nosebleed", ar: "نزيف الأنف", darija: "الدم من النيف"}
+    if_unconscious: unconsciousness/check_breathing
+    instructions:
+      - "l’asseoir, tête penchée en avant (ne jamais l’allonger) ;"
+      - "lui demander de se moucher vigoureusement ;"
+      - "lui demander de comprimer les deux narines avec les doigts, durant 10 minutes sans relâcher ;"
+      - "demander un avis médical si :"
+      - "o le saignement ne s’arrête pas ou se reproduit ;"
+      - "o le saignement survient après une chute ou un coup ;"
+      - "o la victime prend des médicaments, en particulier ceux qui augmentent les saignements."
+
+  - id: natural_orifice
+    title: {fr: "Saignement par un orifice naturel", en: "Bleeding from a natural opening", ar: "نزيف من فتحة طبيعية", darija: "الدم من فتحة طبيعية"}
+    if_unconscious: unconsciousness/check_breathing
+    question: vomits_blood
+    next: {"yes": vomiting_blood, "no": lay_down}
+
+  - id: vomiting_blood
+    title: {fr: "Installer la victime qui vomit du sang", en: "Position a person vomiting blood", ar: "وضعية من يتقيأ دماً", darija: "وضعية اللي كيتقيّا الدم"}
+    instructions:
+      - "Si la victime vomit ou crache du sang, installer la victime dans la position :"
+      - "o où elle se sent le mieux si elle est consciente ;"
+      - "o allongée, sur le côté, en position stable si elle a perdu connaissance."
+      - "faire alerter ou alerter les secours et appliquer les consignes ;"
+    next: {done: orifice_watch}
+
+  - id: lay_down
+    title: {fr: "Allonger la victime", en: "Lay the person down", ar: "تمديد المصاب", darija: "نعّس المصاب"}
+    instructions:
+      - "Dans les autres cas, allonger la victime ;"
+      - "faire alerter ou alerter les secours et appliquer les consignes ;"
+    next: {done: orifice_watch}
+
+  - id: orifice_watch
+    title: {fr: "Protéger et surveiller", en: "Protect and keep watching", ar: "الحماية والمراقبة", darija: "حميه وبقا حاضيه"}
+    if_unconscious: unconsciousness/check_breathing
+    instructions:
+      - "protéger la victime de la chaleur, du froid ou des intempéries ;"
+      - "surveiller en permanence la victime et lui parler régulièrement ;"
+      - "En cas d’aggravation, alerter de nouveau les secours et pratiquer les gestes qui s’imposent."

@@ -1,0 +1,96 @@
+category: burn
+source_id: psc-rtn-2026
+source_title: "Références techniques nationales - Premiers Secours Citoyen (PSC)"
+section_code: 02PR07
+section_title: "Brûlures"
+page_start: 45
+page_end: 46
+entry: cause
+steps:
+  - id: cause
+    title: {fr: "Identifier la cause", en: "Identify the cause", ar: "تحديد السبب", darija: "شوف شنو السبب"}
+    question: burn_cause
+    next: {heat: cool, electricity: electrical, chemical: chemical}
+
+  - id: cool
+    title: {fr: "Refroidir la brûlure", en: "Cool the burn", ar: "تبريد الحرق", darija: "برّد الحرقة"}
+    instructions:
+      - "refroidir immédiatement la surface brûlée tout en retirant les vêtements, et les bijoux."
+      - "Avec de l'eau courante tempérée et à faible pression. Pendant au moins 10 minutes, idéalement 20 minutes."
+      - "Sur ou près de la peau brûlée, s'ils n'adhèrent pas à la peau."
+    next: {done: severity}
+
+  - id: severity
+    title: {fr: "Évaluer la gravité", en: "Assess the severity", ar: "تقييم الخطورة", darija: "شوف واش الحرقة خطيرة"}
+    instructions:
+      - "brûlure grave, dès lors que l’on est en présence :"
+      - "o d’une ou plusieurs cloques dont la surface totale est supérieure à celle de la moitié de la paume de la main de la victime ;"
+      - "o d’une destruction plus profonde (aspect blanchâtre ou noirâtre parfois indolore) associée souvent à des cloques et à une rougeur plus ou moins étendue ;"
+      - "o d’un aspect circulaire (qui fait le tour du cou ou d’un membre) ;"
+      - "o d’une brûlure dont la localisation est sur le visage ou le cou, les mains, les articulations ou au voisinage des orifices naturels ;"
+      - "o d’une rougeur étendue (un coup de soleil généralisé par exemple) de la peau chez l’enfant ;"
+      - "o d’une brûlure d’origine chimique, électrique ou radiologique."
+    question: burn_severe
+    # Doubt is treated as severe: the severe branch calls the emergency services.
+    next: {"yes": severe, "no": simple, unknown: severe}
+
+  - id: severe
+    title: {fr: "Brûlure grave : alerter et refroidir", en: "Severe burn: call and keep cooling", ar: "حرق خطير: الاتصال ومواصلة التبريد", darija: "حرقة خطيرة: عيّط وبقا كتبرّد"}
+    instructions:
+      - "dès le début de l’arrosage, faire alerter ou alerter les secours et appliquer les consignes ;"
+      - "poursuivre le refroidissement, selon les consignes données ;"
+      - "Aucun produit ne doit être appliqué sur une brûlure grave sans avis médical."
+    next: {done: severe_watch}
+
+  - id: severe_watch
+    title: {fr: "Installer et surveiller", en: "Make comfortable and keep watching", ar: "وضع مريح ومراقبة", darija: "ريّحو وبقا حاضيه"}
+    if_unconscious: unconsciousness/check_breathing
+    instructions:
+      - "après refroidissement, installer la victime en position d'attente, confortablement et sans délai :"
+      - "o allongée confortablement ;"
+      - "o assise en cas de gêne respiratoire."
+      - "laisser si possible la partie brûlée visible ;"
+      - "protéger la victime de la chaleur, du froid ou des intempéries ;"
+      - "surveiller en permanence la victime et lui parler régulièrement ;"
+      - "en cas d’aggravation, alerter de nouveau les secours et pratiquer les gestes qui s’imposent."
+
+  - id: simple
+    title: {fr: "Brûlure simple", en: "Minor burn", ar: "حرق بسيط", darija: "حرقة خفيفة"}
+    if_unconscious: unconsciousness/check_breathing
+    instructions:
+      - "poursuivre le refroidissement jusqu'à disparition de la douleur ;"
+      - "ne jamais percer les cloques ;"
+      - "protéger la brûlure par un pansement stérile ou un film plastique non adhésif ;"
+      - "conseiller à la victime de consulter un médecin :"
+      - "o si elle n’est pas à jour de sa vaccination antitétanique ;"
+      - "o s'il s'agit d'un enfant ou d'un nourrisson ;"
+      - "o si des signes d’une infection apparaissent dans les jours qui suivent."
+
+  - id: electrical
+    title: {fr: "Brûlure électrique", en: "Electrical burn", ar: "حرق كهربائي", darija: "حرقة ديال الضو"}
+    instructions:
+      - "appliquer la conduite à tenir face à une brûlure thermique grave, en adaptant comme suit :"
+      - "o ne jamais toucher la victime avant la suppression du risque électrique ;"
+      - "o arroser les zones visiblement brûlées à l’eau courante tempérée ;"
+    next: {done: severe}
+
+  - id: chemical
+    title: {fr: "Brûlure chimique ou par inhalation", en: "Chemical or inhalation burn", ar: "حرق كيميائي أو بالاستنشاق", darija: "حرقة كيماوية ولا بالدخان"}
+    instructions:
+      - "se protéger pour éviter tout contact avec l’origine de la brûlure ;"
+      - "demander à la victime de se rincer immédiatement et abondamment à l’eau courante tempérée :"
+      - "o en cas de projection sur les vêtements ou la peau : rincer l’ensemble du corps de la victime et ôter sous l’eau ses vêtements imbibés de produit ;"
+      - "o en cas de projection dans l’œil : rincer l’œil atteint et faire retirer les lentilles de contact pendant le rinçage ;"
+      - "en cas d’ingestion : ne jamais faire vomir ou boire, et conserver les informations du produit ;"
+      - "en cas d’inhalation : en présence de difficultés respiratoires, placer la victime en position assise ;"
+      - "faire alerter ou alerter les secours et appliquer les consignes ;"
+    next: {done: chemical_watch}
+
+  - id: chemical_watch
+    title: {fr: "Protéger et surveiller", en: "Protect and keep watching", ar: "الحماية والمراقبة", darija: "حميه وبقا حاضيه"}
+    if_unconscious: unconsciousness/check_breathing
+    instructions:
+      - "protéger la victime de la chaleur, du froid ou des intempéries ;"
+      - "surveiller en permanence la victime et lui parler régulièrement ;"
+      - "en cas d’aggravation, alerter de nouveau les secours et pratiquer les gestes qui s’imposent."
+      - "se laver les mains après avoir réalisé les gestes de secours."
