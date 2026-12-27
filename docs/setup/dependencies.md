@@ -11,6 +11,7 @@ Resolved together and verified on 2026-12-14 (Windows 10, Python 3.12.10). Pinne
 | pydantic-settings | 2.16.4 | environment configuration |
 | httpx | 0.29.0 | async HTTP to Ollama and Qdrant |
 | langgraph | 1.3.6 | workflow of the assistant (graph of Python functions, session state) |
+| pyyaml | 6.0.5 | structured protocols and corpus manifest |
 | pytest | 9.2.0 | tests (extra `dev`) |
 | pytest-asyncio | 1.5.0 | async tests (extra `dev`) |
 | ruff | 0.17.7 | lint + format (extra `dev`) |
