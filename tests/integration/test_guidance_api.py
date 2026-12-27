@@ -360,4 +360,7 @@ def test_random_walk_never_reaches_a_dead_end(chat):
         assert chat.body["user_message"]
         if chat.body["step"]:
             seen.add(chat.step)
+        if turn % 10 == 9:  # whatever the path, the report can be built
+            report = chat.client.post(f"{URL}/report", json={"session_id": chat.body["session_id"]})
+            assert report.status_code == 200
     assert len(seen) > 20

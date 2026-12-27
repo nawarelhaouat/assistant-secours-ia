@@ -1,17 +1,20 @@
-"""Guided mode endpoint: one turn of a guidance session (transport layer only)."""
+"""Guided mode endpoints: one turn of a session, and its report (transport layer only)."""
 
 from __future__ import annotations
 
+import time
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
+from app.core.exceptions import InputRejectedError
 from app.core.http import UTF8JSONResponse as JSONResponse
 from app.dependencies import get_guidance_service
 from app.domain.emergencies.enums import FallbackReason
 from app.orchestration.guidance import GuidanceService
 from app.orchestration.state import GuidanceState, Phase
 from app.schemas.guidance import GuidanceResponse
+from app.schemas.report import ReportRequest, ReportResponse
 from app.schemas.requests import GuidanceRequest
 from app.schemas.responses import ErrorResponse
 
@@ -70,3 +73,35 @@ async def guide(
         response_language=payload.response_language,
     )
     return JSONResponse(status_code=_http_status(state), content=body.model_dump(mode="json"))
+
+
+@router.post(
+    "/guide/report",
+    responses={
+        404: {"model": ErrorResponse, "description": "Unknown or expired session"},
+        422: {"model": ErrorResponse, "description": "Invalid request"},
+    },
+    summary="First aid report of a guidance session",
+    description=(
+        "What was reported, answered and displayed, with the times, to hand over to the emergency "
+        "services. Built from the journal of the session without calling the LLM. POST rather than GET: "
+        "the session id gives access to health data and must not end up in URLs or access logs."
+    ),
+)
+async def report(
+    payload: ReportRequest,
+    request: Request,
+    service: Annotated[GuidanceService, Depends(get_guidance_service)],
+) -> ReportResponse:
+    state = await service.read(payload.session_id)
+    case = payload.case or state["case"]
+    if not any(entry["case"] == case for entry in state["journal"]):
+        raise InputRejectedError("unknown_case", "This session has no such case.")
+    return ReportResponse.from_state(
+        state,
+        service.library,
+        case=case,
+        now=time.time(),
+        request_id=request.state.request_id,
+        response_language=payload.response_language,
+    )
