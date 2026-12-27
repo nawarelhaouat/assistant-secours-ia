@@ -148,7 +148,6 @@ export const ar: Texts = {
     removePosition: "إزالة",
     copy: "نسخ التقرير",
     print: "طباعة أو PDF",
-    privacy: "ما تكمله هنا يبقى في هذه الصفحة.",
   },
 
   history: {

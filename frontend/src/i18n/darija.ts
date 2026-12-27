@@ -148,7 +148,6 @@ export const darija: Texts = {
     removePosition: "حيد",
     copy: "كوبي التقرير",
     print: "طبع ولا PDF",
-    privacy: "اللي كتكمل هنا كيبقى فهاد الصفحة.",
   },
 
   history: {

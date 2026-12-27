@@ -277,17 +277,16 @@ button.pill:hover { background: var(--surface); }
 .report-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 24px 18px; border-top: 1px solid var(--line); }
 .report-actions .choice { display: flex; align-items: center; gap: 7px; }
 
-:is(.report-body, .report-print) h3 { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.3; }
-:is(.report-body, .report-print) .report-summary h3 { margin-bottom: 18px; font-size: 1.5rem; letter-spacing: -0.01em; }
-[dir="rtl"] :is(.report-body, .report-print) h3 { letter-spacing: 0; }
+:is(.report-body, .report-print) h3 { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.3; color: var(--accent); }
 .report-muted { font-size: 0.88rem; color: var(--muted); }
-.report-mark { margin-inline-start: 2px; color: var(--muted); text-decoration: none; cursor: help; }
 
-.report-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 20px; margin: 0 0 12px; }
-.report-facts dt { font-size: 0.88rem; color: var(--muted); }
-.report-facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
-.report-facts .report-unknown { font-weight: 400; color: var(--muted); }
-.report-signs { grid-column: 1 / -1; }
+.report-facts { margin: 0; }
+.report-facts > div { display: flex; gap: 12px; }
+.report-facts > div + div { margin-top: 10px; }
+.report-facts dt { flex: 0 0 9.5em; color: var(--muted); }
+.report-facts dd { margin: 0; overflow-wrap: anywhere; }
+.report-facts .report-unknown { color: var(--muted); }
+.report-facts + p { margin-top: 10px; }
 
 .timeline { margin: 0; padding: 0; list-style: none; }
 .timeline li { display: grid; grid-template-columns: 3em 16px minmax(0, 1fr); gap: 12px; padding-bottom: 18px; overflow-wrap: anywhere; }
@@ -708,10 +707,6 @@ h1 { font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); line-height: 1.18; font-w
   .avatar { width: 34px; height: 34px; }
   .bot-body { width: 100%; margin-top: 8px; }
   .bot-content { padding: 16px 14px; }
-  .report-facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .report-facts > div { display: flex; gap: 12px; }
-  .report-facts dt { flex: 0 0 8.5em; }
-  .report-facts dd { margin: 0; }
   .report-form { grid-template-columns: minmax(0, 1fr); }
   .report-actions > button { flex: 1 1 auto; justify-content: center; padding-inline: 12px; }
   .report .location-head, .report-body, .report-actions { padding-inline: 18px; }

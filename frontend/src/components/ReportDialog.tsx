@@ -124,7 +124,7 @@ function PrintedReport({ report, notes }: { report: Report; notes: ReportNotes }
     <div className="report-print">
       <h1>{t.report.title}</h1>
       <p className="report-muted">{day}</p>
-      <ReportSections report={report}>
+      <ReportSections report={report} paper>
         <dl className="report-notes">
           {NOTE_FIELDS.map((field) => (
             <div key={field}>
@@ -146,14 +146,17 @@ function PrintedReport({ report, notes }: { report: Report; notes: ReportNotes }
   );
 }
 
-/** children: the part filled in by the user, a form on the screen and plain text on paper. */
-function ReportSections({ report, children }: { report: Report; children: ReactNode }) {
+/**
+ * children: the part filled in by the user, a form on the screen and plain text on paper.
+ * paper: marks what the LLM extracted from a message, for the reader who was not there.
+ */
+function ReportSections({ report, paper = false, children }: { report: Report; paper?: boolean; children: ReactNode }) {
   const { t } = useI18n();
   const r = t.report;
   const situation = report.protocols.at(-1);
   return (
     <>
-      <section className="report-summary">
+      <section>
         {situation && <h3>{t.emergencyType[situation.emergency_type]}</h3>}
         <dl className="report-facts">
           {report.observations.map((o) => (
@@ -161,31 +164,26 @@ function ReportSections({ report, children }: { report: Report; children: ReactN
               <dt>{o.label}</dt>
               <dd className={o.value === "unknown" ? "report-unknown" : undefined}>
                 {o.value_label}
-                {o.origin === "message" && <ToCheck />}
+                {paper && o.origin === "message" && " *"}
               </dd>
             </div>
           ))}
           {report.signs.length > 0 && (
-            <div className="report-signs">
+            <div>
               <dt>{r.signs}</dt>
               <dd>
                 {report.signs.map((s) => s.label).join(", ")}
-                <ToCheck />
+                {paper && " *"}
               </dd>
             </div>
           )}
         </dl>
-        {hasToCheck(report) && (
-          <p className="report-muted">
-            <span aria-hidden="true">* </span>
-            {r.toCheck}
-          </p>
-        )}
+        {paper && hasToCheck(report) && <p className="report-muted">* {r.toCheck}</p>}
       </section>
 
       <section>
         <h3>{r.timeline}</h3>
-        <Timeline report={report} />
+        <Timeline report={report} paper={paper} />
       </section>
 
       <section>
@@ -196,16 +194,7 @@ function ReportSections({ report, children }: { report: Report; children: ReactN
   );
 }
 
-function ToCheck() {
-  const { t } = useI18n();
-  return (
-    <abbr className="report-mark" title={t.report.toCheck}>
-      *
-    </abbr>
-  );
-}
-
-function Timeline({ report }: { report: Report }) {
+function Timeline({ report, paper }: { report: Report; paper: boolean }) {
   const { t, dates } = useI18n();
   const r = t.report;
   const items = timeline(report, t).map((item) => ({ ...item, clock: time(Date.parse(item.at), dates) }));
@@ -221,7 +210,7 @@ function Timeline({ report }: { report: Report }) {
           <div>
             <p dir="auto">
               {item.kind === "message" ? <q>{item.text}</q> : item.text}
-              {item.toCheck && <ToCheck />}
+              {paper && item.toCheck && " *"}
               {item.kind === "answer" && <strong> {item.answer}</strong>}
             </p>
             {item.kind === "step" && (
@@ -274,7 +263,6 @@ function NotesForm({ notes, onChange }: { notes: ReportNotes; onChange: (next: R
           {t.report.addPosition}
         </button>
       )}
-      <p className="report-muted">{t.report.privacy}</p>
     </div>
   );
 }

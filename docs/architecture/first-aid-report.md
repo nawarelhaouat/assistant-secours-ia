@@ -32,7 +32,8 @@ victime, gestes, dans l'ordre chronologique.
 * **Affiché ne veut pas dire fait.** Un geste est noté « Fait à … » seulement si l'utilisateur a appuyé sur
   « C'est fait ». L'heure du garrot vient de là : elle est à transmettre aux secours (PSC 02FT02, p. 19), et elle est
   approximative.
-* Une observation **lue par l'IA** dans un message porte un astérisque, expliqué une fois : « à vérifier ». Celles qui viennent d'un bouton ne le
+* Une observation **lue par l'IA** dans un message porte un astérisque dans le bilan copié ou
+  imprimé, expliqué une fois : « à vérifier ». Celles qui viennent d'un bouton ne le
   sont pas.
 * « Respire-t-elle normalement ? Non » devient « Absente ou anormale » : la réponse ne permet pas d'en dire plus.
 * La mention « non validé médicalement » est à la fin du bilan copié ou imprimé, pas dans la fenêtre.
