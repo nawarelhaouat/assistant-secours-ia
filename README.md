@@ -259,6 +259,7 @@ Runs `data/evaluation/classification_cases.json` against the running API and wri
 ## Documentation index
 
 * Architecture: [docs/architecture/sprint-1-architecture.md](docs/architecture/sprint-1-architecture.md)
+* Step-by-step guidance (LangGraph, `POST /api/guide`): [docs/architecture/guidance-workflow.md](docs/architecture/guidance-workflow.md)
 * API: [docs/api/classification-api.md](docs/api/classification-api.md)
 * **Step-by-step run and usage guide: [docs/setup/run-and-use-guide.md](docs/setup/run-and-use-guide.md)**
 * **Run and usage guide: [docs/setup/run-and-use-guide.md](docs/setup/run-and-use-guide.md)**
