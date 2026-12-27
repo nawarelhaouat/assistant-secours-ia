@@ -40,6 +40,7 @@ from app.guardrails.guidance import (  # noqa: E402
     CLARIFICATION_TEXTS,
     EVENT_LABELS,
     NOTICES,
+    SIMPLER_CLARIFICATIONS,
 )
 from app.guardrails.report import FIELD_LABELS, NOT_KNOWN, NOT_NORMAL, SIGN_LABELS, VALUE_LABELS  # noqa: E402
 
@@ -56,8 +57,12 @@ OPEN_POINTS = (
     "Quand l'utilisateur ne sait pas si la respiration est normale, l'arrêt cardiaque est retenu.",
     "Quand l'utilisateur ne sait pas si une brûlure est grave, elle est traitée comme grave.",
     "Quand la cause d'une perte de connaissance est inconnue, la victime est laissée sur le dos.",
-    "Les consignes restent en français. Seuls les titres, les questions et les messages sont traduits. "
-    "Est-ce acceptable pour un utilisateur qui ne lit pas le français ?",
+    "Les consignes affichées sont des reformulations courtes des fiches, écrites par l'équipe en français, puis en "
+    "anglais, en arabe et en darija. Chaque étape de ce dossier montre la reformulation à côté du texte d'origine. "
+    "A-t-on ajouté, oublié ou adouci un geste, un chiffre ou une condition ? Chaque langue est à relire.",
+    "Une réponse tapée est comprise par mots-clés, puis par l'IA qui choisit parmi les réponses prévues. Ce qui a déjà "
+    "été dit n'est plus demandé, et peut faire passer une question. Quand la réponse n'est pas claire, la question est "
+    "reposée plus simplement. L'IA seule ne conclut jamais que la personne répond ou respire normalement.",
     "L'assistant ne demande pas l'âge avant la réanimation : les consignes adulte, enfant et nourrisson "
     "sont affichées ensemble.",
     "Le bilan indique « affiché, non confirmé » tant que l'utilisateur n'a pas appuyé sur « C'est fait ». "
@@ -69,7 +74,7 @@ body { max-width: 900px; margin: 24px auto; padding: 0 16px; font: 15px/1.5 "Seg
 h1 { font-size: 26px; line-height: 1.25; } h2 { margin-top: 40px; padding-bottom: 4px; border-bottom: 2px solid #1b1b1f; font-size: 21px; }
 h3 { margin: 0 0 6px; font-size: 16px; } code { font-size: 13px; }
 table { width: 100%; border-collapse: collapse; margin: 8px 0; } th, td { padding: 5px 8px; border: 1px solid #b9b9c2; text-align: start; vertical-align: top; }
-th { background: #f1f1f4; } .status { padding: 10px 14px; border: 2px solid #96201d; color: #96201d; font-weight: 700; }
+th { background: #f1f1f4; } .compare td { width: 50%; } .status { padding: 10px 14px; border: 2px solid #96201d; color: #96201d; font-weight: 700; }
 .step { margin: 14px 0; padding: 12px 14px; border: 1px solid #b9b9c2; border-radius: 6px; }
 .quote { margin: 2px 0; } .l1 { margin-inline-start: 18px; } .l2 { margin-inline-start: 36px; }
 .source, .titles { color: #55555f; font-size: 13px; } .review { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #b9b9c2; }
@@ -84,6 +89,7 @@ def content() -> dict[str, Any]:
         "notices": NOTICES,
         "events": EVENT_LABELS,
         "clarifications": CLARIFICATION_TEXTS,
+        "clarifications_simpler": SIMPLER_CLARIFICATIONS,
         "clarification_choices": CLARIFICATION_CHOICES,
         "report_fields": FIELD_LABELS,
         "report_values": {"/".join(k): v for k, v in VALUE_LABELS.items()},
@@ -93,7 +99,11 @@ def content() -> dict[str, Any]:
     return {
         "protocols": [p.model_dump(mode="json") for p in get_library()],
         "questions": {
-            name: {"text": dict(q.text), "choices": {c: dict(t) for c, t in q.choices.items()}}
+            name: {
+                "text": dict(q.text),
+                "simpler": dict(q.simpler or {}),
+                "choices": {c: dict(t) for c, t in q.choices.items()},
+            }
             for name, q in QUESTIONS.items()
         },
         "transitions": {p.category.value: transitions(p) for p in get_library()},
@@ -159,6 +169,23 @@ def _quotes(lines: Iterable[str]) -> str:
     return "".join(html)
 
 
+def _comparison(quotes: Iterable[str], text: Mapping[Any, Iterable[str]]) -> str:
+    """The words of the source next to the words that the user reads, then the other languages."""
+
+    def lines(lang: str) -> str:
+        return "".join(f'<p class="quote">{escape(line)}</p>' for line in text[lang])
+
+    others = "".join(
+        f'<tr><th>{name}</th><td dir="auto" lang="{"ary" if lang == "darija" else lang}">{lines(lang)}</td></tr>'
+        for lang, name in LANGUAGES.items()
+        if lang != "fr"
+    )
+    return (
+        '<table class="compare"><tr><th>Texte de la fiche</th><th>Texte affiché, en français</th></tr>'
+        f"<tr><td>{_quotes(quotes)}</td><td>{lines('fr')}</td></tr></table><table>{others}</table>"
+    )
+
+
 def _pages(first: int, last: int) -> str:
     return f"p. {first}" if first == last else f"p. {first}-{last}"
 
@@ -184,12 +211,14 @@ def _step(step: Step, protocol: StructuredProtocol) -> str:
         if lang != "fr"
     )
     parts = [f"<h3>{escape(step.title['fr'])}</h3>", f'<p class="titles">{titles}</p>']
-    parts.append(_quotes(step.instructions))
+    if step.instructions:
+        parts.append(_comparison(step.instructions, step.text))
     for technique in step.techniques:
         parts.append(
             f"<p><strong>Comment faire : {escape(technique.section_title)}</strong> "
             f'<span class="source">({technique.section_code}, '
-            f"{_pages(technique.page_start, technique.page_end)})</span></p>{_quotes(technique.instructions)}"
+            f"{_pages(technique.page_start, technique.page_end)})</span></p>"
+            f"{_comparison(technique.instructions, technique.text)}"
         )
     question = QUESTIONS[step.question] if step.question else None
     if question:
@@ -241,8 +270,10 @@ def render() -> str:
         )
     questions = "".join(
         f"<h3>{escape(q.text['fr'])}</h3><table>"
+        "<tr><th></th><th>Question</th><th>Si la réponse n'est pas comprise</th><th>Réponses</th></tr>"
         + "".join(
             f"<tr><th>{name}</th><td dir='auto'>{escape(q.text[lang])}</td>"
+            f"<td dir='auto'>{escape(q.simpler[lang] if q.simpler else '')}</td>"
             f"<td dir='auto'>{escape(' / '.join(c[lang] for c in q.choices.values()))}</td></tr>"
             for lang, name in LANGUAGES.items()
         )
@@ -267,10 +298,12 @@ ou en médecine d'urgence. Il n'a encore été relu par personne.</p>
 une validation ne vaut que pour l'empreinte qu'elle cite.</p>
 <h2>Comment relire</h2>
 <p>L'assistant classe la situation décrite par un témoin, pose des questions prédéfinies, puis affiche une étape à la
-fois. Le modèle de langage (IA) ne fait que classer et repérer des observations. Il n'écrit aucune consigne.
+fois. Le modèle de langage (IA) ne fait que classer, repérer des observations et reconnaître une réponse prévue.
+Il n'écrit aucune consigne.
 Ce dossier contient tout ce que l'assistant peut afficher ou décider :</p>
 <ul>
-<li>les consignes précédées d'un « • » sont citées mot pour mot de la fiche indiquée ;</li>
+<li>le « texte de la fiche » est cité mot pour mot de la fiche indiquée ;</li>
+<li>le « texte affiché » est ce que lit l'utilisateur : il a été écrit par l'équipe à partir de cette fiche ;</li>
 <li>les titres, les questions, les messages et l'enchaînement des étapes sont écrits par l'équipe.</li>
 </ul>
 <p>Cochez une case par bloc et notez vos remarques. La dernière page est à signer.</p>
@@ -283,6 +316,7 @@ Ce dossier contient tout ce que l'assistant peut afficher ou décider :</p>
 {questions}
 <h2>Autres textes prédéfinis</h2>
 {_texts_table("Questions de clarification", CLARIFICATION_TEXTS.values())}
+{_texts_table("Les mêmes, si la réponse n'est pas comprise", SIMPLER_CLARIFICATIONS.values())}
 {_texts_table("Messages de l'assistant", NOTICES.values())}
 {_texts_table("Boutons « La situation change ? »", EVENT_LABELS.values())}
 {_texts_table("Mots du bilan pour les secours", report)}
