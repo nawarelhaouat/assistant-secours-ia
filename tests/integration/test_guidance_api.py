@@ -73,11 +73,13 @@ def test_buttons_never_call_the_llm(chat):
     assert chat.step == "external_bleeding/site"
     chat.answer("wound")
     assert chat.step == "external_bleeding/compress"
-    assert "maintenir la compression (par la victime ou le secouriste) ;" in chat.body["step"]["instructions"]
+    assert "appuyer fort sur l'endroit qui saigne" in chat.body["step"]["instructions"][0]
+    quoted = chat.body["step"]["quotes"][0]["lines"]
+    assert "maintenir la compression (par la victime ou le secouriste) ;" in quoted
     assert chat.body["step"]["source"]["section_code"] == "02PR01"
     chat.answer("no_limb")
     assert chat.step == "external_bleeding/tourniquet"
-    assert chat.body["step"]["techniques"][0]["source"]["section_code"] == "02FT02"
+    assert chat.body["step"]["quotes"][1]["source"]["section_code"] == "02FT02"
     chat.answer("done")
     assert (chat.step, chat.body["step"]["is_final"], chat.body["prompt"]) == (
         "external_bleeding/watch",
@@ -318,7 +320,7 @@ def test_full_fiche_is_sent_once_and_is_optional(make_client):
     assert (body["protocol_status"], broken.step) == ("unavailable", "external_bleeding/site")
 
 
-def test_language_changes_the_labels_but_never_the_instructions(chat):
+def test_the_step_is_in_the_language_of_the_user_and_its_quotes_never_change(chat):
     chat.say(BLEEDING_TEXT)
     prompt_id = chat.body["prompt"]["id"]
     steps = [
@@ -326,7 +328,8 @@ def test_language_changes_the_labels_but_never_the_instructions(chat):
         for lang in ("fr", "en", "ar", "darija")
     ]
     assert len({s["title"] for s in steps}) == 4
-    assert len({tuple(s["instructions"]) for s in steps}) == 1
+    assert len({tuple(s["instructions"]) for s in steps}) == 4
+    assert len({json.dumps(s["quotes"]) for s in steps}) == 1
 
 
 def test_nothing_written_by_the_model_reaches_the_user(chat):
@@ -334,9 +337,9 @@ def test_nothing_written_by_the_model_reaches_the_user(chat):
     injected = BLEEDING | {"incident_description": "Il saigne beaucoup du bras"}
     body = chat.say(BLEEDING_TEXT, injected)
     assert "Il saigne beaucoup du bras" not in json.dumps(body, ensure_ascii=False)
-    quotes = {i for p in get_library() for s in p.steps for i in s.instructions}
+    written = {line for p in get_library() for s in p.steps for line in s.text.get("fr", ())}
     chat.answer("wound")
-    assert set(chat.body["step"]["instructions"]) <= quotes
+    assert set(chat.body["step"]["instructions"]) <= written
 
 
 def test_random_walk_never_reaches_a_dead_end(chat):

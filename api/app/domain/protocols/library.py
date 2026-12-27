@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -16,6 +17,7 @@ from app.domain.protocols.models import DONE, Step, StructuredProtocol
 from app.domain.protocols.questions import QUESTIONS
 
 DATA_DIR = Path(__file__).parent / "data"
+TEXTS_DIR = Path(__file__).parent / "texts"
 
 
 class ProtocolLibrary:
@@ -58,6 +60,10 @@ class ProtocolLibrary:
         errors: list[str] = []
         if set(step.title) != set(ResponseLanguage):
             errors.append("title missing in one language")
+        if step.instructions:
+            wordings = [step.text, *(w for t in step.techniques for w in (t.text, t.title))]
+            if any(set(w) != set(ResponseLanguage) or not all(w.values()) for w in wordings):
+                errors.append("text missing in one language")
         if step.question is not None and step.question not in QUESTIONS:
             return [*errors, f"unknown question {step.question}"]
         expected = set(QUESTIONS[step.question].choices) if step.question else {DONE}
@@ -70,10 +76,32 @@ class ProtocolLibrary:
         return errors
 
 
-def load_library(directory: Path = DATA_DIR) -> ProtocolLibrary:
-    files = sorted(directory.glob("*.yaml"))
+def _read(file: Path) -> dict[str, Any]:
+    return yaml.safe_load(file.read_text(encoding="utf-8"))
+
+
+def _with_texts(protocol: dict[str, Any], texts: dict[str, Any]) -> dict[str, Any]:
+    """Attach to each step, and to each of its techniques, the words that the user reads."""
+    unknown = texts.keys() - {s["id"] for s in protocol["steps"]}
+    if unknown:
+        raise ValueError(f"texts of unknown steps: {sorted(unknown)}")
+    for step in protocol["steps"]:
+        text = dict(texts.get(step["id"], {}))
+        how = text.pop("how", [])
+        techniques = step.get("techniques", [])
+        if len(how) != len(techniques):
+            raise ValueError(f"{step['id']}: {len(how)} texts for {len(techniques)} techniques")
+        step["text"] = text
+        for technique, words in zip(techniques, how, strict=True):
+            technique["title"] = words["title"]
+            technique["text"] = {k: v for k, v in words.items() if k != "title"}
+    return protocol
+
+
+def load_library(directory: Path = DATA_DIR, texts: Path = TEXTS_DIR) -> ProtocolLibrary:
     protocols = [
-        StructuredProtocol.model_validate(yaml.safe_load(f.read_text(encoding="utf-8"))) for f in files
+        StructuredProtocol.model_validate(_with_texts(_read(f), _read(texts / f.name)))
+        for f in sorted(directory.glob("*.yaml"))
     ]
     missing = SUPPORTED_EMERGENCIES - {p.category for p in protocols}
     if missing:

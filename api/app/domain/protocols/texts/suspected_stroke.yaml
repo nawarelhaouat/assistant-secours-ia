@@ -1,0 +1,82 @@
+# What the user reads: the quotes of data/suspected_stroke.yaml in plain words.
+# Written by the team, never by the LLM. NOT YET REVIEWED by a qualified person.
+rest:
+  fr:
+    - "Allongez la personne confortablement, tout de suite."
+    - "Si elle respire mal, asseyez-la. Sinon, laissez-la dans la position où elle se sent le mieux."
+  en:
+    - "Lay the person down comfortably, right away."
+    - "If they have trouble breathing, sit them up. Otherwise, let them stay in the position that feels best."
+  ar:
+    - "مدّد الشخص بشكل مريح فوراً."
+    - "إذا كان يتنفس بصعوبة فأجلسه. وإلا فدعه في الوضعية التي تريحه أكثر."
+  darija:
+    - "نعّس الشخص مرتاح، دابا."
+    - "إلا كان كيتنفس بصعوبة، گلّسو. إلا لا، خلّيه فالوضعية اللي كيرتاح فيها."
+observe:
+  fr:
+    - "Cherchez ces signes, même s'ils n'ont duré qu'un instant :"
+    - "- un bras faible ou paralysé, ou le visage déformé ;"
+    - "- du mal à parler ou à comprendre ;"
+    - "- la vue perdue d'un œil ou des deux ;"
+    - "- un mal de tête très fort et inhabituel ;"
+    - "- une perte d'équilibre, du mal à marcher ou une chute sans raison."
+    - "- une douleur à la poitrine ou très forte au ventre, du mal à respirer, de la fièvre (plus de 37,8 °C), beaucoup de sueur ou une fatigue intense."
+    - "Demandez aussi, à elle ou à ses proches : son âge, depuis combien de temps ça dure, si c'est déjà arrivé, sa santé en ce moment et ses médicaments."
+  en:
+    - "Look for these signs, even if they only lasted a moment:"
+    - "- a weak or paralysed arm, or a face that looks twisted;"
+    - "- trouble speaking or understanding;"
+    - "- loss of sight in one or both eyes;"
+    - "- a very bad, unusual headache;"
+    - "- loss of balance, trouble walking or an unexplained fall."
+    - "- chest pain or severe belly pain, trouble breathing, fever (over 37.8 °C), heavy sweating or extreme tiredness."
+    - "Also ask them, or people close to them: their age, how long it has lasted, if it has happened before, their current health and their medicines."
+  ar:
+    - "ابحث عن هذه العلامات، حتى لو استمرت لحظة فقط:"
+    - "- ضعف أو شلل في ذراع، أو تشوه في الوجه؛"
+    - "- صعوبة في الكلام أو الفهم؛"
+    - "- فقدان البصر في عين أو في العينين؛"
+    - "- صداع شديد وغير معتاد؛"
+    - "- فقدان التوازن أو صعوبة في المشي أو سقوط دون سبب."
+    - "- ألم في الصدر أو ألم شديد في البطن، صعوبة في التنفس، حمى (أكثر من 37.8)، تعرق غزير أو تعب شديد."
+    - "اسأله أو اسأل المقربين منه أيضاً: عن عمره، ومنذ متى بدأ ذلك، وهل حدث من قبل، وعن صحته الحالية وأدويته."
+  darija:
+    - "قلّب على هاد العلامات، واخا يكونو دازو غير فواحد اللحظة:"
+    - "- ذراع ضعيف ولا مشلول، ولا الوجه معوّج؛"
+    - "- صعوبة فالهضرة ولا فالفهم؛"
+    - "- ما بقاش كيشوف بعين ولا بجوج؛"
+    - "- حريق الراس قوي بزاف وماشي عادي؛"
+    - "- كيفقد التوازن، كيتمشى بصعوبة ولا طاح بلا سبب."
+    - "- حريق فالصدر ولا قوي فالكرش، صعوبة فالتنفس، السخانة (كثر من 37.8)، العرق بزاف ولا عيا كبير."
+    - "سوّلو حتى هو ولا الناس ديالو: شحال فعمرو، شحال هادي وهو هكا، واش وقعات ليه من قبل، كيف دايرة صحتو دابا وشنو كياخد ديال الدوا."
+call:
+  fr:
+    - "Si vous voyez un de ces signes, ou si vous avez un doute, appelez le 141 ou le 15."
+    - "Répétez-leur exactement ce que vous avez vu et appris, et suivez leurs consignes."
+  en:
+    - "If you see any of these signs, or you're not sure, call 141 or 15."
+    - "Tell them exactly what you saw and learned, and do what they tell you."
+  ar:
+    - "إذا رأيت إحدى هذه العلامات أو كان لديك شك، فاتصل بالرقم 141 أو 15."
+    - "انقل إليهم بدقة ما رأيته وما عرفته، واتبع تعليماتهم."
+  darija:
+    - "إلا شفتي شي علامة من هادو، ولا ما كنتيش متأكد، عيّط لـ141 ولا 15."
+    - "قول ليهم بالضبط شنو شفتي وشنو عرفتي، ودير اللي يقولو ليك."
+watch:
+  fr:
+    - "Restez avec la personne, surveillez-la sans arrêt et parlez-lui régulièrement."
+    - "Protégez-la de la chaleur, du froid et de la pluie."
+    - "Si son état s'aggrave, rappelez le 141 ou le 15."
+  en:
+    - "Stay with the person, watch them all the time and keep talking to them."
+    - "Protect them from heat, cold and rain."
+    - "If they get worse, call 141 or 15 again."
+  ar:
+    - "ابقَ مع الشخص وراقبه باستمرار وتحدث إليه بانتظام."
+    - "احمه من الحر والبرد والمطر."
+    - "إذا ساءت حالته، فاتصل مجدداً بالرقم 141 أو 15."
+  darija:
+    - "بقا مع الشخص، حضيه ديما وهضر معاه."
+    - "بعّدو من السخونية والبرد والشتا."
+    - "إلا تزاد عليه الحال، عاود عيّط لـ141 ولا 15."
