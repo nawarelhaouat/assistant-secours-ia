@@ -9,6 +9,9 @@ of the session before it and saves it after::
     clarify  --> END (question asked) | navigate (protocol found) | fallback
     navigate --> END (step shown)     | retrieve (new protocol: full fiche)
 
+Every path goes through ``record`` before END: it writes the turn in the
+journal, from which the first aid report is built.
+
 ``understand`` is the only node that calls the LLM, to classify a message and
 extract observations. Every branch is a rule in code, every text is predefined
 or quoted from a reference document.
@@ -18,7 +21,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Mapping
+import time
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 
 from langchain_core.runnables import RunnableConfig
@@ -63,10 +67,12 @@ from app.nlp.extraction import is_grounded
 from app.nlp.replies import read_reply
 from app.nlp.service import ClassificationService
 from app.orchestration.assistance import ProtocolStatus, fetch_protocol
+from app.orchestration.journal import MAX_ENTRIES, empty_record, turn_entries
 from app.orchestration.sessions import SessionStore
 from app.orchestration.state import (
     GuidanceState,
     Phase,
+    new_journal,
     new_situation,
     new_turn,
     to_observations,
@@ -121,6 +127,7 @@ class GuidanceService:
         *,
         max_message_length: int,
         retrieval_timeout_s: float = 10.0,
+        clock: Callable[[], float] = time.time,
     ) -> None:
         self._classification = classification
         self._retriever = retriever
@@ -128,6 +135,7 @@ class GuidanceService:
         self._sessions = sessions
         self._max_length = max_message_length
         self._retrieval_timeout_s = retrieval_timeout_s
+        self._clock = clock
         self.graph = self._build()
 
     def _build(self):  # type: ignore[no-untyped-def]
@@ -139,6 +147,7 @@ class GuidanceService:
         graph.add_node("navigate", self._navigate)
         graph.add_node("retrieve", self._retrieve)
         graph.add_node("fallback", self._fallback)
+        graph.add_node("record", self._record)
         graph.add_conditional_edges(START, self._first_node, ["understand", "answer", "adapt"])
         for node, targets in {
             "understand": ["clarify", "adapt", "fallback", END],
@@ -147,27 +156,35 @@ class GuidanceService:
             "adapt": ["navigate", END],
             "navigate": ["retrieve", END],
         }.items():
-            graph.add_conditional_edges(node, lambda state: state["route"], targets)
-        graph.add_edge("retrieve", END)
-        graph.add_edge("fallback", END)
+            paths = {t: "record" if t == END else t for t in targets}
+            graph.add_conditional_edges(node, lambda state: state["route"], paths)
+        graph.add_edge("retrieve", "record")
+        graph.add_edge("fallback", "record")
+        graph.add_edge("record", END)
         return graph.compile(checkpointer=self._sessions.checkpointer)
 
     # ------------------------------------------------------------------ entry points
 
     async def start(self, message: str, language: RequestLanguage) -> tuple[str, GuidanceState]:
         """Open a session with a first description."""
+        received = self._clock()
         text = prepare_input(message, self._max_length).text
         session_id = self._sessions.create()
         async with self._sessions.use(session_id):
-            turn = new_turn(text=text, message_language=language.value)
-            return session_id, await self._run(session_id, {**new_situation(), **turn})
+            turn = new_turn(text=text, message_language=language.value, at=received)
+            return session_id, await self._run(session_id, {**new_situation(), **new_journal(), **turn})
 
     async def send_message(self, session_id: str, message: str, language: RequestLanguage) -> GuidanceState:
+        received = self._clock()
         text = prepare_input(message, self._max_length).text
         async with self._sessions.use(session_id):
             prompt = current_prompt(await self._state(session_id), self.library)
             choice = read_reply(text, prompt.choices) if prompt else None
-            turn = new_turn(choice=choice) if choice else new_turn(text=text, message_language=language.value)
+            turn = (
+                new_turn(choice=choice, at=received)
+                if choice
+                else new_turn(text=text, message_language=language.value, at=received)
+            )
             return await self._run(session_id, turn)
 
     async def send_choice(self, session_id: str, prompt_id: str, choice: str) -> GuidanceState:
@@ -179,14 +196,19 @@ class GuidanceService:
                 return state
             if choice not in prompt.choices:
                 raise InputRejectedError("invalid_choice", "This choice is not offered by the question.")
-            return await self._run(session_id, new_turn(choice=choice))
+            return await self._run(session_id, new_turn(choice=choice, at=self._clock()))
 
     async def send_event(self, session_id: str, event: SituationEvent) -> GuidanceState:
         async with self._sessions.use(session_id):
             state = await self._state(session_id)
             if state["phase"] != Phase.GUIDANCE or event not in available_events(state["protocol"] or ""):
                 return state
-            return await self._run(session_id, new_turn(event=event.value))
+            return await self._run(session_id, new_turn(event=event.value, at=self._clock()))
+
+    async def read(self, session_id: str) -> GuidanceState:
+        """State of a session, journal included, without running a turn."""
+        async with self._sessions.use(session_id):
+            return await self._state(session_id)
 
     async def _state(self, session_id: str) -> GuidanceState:
         snapshot = await self.graph.aget_state({"configurable": {"thread_id": session_id}})
@@ -230,6 +252,8 @@ class GuidanceService:
             "language": outcome.language.value,
             "warnings": [w.value for w in outcome.warnings],
         }
+        if phase in {Phase.COMPLETED, Phase.STOPPED}:
+            base["case"], base["recorded"] = state["case"] + 1, empty_record()
         if outcome.status is ClassificationStatus.TECHNICAL_FAILURE:
             reason = outcome.fallback_reason or FallbackReason.INFERENCE_UNAVAILABLE
             base["fallback_reason"] = reason.value
@@ -279,17 +303,24 @@ class GuidanceService:
             name = state["question"] or GENERAL
             value = ANSWER_VALUES[ObservationField(name)][choice]
             return {
+                "answered": {"step": None, "question": name, "choice": choice},
                 "observations": {**state["observations"], name: str(value)},
                 "asked": [*state["asked"], name],
                 "route": "clarify",
             }
         if state["recheck"]:
+            answered = {"step": None, "question": state["recheck"], "choice": choice}
             if choice == NO:
-                return {"route": "adapt"}
-            return {"recheck": None, "notice": Notice.WORSENED.value, "route": END}
+                return {"answered": answered, "route": "adapt"}
+            return {"answered": answered, "recheck": None, "notice": Notice.WORSENED.value, "route": END}
 
         step = self._current_step(state)
         update: GuidanceState = {
+            "answered": {
+                "step": f"{state['protocol']}/{step.id}",
+                "question": step.question,
+                "choice": choice,
+            },
             "target": self._target(step.next[choice], state["protocol"] or ""),
             "route": "navigate",
         }
@@ -332,6 +363,7 @@ class GuidanceService:
                 "phase": Phase.COMPLETED.value,
                 "category": protocol,
                 "notice": Notice.COMPLETED.value,
+                "observed": {"observations": state["observations"], "signs": state["signs"]},
                 "route": END,
             }
 
@@ -434,7 +466,13 @@ class GuidanceService:
                 else EmergencyType.UNDETERMINED
             ).value,
             "notice": fallback_notice(reason).value,
+            "observed": {"observations": state["observations"], "signs": state["signs"]},
         }
+
+    def _record(self, state: GuidanceState) -> GuidanceState:
+        """Last node of every turn: nothing here changes the guidance."""
+        entries, recorded = turn_entries(state, self._clock())
+        return {"journal": [*state["journal"], *entries][-MAX_ENTRIES:], "recorded": recorded}
 
     # ------------------------------------------------------------------ helpers
 
