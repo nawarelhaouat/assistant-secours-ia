@@ -12,6 +12,10 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Arabic/French text intentionally cont
 "scripts/build_review_pack.py" = ["S310", "T201", "E501"]
 # Natural-language content (prompts, predefined user messages) is kept on one line per sentence.
 "api/app/nlp/prompts.py" = ["E501"]
+# Questions and word lists.
+"api/app/nlp/answers.py" = ["E501"]
+"api/app/nlp/keywords.py" = ["E501"]
+"api/app/domain/protocols/questions.py" = ["E501"]
 "api/app/guardrails/fallback.py" = ["E501"]
 "api/app/guardrails/guidance.py" = ["E501"]
 
