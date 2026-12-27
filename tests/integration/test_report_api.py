@@ -83,7 +83,7 @@ def test_a_displayed_step_is_not_reported_as_done(chat):
     chat.answer("no_limb")
     compress, tourniquet = report(chat)["steps"]
     assert compress["done_at"] is None
-    assert compress["answer"]["answer"] == "Non, et c'est un bras ou une jambe"
+    assert compress["answer"]["answer"] == "Non, c'est un bras ou une jambe"
     assert (tourniquet["done_at"], tourniquet["answer"]) == (None, None)
 
     chat.answer("done")

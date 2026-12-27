@@ -13,11 +13,11 @@ from tests.conftest import finding, model_output
 from tests.integration.test_assist_api import FICHE, PASSAGE, FakeRetriever
 
 URL = "/api/guide"
-BLEEDING_TEXT = "Il saigne beaucoup du bras, il est conscient et me parle."
+BLEEDING_TEXT = "Il saigne beaucoup, il est conscient et me parle."
 BLEEDING = model_output(
     emergency_type="external_bleeding",
     consciousness=finding("conscious", "il est conscient"),
-    external_bleeding=finding("present", "Il saigne beaucoup du bras"),
+    external_bleeding=finding("present", "Il saigne beaucoup"),
 )
 BURN_TEXT = "Elle est consciente mais elle s'est brûlée"
 BURN = model_output(emergency_type="burn", consciousness=finding("conscious", "Elle est consciente"))
@@ -66,8 +66,9 @@ def chat(make_client) -> Chat:
     return Chat(make_client(BLEEDING))
 
 
-def test_a_complete_guidance_calls_the_llm_once(chat):
+def test_buttons_never_call_the_llm(chat):
     body = chat.say(BLEEDING_TEXT)
+    used = chat.llm_calls
     assert (body["phase"], body["notice"]) == ("guidance", "started")
     assert chat.step == "external_bleeding/site"
     chat.answer("wound")
@@ -85,7 +86,7 @@ def test_a_complete_guidance_calls_the_llm_once(chat):
     )
     body = chat.post(event="help_arrived")
     assert (body["phase"], body["step"], body["events"]) == ("completed", None, [])
-    assert chat.llm_calls == 1
+    assert chat.llm_calls == used
 
 
 def test_missing_information_is_asked_then_applied_without_the_llm(chat):
@@ -178,7 +179,7 @@ def test_message_can_answer_the_question_on_screen(chat):
 def test_message_without_news_keeps_the_step(chat):
     chat.say(BURN_TEXT, BURN)
     body = chat.say("j'ai peur", model_output())
-    assert (chat.step, body["notice"]) == ("burn/cause", "unchanged")
+    assert (chat.step, body["notice"]) == ("burn/cause", "not_understood")
     assert body["observations"]["consciousness"] == "conscious"
 
 

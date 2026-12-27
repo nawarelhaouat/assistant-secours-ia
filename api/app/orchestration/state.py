@@ -32,7 +32,7 @@ class Phase(StrEnum):
 class GuidanceState(TypedDict, total=False):
     # ---- Remembered from one turn to the next
     phase: str
-    description: str  # what the user wrote, used while the situation is being clarified
+    description: str  # everything the user wrote about this situation
     language: str  # detected language of the messages
     category: str
     candidates: list[str]
@@ -44,7 +44,8 @@ class GuidanceState(TypedDict, total=False):
     protocol: str | None
     step: str | None
     recheck: str | None  # observation to confirm before going on with the current step
-    answers: dict[str, str]  # questions asked only once -> answer
+    answers: dict[str, str]  # questions whose answer is known, asked or read in a message
+    missed: str | None  # id of the prompt whose last reply was not understood
     step_count: int
     # ---- Journal, kept until the session is deleted (see journal.py)
     case: int  # a new description after the end of a guidance opens a new case
@@ -61,6 +62,7 @@ class GuidanceState(TypedDict, total=False):
     reported: dict[str, str]  # during a guidance: what the new message says
     reported_signs: list[str]
     reported_category: str | None
+    noted: bool  # the message says something about the person
     target: str | None  # protocol step to go to
     notice: str | None
     fallback_reason: str | None
@@ -92,6 +94,7 @@ def new_situation() -> GuidanceState:
         "step": None,
         "recheck": None,
         "answers": {},
+        "missed": None,
         "step_count": 0,
     }
 
@@ -119,6 +122,7 @@ def new_turn(
         "reported": {},
         "reported_signs": [],
         "reported_category": None,
+        "noted": False,
         "target": None,
         "notice": None,
         "fallback_reason": None,

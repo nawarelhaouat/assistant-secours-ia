@@ -17,10 +17,10 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from app.domain.emergencies.enums import FallbackReason
+from app.domain.emergencies.enums import FallbackReason, ObservationField
 from app.domain.protocols.adaptation import SituationEvent
 from app.domain.protocols.clarification import GENERAL
-from app.domain.protocols.questions import CHOICE_LABELS, NO, UNKNOWN, YES, Texts
+from app.domain.protocols.questions import CHOICE_LABELS, NO, QUESTIONS, UNKNOWN, YES, Texts
 from app.guardrails.fallback import FIELD_QUESTIONS, GENERAL_QUESTION
 from app.guardrails.fallback import SHORT_EMERGENCY_NUMBERS as _N
 
@@ -35,7 +35,9 @@ class Notice(StrEnum):
     ADAPTED = "adapted"
     WORSENED = "worsened"
     RECHECK = "recheck"
-    UNCHANGED = "unchanged"
+    NOTED = "noted"  # new information, but not the answer to the question
+    NOT_UNDERSTOOD = "not_understood"  # the question is asked again in plainer words
+    KEEP_GOING = "keep_going"  # nothing to answer: the step goes on
     ANALYSIS_FAILED = "analysis_failed"  # during a guidance: the step stays
     COMPLETED = "completed"
     STOPPED_UNCLEAR = "stopped_unclear"
@@ -86,11 +88,23 @@ NOTICES: dict[Notice, Texts] = {
         "ar": "تحقق أولاً من نقطة مهمة.",
         "darija": "شوف اللول واحد الحاجة مهمة.",
     },
-    Notice.UNCHANGED: {
-        "fr": "Votre message ne change pas l'étape en cours.",
-        "en": "Your message does not change the current step.",
-        "ar": "رسالتك لا تغيّر الخطوة الحالية.",
-        "darija": "الميساج ديالك ما كيبدّلش المرحلة الحالية.",
+    Notice.NOTED: {
+        "fr": "D'accord, c'est noté. J'ai encore besoin de savoir :",
+        "en": "OK, got it. I still need to know:",
+        "ar": "حسناً، فهمت. ما زلت أحتاج أن أعرف:",
+        "darija": "واخا، فهمت. باقي خاصني نعرف:",
+    },
+    Notice.NOT_UNDERSTOOD: {
+        "fr": "Pardon, je n'ai pas bien compris.",
+        "en": "Sorry, I didn't quite get that.",
+        "ar": "عذراً، لم أفهم جيداً.",
+        "darija": "سمح ليا، ما فهمتش مزيان.",
+    },
+    Notice.KEEP_GOING: {
+        "fr": "D'accord. Continuez comme ça.",
+        "en": "OK. Keep going with this.",
+        "ar": "حسناً. واصل هكذا.",
+        "darija": "واخا. كمّل هكاك.",
     },
     Notice.ANALYSIS_FAILED: {
         "fr": f"Je n'ai pas pu analyser votre message. Continuez cette étape ou appelez les secours ({_N['fr']}).",
@@ -166,6 +180,22 @@ EVENT_LABELS: dict[SituationEvent, Texts] = {
 CLARIFICATION_TEXTS: dict[str, Texts] = {
     **{field.value: texts for field, texts in FIELD_QUESTIONS.items()},
     GENERAL: GENERAL_QUESTION,
+}
+# Plainer wording, used when the reply was not understood.
+SIMPLER_CLARIFICATIONS: dict[str, Texts] = {
+    ObservationField.CONSCIOUSNESS.value: {
+        "fr": "Parlez-lui et touchez son épaule : est-ce qu'elle réagit ?",
+        "en": "Talk to them and touch their shoulder: do they react?",
+        "ar": "تحدث إليه والمس كتفه: هل يتفاعل؟",
+        "darija": "هضر معاه وقيس ليه كتفو: واش كيتحرّك ولا كيجاوب؟",
+    },
+    ObservationField.BREATHING.value: QUESTIONS["breathing_normally"].simpler or {},
+    ObservationField.EXTERNAL_BLEEDING.value: {
+        "fr": "Est-ce que du sang coule quelque part ?",
+        "en": "Is blood coming out anywhere?",
+        "ar": "هل يسيل الدم من أي مكان؟",
+        "darija": "واش كاين الدم خارج من شي بلاصة؟",
+    },
 }
 CLARIFICATION_CHOICES: dict[str, Texts] = {c: CHOICE_LABELS[c] for c in (YES, NO, UNKNOWN)}
 
