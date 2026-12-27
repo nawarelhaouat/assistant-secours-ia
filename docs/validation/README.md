@@ -17,5 +17,6 @@ trancher en premier. Chaque bloc a ses cases à cocher, et la dernière page est
 5. Garder la page signée. Elle vaut pour l'**empreinte** écrite dessus : si l'empreinte change, il faut relire ce qui
    a changé.
 
-Le message « non validé médicalement » de l'application ne doit être retiré qu'après cette étape.
+Le message « non validé médicalement » du bilan ne doit être retiré qu'après cette étape. Il n'est plus affiché sous le
+champ de saisie, à la demande de l'équipe.
 Un test bloque l'intégration si le dossier n'est plus à jour avec le code.

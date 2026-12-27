@@ -53,7 +53,6 @@ export const en: Texts = {
     messageLanguage: "Message language",
     auto: "Auto-detect",
     send: "Send",
-    disclaimer: "Real emergency: call the emergency services first. ENSA academic prototype, not medically validated.",
   },
 
   voice: {
@@ -73,7 +72,7 @@ export const en: Texts = {
   },
 
   chat: {
-    loading: "Analysing (up to 30 s with the local model)…",
+    loading: "Analysing…",
     interrupted: "The analysis was interrupted before the answer.",
     retry: "Try again",
     copy: "Copy the answer",
@@ -164,7 +163,6 @@ export const en: Texts = {
 
   history: {
     title: "History",
-    subtitle: "Kept in this tab, erased when you close it.",
     clear: "Clear all",
     cancel: "Cancel",
     confirm: "Confirm",

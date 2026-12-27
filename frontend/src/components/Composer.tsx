@@ -115,9 +115,6 @@ export function Composer({ inputRef, value, onChange, onDictated, onSend, langua
           </p>
         </div>
       </form>
-      <p className="disclaimer">
-        {t.composer.disclaimer}
-      </p>
     </div>
   );
 }

@@ -53,7 +53,6 @@ export const ar: Texts = {
     messageLanguage: "لغة الرسالة",
     auto: "كشف تلقائي",
     send: "إرسال",
-    disclaimer: "حالة طوارئ حقيقية: اتصل بالإسعاف أولاً. نموذج أكاديمي أولي (ENSA) غير مصادق عليه طبياً.",
   },
 
   voice: {
@@ -73,7 +72,7 @@ export const ar: Texts = {
   },
 
   chat: {
-    loading: "جارٍ التحليل (حوالي 25 ثانية على المعالج)…",
+    loading: "جارٍ التحليل…",
     interrupted: "توقف التحليل قبل وصول الجواب.",
     retry: "إعادة المحاولة",
     copy: "نسخ الجواب",
@@ -162,7 +161,6 @@ export const ar: Texts = {
 
   history: {
     title: "السجل",
-    subtitle: "محفوظ في هذا التبويب، ويُمحى عند إغلاقه.",
     clear: "محو الكل",
     cancel: "إلغاء",
     confirm: "تأكيد",

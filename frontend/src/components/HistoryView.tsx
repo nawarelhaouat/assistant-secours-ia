@@ -48,10 +48,7 @@ export function HistoryView({ conversations, activeId, pending, onOpen, onNew, o
     <div className="page">
       <div className="page-column">
         <div className="page-head">
-          <div>
-            <h1>{t.history.title}</h1>
-            <p>{t.history.subtitle}</p>
-          </div>
+          <h1>{t.history.title}</h1>
           {confirming ? (
             <div className="confirm">
               <button type="button" className="quiet" onClick={() => setConfirming(false)}>
