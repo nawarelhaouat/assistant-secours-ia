@@ -11,7 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.core.exceptions import InputRejectedError
+from app.core.exceptions import InputRejectedError, SessionNotFoundError
 from app.core.http import UTF8JSONResponse as JSONResponse
 from app.schemas.responses import ErrorBody, ErrorDetail, ErrorResponse
 
@@ -76,6 +76,10 @@ async def input_rejected_handler(request: Request, exc: InputRejectedError) -> J
     return _error(request, 422, exc.code, exc.message)
 
 
+async def session_not_found_handler(request: Request, exc: SessionNotFoundError) -> JSONResponse:
+    return _error(request, 404, "session_not_found", "The guidance session is unknown or has expired.")
+
+
 async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     return _error(request, exc.status_code, f"http_{exc.status_code}", str(exc.detail))
 
@@ -90,5 +94,6 @@ async def unexpected_exception_handler(request: Request, exc: Exception) -> JSON
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, validation_exception_handler)  # type: ignore[arg-type]
     app.add_exception_handler(InputRejectedError, input_rejected_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(SessionNotFoundError, session_not_found_handler)  # type: ignore[arg-type]
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)  # type: ignore[arg-type]
     app.add_exception_handler(Exception, unexpected_exception_handler)

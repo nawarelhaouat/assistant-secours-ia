@@ -71,6 +71,10 @@ class Settings(BaseSettings):
     max_message_length: int = Field(default=1000, ge=10, le=10_000)
     max_model_output_chars: int = Field(default=8000, ge=500)
 
+    # Guidance sessions (kept in memory, lost when the API restarts).
+    session_ttl_minutes: int = Field(default=60, ge=1, le=1440)
+    max_sessions: int = Field(default=500, ge=1)
+
     log_level: str = "INFO"
     allowed_origins: list[str] = Field(default_factory=list)
 

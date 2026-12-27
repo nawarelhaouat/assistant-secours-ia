@@ -20,6 +20,10 @@ class InputRejectedError(AppError):
         self.message = message
 
 
+class SessionNotFoundError(AppError):
+    """The guidance session is unknown or has expired."""
+
+
 class InferenceError(AppError):
     """Base class for inference transport failures."""
 
