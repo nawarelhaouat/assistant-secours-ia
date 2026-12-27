@@ -17,6 +17,7 @@ from app.domain.emergencies.enums import (
     ObservationField,
     ReportedSign,
 )
+from app.orchestration.journal import empty_record
 from app.schemas.observations import Observations, ReportedSignObservation
 
 
@@ -45,11 +46,16 @@ class GuidanceState(TypedDict, total=False):
     recheck: str | None  # observation to confirm before going on with the current step
     answers: dict[str, str]  # questions asked only once -> answer
     step_count: int
+    # ---- Journal, kept until the session is deleted (see journal.py)
+    case: int  # a new description after the end of a guidance opens a new case
+    journal: list[dict[str, Any]]
+    recorded: dict[str, Any]  # what the journal already says about the current case
     # ---- Input of the current turn (exactly one of text, choice, event)
     text: str | None
     choice: str | None
     event: str | None
     message_language: str
+    at: float  # reception of the request (Unix time)
     # ---- Result of the current turn
     route: str
     reported: dict[str, str]  # during a guidance: what the new message says
@@ -63,6 +69,8 @@ class GuidanceState(TypedDict, total=False):
     protocol_status: str
     fiche: dict[str, Any] | None
     passages: list[dict[str, Any]]
+    answered: dict[str, Any] | None  # question and choice, for the journal
+    observed: dict[str, Any] | None  # what was known when the guidance stopped, for the journal
 
 
 UNKNOWN_OBSERVATIONS: dict[str, str] = {f.value: "unknown" for f in ObservationField}
@@ -88,8 +96,13 @@ def new_situation() -> GuidanceState:
     }
 
 
+def new_journal() -> GuidanceState:
+    return {"case": 1, "journal": [], "recorded": empty_record()}
+
+
 def new_turn(
     *,
+    at: float = 0.0,
     text: str | None = None,
     choice: str | None = None,
     event: str | None = None,
@@ -101,6 +114,7 @@ def new_turn(
         "choice": choice,
         "event": event,
         "message_language": message_language,
+        "at": at,
         "route": "",
         "reported": {},
         "reported_signs": [],
@@ -113,6 +127,8 @@ def new_turn(
         "protocol_status": "not_applicable",
         "fiche": None,
         "passages": [],
+        "answered": None,
+        "observed": None,
     }
 
 
