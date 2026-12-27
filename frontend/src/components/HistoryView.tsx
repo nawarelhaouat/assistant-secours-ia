@@ -15,12 +15,12 @@ interface Props {
   onClear: () => void;
 }
 
-function summary(c: Conversation, waiting: boolean, t: Texts): { label: string; tone: string } | null {
-  if (waiting) return { label: t.history.pending, tone: "pending" };
+function summary(c: Conversation, waiting: boolean, t: Texts): string | null {
+  if (waiting) return t.history.pending;
   const last = c.messages.findLast((m) => m.role === "bot");
   if (!last) return null;
   const status = statusOf(last.response);
-  return { label: status === "classified" ? t.emergencyType[last.response.emergency_type] : t.status[status], tone: status };
+  return status === "classified" ? t.emergencyType[last.response.emergency_type] : t.status[status];
 }
 
 export function HistoryView({ conversations, activeId, pending, onOpen, onNew, onRemove, onClear }: Props) {
@@ -78,7 +78,7 @@ export function HistoryView({ conversations, activeId, pending, onOpen, onNew, o
                     {title}
                   </span>
                   <span className="history-info">
-                    {info && <span className={`chip chip-${info.tone}`}>{info.label}</span>}
+                    {info && `${info} · `}
                     {dayAndTime(c.updatedAt, t, dates)}
                   </span>
                 </button>

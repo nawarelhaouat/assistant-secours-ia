@@ -20,12 +20,8 @@ du témoin.
 
 | Partie | Contenu |
 |---|---|
-| Situation | premier message, protocoles suivis (« possible », jamais un diagnostic), arrivée des secours |
-| État de la personne | conscience, respiration, saignement : dernière valeur connue et son heure |
-| Changements | affichés seulement si l'état a changé |
-| Signes décrits, vos réponses | par exemple « chute », ou l'origine du saignement |
-| Gestes affichés | étapes montrées, avec l'heure |
-| Vos messages | mot pour mot |
+| En tête | dernière situation suivie (« possible », jamais un diagnostic), conscience, respiration, saignement, signes décrits |
+| Déroulement | une seule liste chronologique : messages mot pour mot, réponses, changements d'état, étapes montrées, arrivée des secours |
 | À compléter | lieu, âge et sexe, antécédents, autre, position |
 
 La structure suit la fiche PSE 04PR06 « Transmission du bilan » (p. 72) : nature de l'intervention, état de la
@@ -33,12 +29,13 @@ victime, gestes, dans l'ordre chronologique.
 
 ## Ce que le bilan ne prétend pas
 
-* **Affiché ne veut pas dire fait.** Un geste est noté « Fait, selon vous » seulement si l'utilisateur a appuyé sur
+* **Affiché ne veut pas dire fait.** Un geste est noté « Fait à … » seulement si l'utilisateur a appuyé sur
   « C'est fait ». L'heure du garrot vient de là : elle est à transmettre aux secours (PSC 02FT02, p. 19), et elle est
   approximative.
-* Une observation **lue par l'IA** dans un message est signalée « à vérifier ». Celles qui viennent d'un bouton ne le
+* Une observation **lue par l'IA** dans un message porte un astérisque, expliqué une fois : « à vérifier ». Celles qui viennent d'un bouton ne le
   sont pas.
 * « Respire-t-elle normalement ? Non » devient « Absente ou anormale » : la réponse ne permet pas d'en dire plus.
+* La mention « non validé médicalement » est à la fin du bilan copié ou imprimé, pas dans la fenêtre.
 * Après un changement de conscience, l'ancienne respiration n'est plus valable : elle redevient « Non renseigné ».
 
 ## Où sont les données

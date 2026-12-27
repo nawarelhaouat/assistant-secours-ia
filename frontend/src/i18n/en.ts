@@ -129,23 +129,15 @@ export const en: Texts = {
     open: "Report for the emergency services",
     title: "Report for the emergency services",
     loading: "Preparing the report…",
-    warning:
-      "Read it through before handing it over. Prototype, not medically validated: if in doubt, say what you saw.",
     expired:
       "The session has expired: this report is no longer available. Tell the emergency services what you saw and did.",
     failed: "The report could not be prepared. Check that the API is running.",
-    situation: "Situation",
-    started: "First message",
+    timeline: "What happened",
     helpArrived: "Help arrived",
-    state: "Condition of the person",
-    changes: "Changes",
     signs: "Signs described",
-    toCheck: "read by the AI in your message, to be checked",
-    answers: "Your answers",
-    steps: "Steps displayed",
-    done: "Done, according to you, at",
-    shown: "displayed, not confirmed",
-    words: "Your messages",
+    toCheck: "Understood from your message: please check",
+    done: "Done at",
+    shown: "Shown, not confirmed",
     completed: "To fill in",
     fields: {
       place: "Place, floor, landmark",
@@ -157,8 +149,7 @@ export const en: Texts = {
     removePosition: "Remove",
     copy: "Copy the report",
     print: "Print or PDF",
-    privacy:
-      "The report is in the assistant's memory, erased at the latest when it restarts. What you fill in here stays on this page. Copying or printing makes a copy: give it only to the emergency services.",
+    privacy: "What you fill in here stays on this page.",
   },
 
   history: {

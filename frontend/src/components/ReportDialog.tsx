@@ -5,15 +5,16 @@ import { time } from "../format";
 import { useI18n } from "../i18n";
 import { useLocation } from "../location";
 import {
-  hasChanges,
+  hasToCheck,
   NOTE_FIELDS,
   positionText,
   type ReportNotes,
   reportText,
   savedNotes,
   saveNotes,
+  timeline,
 } from "../report";
-import type { GuidanceResponse, Report, ReportObservation } from "../types";
+import type { GuidanceResponse, Report } from "../types";
 import { CheckIcon, CloseIcon, CopyIcon, PinIcon, PrintIcon, ReportIcon } from "./Icons";
 
 /** Offered as soon as there is something to hand over: during a guidance, and once it has ended. */
@@ -95,10 +96,11 @@ function ReportDialog({ sessionId, situation, onClose }: { sessionId: string; si
         )}
         {state.status === "ready" && (
           <>
-            <p className="report-warning">{t.report.warning}</p>
-            <ReportSections report={state.report}>
-              <NotesForm notes={notes} onChange={change} />
-            </ReportSections>
+            <div className="report-body">
+              <ReportSections report={state.report}>
+                <NotesForm notes={notes} onChange={change} />
+              </ReportSections>
+            </div>
             <div className="report-actions">
               <CopyReport text={() => reportText(state.report, notes, t, dates)} />
               <button type="button" className="quiet" onClick={() => window.print()}>
@@ -106,7 +108,6 @@ function ReportDialog({ sessionId, situation, onClose }: { sessionId: string; si
                 {t.report.print}
               </button>
             </div>
-            <p className="location-privacy">{t.report.privacy}</p>
             {createPortal(<PrintedReport report={state.report} notes={notes} />, document.body)}
           </>
         )}
@@ -122,10 +123,9 @@ function PrintedReport({ report, notes }: { report: Report; notes: ReportNotes }
   return (
     <div className="report-print">
       <h1>{t.report.title}</h1>
-      <p>{day}</p>
-      <p>{t.report.warning}</p>
+      <p className="report-muted">{day}</p>
       <ReportSections report={report}>
-        <dl>
+        <dl className="report-notes">
           {NOTE_FIELDS.map((field) => (
             <div key={field}>
               <dt>{t.report.fields[field]}</dt>
@@ -141,129 +141,97 @@ function PrintedReport({ report, notes }: { report: Report; notes: ReportNotes }
           )}
         </dl>
       </ReportSections>
-      <p>{report.disclaimer}</p>
+      <p className="report-muted">{report.disclaimer}</p>
     </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="report-section">
-      <h3>{title}</h3>
-      {children}
-    </section>
   );
 }
 
 /** children: the part filled in by the user, a form on the screen and plain text on paper. */
 function ReportSections({ report, children }: { report: Report; children: ReactNode }) {
-  const { t, dates } = useI18n();
+  const { t } = useI18n();
   const r = t.report;
-  const at = (iso: string) => <span className="report-time">{time(Date.parse(iso), dates)}</span>;
+  const situation = report.protocols.at(-1);
   return (
     <>
-      <Section title={r.situation}>
-        <ul>
-          <li>
-            {at(report.started_at)} {r.started}
-          </li>
-          {report.protocols.map((p, i) => (
-            <li key={i}>
-              {at(p.at)} <strong>{t.emergencyType[p.emergency_type]}</strong>
-            </li>
-          ))}
-          {report.help_arrived_at && (
-            <li>
-              {at(report.help_arrived_at)} {r.helpArrived}
-            </li>
-          )}
-        </ul>
-      </Section>
-
-      <Section title={r.state}>
-        <dl>
+      <section className="report-summary">
+        {situation && <h3>{t.emergencyType[situation.emergency_type]}</h3>}
+        <dl className="report-facts">
           {report.observations.map((o) => (
-            <Observation key={o.field} observation={o} />
+            <div key={o.field}>
+              <dt>{o.label}</dt>
+              <dd className={o.value === "unknown" ? "report-unknown" : undefined}>
+                {o.value_label}
+                {o.origin === "message" && <ToCheck />}
+              </dd>
+            </div>
           ))}
+          {report.signs.length > 0 && (
+            <div className="report-signs">
+              <dt>{r.signs}</dt>
+              <dd>
+                {report.signs.map((s) => s.label).join(", ")}
+                <ToCheck />
+              </dd>
+            </div>
+          )}
         </dl>
-      </Section>
-      {hasChanges(report) && (
-        <Section title={r.changes}>
-          <ul>
-            {report.history.map((o, i) => (
-              <li key={i}>
-                {o.at && at(o.at)} {o.label}: {o.value_label}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {report.signs.length > 0 && (
-        <Section title={r.signs}>
-          <p>
-            {report.signs.map((s) => s.label).join(" · ")} <small>({r.toCheck})</small>
+        {hasToCheck(report) && (
+          <p className="report-muted">
+            <span aria-hidden="true">* </span>
+            {r.toCheck}
           </p>
-        </Section>
-      )}
-      {report.answers.length > 0 && (
-        <Section title={r.answers}>
-          <ul>
-            {report.answers.map((a, i) => (
-              <li key={i}>
-                {at(a.at)} {a.question} <strong>{a.answer}</strong>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {report.steps.length > 0 && (
-        <Section title={r.steps}>
-          <ul>
-            {report.steps.map((s, i) => (
-              <li key={i}>
-                {at(s.at)} <strong>{s.title}</strong>{" "}
-                {s.done_at ? (
-                  <>
-                    <span className="report-done">{r.done}</span> {at(s.done_at)}
-                  </>
-                ) : (
-                  <small>{r.shown}</small>
-                )}
-                {s.answer && (
-                  <span className="report-answer">
-                    {s.answer.question} <strong>{s.answer.answer}</strong>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      <Section title={r.words}>
-        <ul>
-          {report.messages.map((m, i) => (
-            <li key={i}>
-              {at(m.at)} <q dir="auto">{m.text}</q>
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <Section title={r.completed}>{children}</Section>
+        )}
+      </section>
+
+      <section>
+        <h3>{r.timeline}</h3>
+        <Timeline report={report} />
+      </section>
+
+      <section>
+        <h3>{r.completed}</h3>
+        {children}
+      </section>
     </>
   );
 }
 
-function Observation({ observation: o }: { observation: ReportObservation }) {
-  const { t, dates } = useI18n();
+function ToCheck() {
+  const { t } = useI18n();
   return (
-    <div>
-      <dt>{o.label}</dt>
-      <dd>
-        <strong>{o.value_label}</strong>
-        {o.at && <span className="report-time">{time(Date.parse(o.at), dates)}</span>}
-        {o.origin === "message" && <small>{t.report.toCheck}</small>}
-      </dd>
-    </div>
+    <abbr className="report-mark" title={t.report.toCheck}>
+      *
+    </abbr>
+  );
+}
+
+function Timeline({ report }: { report: Report }) {
+  const { t, dates } = useI18n();
+  const r = t.report;
+  const items = timeline(report, t).map((item) => ({ ...item, clock: time(Date.parse(item.at), dates) }));
+  return (
+    <ol className="timeline">
+      {items.map((item, i) => (
+        <li key={i} className={`timeline-${item.kind}`}>
+          {/* The same minute is written once. */}
+          <span className="timeline-time">{item.clock !== items[i - 1]?.clock && item.clock}</span>
+          <span className="timeline-mark" aria-hidden="true">
+            {item.doneAt ? <CheckIcon size={15} /> : <i />}
+          </span>
+          <div>
+            <p dir="auto">
+              {item.kind === "message" ? <q>{item.text}</q> : item.text}
+              {item.toCheck && <ToCheck />}
+              {item.kind === "answer" && <strong> {item.answer}</strong>}
+            </p>
+            {item.kind === "step" && (
+              <p className="report-muted">{item.doneAt ? `${r.done} ${time(Date.parse(item.doneAt), dates)}` : r.shown}</p>
+            )}
+            {item.kind === "step" && item.answer && <p className="report-muted">{item.answer}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -306,6 +274,7 @@ function NotesForm({ notes, onChange }: { notes: ReportNotes; onChange: (next: R
           {t.report.addPosition}
         </button>
       )}
+      <p className="report-muted">{t.report.privacy}</p>
     </div>
   );
 }

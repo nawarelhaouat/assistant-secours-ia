@@ -22,7 +22,7 @@ export function dayAndTime(at: number, t: Texts, dates: string): string {
 
 export type Status = keyof Texts["status"];
 
-/** Label and color of an answer. */
+/** Label of an answer, in the history. */
 export function statusOf({ phase, notice }: GuidanceResponse): Status {
   if (phase === "guidance") return "classified";
   if (phase === "clarification") return "clarification_required";
