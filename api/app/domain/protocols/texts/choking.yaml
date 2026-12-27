@@ -1,0 +1,193 @@
+# What the user reads: the quotes of data/choking.yaml in plain words.
+# Written by the team, never by the LLM. NOT YET REVIEWED by a qualified person.
+encourage_cough:
+  fr:
+    - "Encouragez la personne à continuer de tousser."
+    - "Restez à côté d'elle et regardez si la toux faiblit ou si elle se fatigue."
+  en:
+    - "Tell the person to keep coughing."
+    - "Stay next to them and watch for the cough getting weaker or signs that they're tiring."
+  ar:
+    - "شجّع الشخص على مواصلة السعال."
+    - "ابقَ بجانبه وراقب هل يضعف السعال أو يظهر عليه التعب."
+  darija:
+    - "شجّع الشخص يبقا يكحّ."
+    - "بقا حداه وشوف واش الكحّة كتضعاف ولا بدا كيعيا."
+back_slaps:
+  fr:
+    - "Donnez 1 à 5 claques fortes dans le dos, entre les omoplates."
+    - "Laissez la personne comme elle est, debout ou assise."
+  en:
+    - "Give 1 to 5 firm slaps on the back, between the shoulder blades."
+    - "Leave the person as they are, standing or sitting."
+  ar:
+    - "أعطِ من 1 إلى 5 ضربات قوية على الظهر، بين لوحي الكتف."
+    - "اترك الشخص كما هو، واقفاً أو جالساً."
+  darija:
+    - "عطيه من 1 حتى 5 ضربات قويين فالظهر، بين الكتاف."
+    - "خلّي الشخص كيف ما هو، واقف ولا گالس."
+  how:
+    - title: {fr: "Donner les claques", en: "How to give the slaps", ar: "كيف تعطي الضربات", darija: "كيفاش تعطي الضربات"}
+      fr:
+        - "Adulte ou grand enfant : mettez-vous sur le côté, un peu en arrière. Soutenez sa poitrine d'une main, penchez-le en avant et frappez avec le talon de l'autre main ouverte."
+        - "Petit enfant : asseyez-vous, couchez-le sur votre cuisse, visage vers le bas, et frappez de la même façon."
+        - "Bébé : couchez-le à califourchon sur votre avant-bras, visage vers le sol, la tête plus basse que la poitrine. Tenez sa tête avec vos doigts de chaque côté de la bouche et frappez de la même façon."
+      en:
+        - "Adult or older child: stand to the side and slightly behind. Support their chest with one hand, lean them forward and hit with the heel of your other, open hand."
+        - "Small child: sit down, lay them face down across your thigh and hit the same way."
+        - "Baby: lay them face down along your forearm, legs either side, with the head lower than the chest. Hold the head with your fingers on each side of the mouth and hit the same way."
+      ar:
+        - "البالغ أو الطفل الكبير: قف على جانبه وإلى الخلف قليلاً. اسند صدره بيد وأمِله إلى الأمام واضرب بكعب يدك الأخرى المفتوحة."
+        - "الطفل الصغير: اجلس وضعه على فخذك ووجهه إلى الأسفل واضرب بالطريقة نفسها."
+        - "الرضيع: ضعه على ساعدك وساقاه على الجانبين ووجهه نحو الأرض، ورأسه أخفض من صدره. ثبّت رأسه بأصابعك على جانبي الفم واضرب بالطريقة نفسها."
+      darija:
+        - "الكبير ولا الدري الكبير: وقف على الجنب وشوية اللور. شد ليه صدرو بيد، ميّلو للقدام وضرب بالگدم ديال اليد الأخرى وهي محلولة."
+        - "الدري الصغير: گلس ونعّسو على فخدك، وجهو لتحت، وضرب بنفس الطريقة."
+        - "التربية: نعّسها على ذراعك، رجليها من الجناب ووجهها للأرض، والراس هابط على الصدر. شد الراس بصباعك من جوج جناب ديال الفم وضرب بنفس الطريقة."
+abdominal_compressions:
+  fr:
+    - "Faites 1 à 5 compressions du ventre : par derrière, le poing juste au-dessus du nombril, tirez franchement vers vous et vers le haut."
+    - "Si ça reste bloqué, alternez : claques dans le dos, puis compressions."
+  en:
+    - "Give 1 to 5 belly thrusts: from behind, with your fist just above the navel, pull firmly towards you and upwards."
+    - "If it's still stuck, keep alternating: back slaps, then thrusts."
+  ar:
+    - "أعطِ من 1 إلى 5 ضغطات على البطن: من الخلف، وقبضتك فوق السرة مباشرة، اسحب بقوة نحوك وإلى الأعلى."
+    - "إذا بقي الانسداد، فتابع بالتناوب: ضربات على الظهر ثم ضغطات."
+  darija:
+    - "دير من 1 حتى 5 ضغطات على الكرش: من اللور، والقبضة ديالك فوق السرة نيشان، جر بالجهد لعندك وللفوق."
+    - "إلا بقات حاصلة، بدّل بيناتهم: ضربات فالظهر، ومن بعد ضغطات."
+  how:
+    - title: {fr: "Faire les compressions", en: "How to do the thrusts", ar: "كيف تقوم بالضغطات", darija: "كيفاش دير الضغطات"}
+      fr:
+        - "Penchez la personne en avant et placez-vous derrière elle, contre son dos (à genoux pour un enfant)."
+        - "Passez vos bras sous les siens, autour du haut du ventre."
+        - "Mettez un poing fermé juste au-dessus du nombril, dos de la main vers le haut, et l'autre main dessus."
+        - "Tirez franchement vers vous et vers le haut, sans appuyer vos avant-bras sur les côtes. Relâchez entre chaque compression."
+      en:
+        - "Lean the person forward and stand behind them, against their back (kneel for a child)."
+        - "Put your arms under theirs, around the top of the belly."
+        - "Make a fist just above the navel, back of the hand facing up, and put your other hand on it."
+        - "Pull firmly towards you and upwards, without pressing your forearms on the ribs. Let go between thrusts."
+      ar:
+        - "أمِل الشخص إلى الأمام وقف خلفه ملاصقاً لظهره (على ركبتيك إن كان طفلاً)."
+        - "مرّر ذراعيك تحت ذراعيه حول أعلى البطن."
+        - "ضع قبضتك فوق السرة مباشرة، وظهر اليد إلى الأعلى، ثم ضع اليد الأخرى فوقها."
+        - "اسحب بقوة نحوك وإلى الأعلى دون الضغط بساعديك على الأضلاع. أرخِ بين كل ضغطة وأخرى."
+      darija:
+        - "ميّل الشخص للقدام ووقف وراه، لاصق مع ظهرو (على ركابيك إلا كان دري)."
+        - "دوّز ذرعانك تحت ذرعانو، على الفوق ديال الكرش."
+        - "دير القبضة ديالك فوق السرة نيشان، ظهر اليد للفوق، وحط اليد الأخرى عليها."
+        - "جر بالجهد لعندك وللفوق، بلا ما تضغط بذرعانك على الضلوع. طلق بين كل ضغطة وضغطة."
+chest_compressions:
+  fr:
+    - "Faites 1 à 5 compressions sur la poitrine, pas sur le ventre."
+    - "Debout ou assise : par derrière, le poing au centre de la poitrine, tirez franchement vers vous."
+    - "Allongée et difficile à bouger : appuyez sur la poitrine comme pour un massage cardiaque."
+    - "Si ça reste bloqué, alternez : claques dans le dos, puis compressions."
+  en:
+    - "Give 1 to 5 thrusts on the chest, not the belly."
+    - "Standing or sitting: from behind, with your fist on the centre of the chest, pull firmly towards you."
+    - "Lying down and hard to move: push on the chest as you would for CPR."
+    - "If it's still stuck, keep alternating: back slaps, then thrusts."
+  ar:
+    - "أعطِ من 1 إلى 5 ضغطات على الصدر، وليس على البطن."
+    - "إذا كان واقفاً أو جالساً: من الخلف، وقبضتك على وسط الصدر، اسحب بقوة نحوك."
+    - "إذا كان مستلقياً ويصعب تحريكه: اضغط على الصدر كما في إنعاش القلب."
+    - "إذا بقي الانسداد، فتابع بالتناوب: ضربات على الظهر ثم ضغطات."
+  darija:
+    - "دير من 1 حتى 5 ضغطات على الصدر، ماشي على الكرش."
+    - "إلا كان واقف ولا گالس: من اللور، والقبضة ديالك على وسط الصدر، جر بالجهد لعندك."
+    - "إلا كان ناعس وصعيب تحرّكو: ضغط على الصدر بحال الإنعاش ديال القلب."
+    - "إلا بقات حاصلة، بدّل بيناتهم: ضربات فالظهر، ومن بعد ضغطات."
+  how:
+    - title: {fr: "Faire les compressions", en: "How to do the thrusts", ar: "كيف تقوم بالضغطات", darija: "كيفاش دير الضغطات"}
+      fr:
+        - "Placez-vous derrière la personne, passez vos avant-bras sous ses bras et entourez sa poitrine."
+        - "Mettez un poing fermé au centre de la poitrine, dos de la main vers le haut, sur la moitié basse du sternum mais pas sur sa pointe. Posez l'autre main dessus."
+        - "Tirez franchement vers vous sans appuyer vos avant-bras sur les côtes. Relâchez complètement entre chaque compression."
+      en:
+        - "Stand behind the person, put your forearms under their arms and wrap them around the chest."
+        - "Make a fist on the centre of the chest, back of the hand facing up, on the lower half of the breastbone but not on its tip. Put your other hand on it."
+        - "Pull firmly towards you without pressing your forearms on the ribs. Let go completely between thrusts."
+      ar:
+        - "قف خلف الشخص ومرّر ساعديك تحت ذراعيه وأحِط صدره."
+        - "ضع قبضتك على وسط الصدر، وظهر اليد إلى الأعلى، على النصف السفلي من عظم القص وليس على طرفه. ضع اليد الأخرى فوقها."
+        - "اسحب بقوة نحوك دون الضغط بساعديك على الأضلاع. أرخِ تماماً بين كل ضغطة وأخرى."
+      darija:
+        - "وقف ورا الشخص، دوّز ذرعانك تحت ذرعانو ودوّرهم على صدرو."
+        - "دير القبضة ديالك على وسط الصدر، ظهر اليد للفوق، فالنص التحتاني ديال عظم الصدر ولكن ماشي على الراس ديالو. حط اليد الأخرى عليها."
+        - "جر بالجهد لعندك بلا ما تضغط بذرعانك على الضلوع. طلق كامل بين كل ضغطة وضغطة."
+infant_compressions:
+  fr:
+    - "Faites 1 à 5 compressions sur la poitrine du bébé, avec vos deux pouces."
+    - "Posez-le sur vos cuisses, visage vers le haut, la tête plus basse que le corps."
+    - "Si ça reste bloqué, alternez : claques dans le dos, puis compressions."
+  en:
+    - "Give 1 to 5 thrusts on the baby's chest, with your two thumbs."
+    - "Lay them face up on your thighs, with the head lower than the body."
+    - "If it's still stuck, keep alternating: back slaps, then thrusts."
+  ar:
+    - "أعطِ من 1 إلى 5 ضغطات على صدر الرضيع بإبهاميك."
+    - "ضعه على فخذيك ووجهه إلى الأعلى، ورأسه أخفض من جسمه."
+    - "إذا بقي الانسداد، فتابع بالتناوب: ضربات على الظهر ثم ضغطات."
+  darija:
+    - "دير من 1 حتى 5 ضغطات على صدر التربية، بجوج بهامات."
+    - "حطها على فخادك، وجهها للفوق، والراس هابط على الجسم."
+    - "إلا بقات حاصلة، بدّل بيناتهم: ضربات فالظهر، ومن بعد ضغطات."
+  how:
+    - title: {fr: "Faire les compressions", en: "How to do the thrusts", ar: "كيف تقوم بالضغطات", darija: "كيفاش دير الضغطات"}
+      fr:
+        - "Mettez votre avant-bras contre le dos du bébé, la main soutenant sa tête, et retournez-le visage vers le haut."
+        - "Posez son dos et sa tête sur vos deux cuisses, la tête plus basse que le corps."
+        - "Entourez sa poitrine de vos mains et placez vos deux pouces l'un sur l'autre au centre, sur la moitié basse du sternum."
+        - "Enfoncez de plus d'un tiers de la hauteur de la poitrine et relâchez complètement entre chaque compression."
+      en:
+        - "Put your forearm along the baby's back, with your hand supporting the head, and turn them face up."
+        - "Rest their back and head on both your thighs, with the head lower than the body."
+        - "Wrap your hands around the chest and put your two thumbs one on top of the other in the centre, on the lower half of the breastbone."
+        - "Push down more than a third of the height of the chest and let go completely between thrusts."
+      ar:
+        - "ضع ساعدك على ظهر الرضيع ويدك تسند رأسه، ثم أدره ووجهه إلى الأعلى."
+        - "ضع ظهره ورأسه على فخذيك معاً، ورأسه أخفض من جسمه."
+        - "أحِط صدره بيديك وضع إبهاميك أحدهما فوق الآخر في الوسط، على النصف السفلي من عظم القص."
+        - "اضغط بعمق يتجاوز ثلث ارتفاع الصدر، وأرخِ تماماً بين كل ضغطة وأخرى."
+      darija:
+        - "دير ذراعك مع ظهر التربية، ويدّك شادّة ليها الراس، وقلّبها ووجهها للفوق."
+        - "حط ظهرها وراسها على فخادك بجوج، والراس هابط على الجسم."
+        - "دوّر يدّيك على صدرها وحط جوج بهامات وحدة فوق وحدة فالوسط، فالنص التحتاني ديال عظم الصدر."
+        - "نزّل كثر من الثلث ديال العلو ديال الصدر، وطلق كامل بين كل ضغطة وضغطة."
+after_relief:
+  fr:
+    - "Installez la personne confortablement et desserrez ses vêtements."
+    - "Appelez le 141 ou le 15, ou faites appeler quelqu'un, et suivez leurs consignes."
+    - "Protégez-la de la chaleur, du froid et de la pluie."
+    - "Restez avec elle, surveillez-la sans arrêt et parlez-lui régulièrement."
+  en:
+    - "Make the person comfortable and loosen their clothes."
+    - "Call 141 or 15, or have someone call, and do what they tell you."
+    - "Protect them from heat, cold and rain."
+    - "Stay with them, watch them all the time and keep talking to them."
+  ar:
+    - "ضع الشخص في وضعية مريحة وأرخِ ملابسه."
+    - "اتصل بالرقم 141 أو 15، أو اطلب من أحد أن يتصل، واتبع تعليماتهم."
+    - "احمه من الحر والبرد والمطر."
+    - "ابقَ معه وراقبه باستمرار وتحدث إليه بانتظام."
+  darija:
+    - "ريّح الشخص وطلق ليه الحوايج المزيّرين."
+    - "عيّط لـ141 ولا 15، ولا قول لشي واحد يعيّط، ودير اللي يقولو ليك."
+    - "بعّدو من السخونية والبرد والشتا."
+    - "بقا معاه، حضيه ديما وهضر معاه."
+lost_consciousness:
+  fr:
+    - "Aidez la personne à descendre au sol, sans la laisser tomber."
+    - "Commencez le massage cardiaque tout de suite. Touchez « C'est fait » et je vous guide."
+  en:
+    - "Help the person down to the ground, without letting them fall."
+    - "Then start CPR right away. Tap \"Done\" and I'll guide you."
+  ar:
+    - "ساعد الشخص على النزول إلى الأرض دون أن يسقط."
+    - "ثم ابدأ إنعاش القلب فوراً. اضغط «تم ذلك» وسأرشدك."
+  darija:
+    - "عاون الشخص يهبط للأرض بلا ما يطيح."
+    - "ومن بعد بدا الضغط على الصدر دغيا. ورّك على «درتها» ونوجّهك."

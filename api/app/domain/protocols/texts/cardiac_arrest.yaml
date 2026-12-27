@@ -1,0 +1,121 @@
+# What the user reads: the quotes of data/cardiac_arrest.yaml in plain words.
+# Written by the team, never by the LLM. NOT YET REVIEWED by a qualified person.
+alert_with_helper:
+  fr:
+    - "Dites à la personne qui est avec vous d'appeler le 141 ou le 15."
+    - "Demandez-lui ensuite d'aller chercher un défibrillateur (DAE) et de l'installer."
+  en:
+    - "Tell the person with you to call 141 or 15."
+    - "Then have them fetch a defibrillator (AED) and set it up."
+  ar:
+    - "قل لمن معك أن يتصل بالرقم 141 أو 15."
+    - "ثم اطلب منه أن يحضر جهاز إزالة الرجفان (DAE) ويركّبه."
+  darija:
+    - "قول للي معاك يعيّط لـ141 ولا 15."
+    - "ومن بعد يمشي يجيب جهاز الصدمات (DAE) ويركّبو."
+alert_alone:
+  fr:
+    - "Appelez le 141 ou le 15, mettez le haut-parleur et commencez le massage cardiaque en même temps."
+    - "Pas de téléphone ou pas de réseau ? Allez chercher de l'aide, puis revenez auprès de la personne."
+    - "Si un défibrillateur (DAE) est tout près, utilisez-le dès que possible et suivez sa voix. Arrêtez le massage le moins possible."
+  en:
+    - "Call 141 or 15, put the phone on speaker and start chest compressions at the same time."
+    - "No phone or no signal? Go and get help, then come back to the person."
+    - "If a defibrillator (AED) is close by, use it as soon as you can and follow its voice. Stop the compressions as little as possible."
+  ar:
+    - "اتصل بالرقم 141 أو 15، وشغّل مكبر الصوت وابدأ تدليك القلب في الوقت نفسه."
+    - "لا هاتف أو لا شبكة؟ اذهب لطلب النجدة ثم عد إلى الشخص."
+    - "إذا كان جهاز إزالة الرجفان (DAE) قريباً، فاستعمله في أقرب وقت واتبع تعليماته الصوتية. لا توقف التدليك إلا لأقل وقت ممكن."
+  darija:
+    - "عيّط لـ141 ولا 15، شعّل الهوت پارلور وبدا الضغط على الصدر فنفس الوقت."
+    - "ما كاينش تيليفون ولا الريزو؟ سير طلب المساعدة ورجع حدا الشخص."
+    - "إلا كان جهاز الصدمات (DAE) قريب، خدم بيه فأقرب وقت وتبع الصوت ديالو. ما تحبسش الضغط غير قليل ما يمكن."
+cpr:
+  fr:
+    - "Commencez tout de suite : des compressions au centre de la poitrine, puis des insufflations (bouche-à-bouche)."
+    - "Adulte : 30 compressions, puis 2 insufflations, et recommencez."
+    - "Enfant ou bébé : 15 compressions, puis 2 insufflations, et recommencez."
+    - "Si vous ne pouvez pas faire d'insufflations, faites seulement les compressions, sans arrêt, à un rythme de 100 à 120 par minute."
+    - "Avec un défibrillateur : reprenez dès que le choc est donné, ou s'il n'y a pas de choc, sans attendre qu'il vous le dise."
+    - "Continuez jusqu'à ce que le défibrillateur demande d'arrêter ou que les secours prennent le relais."
+  en:
+    - "Start right now: push on the centre of the chest, then give rescue breaths (mouth-to-mouth)."
+    - "Adult: 30 pushes, then 2 breaths, and repeat."
+    - "Child or baby: 15 pushes, then 2 breaths, and repeat."
+    - "If you can't give breaths, just keep pushing without stopping, 100 to 120 times a minute."
+    - "With a defibrillator: start again as soon as the shock is given, or if there is no shock, without waiting for it to tell you."
+    - "Keep going until the defibrillator asks you to stop or the emergency team takes over."
+  ar:
+    - "ابدأ فوراً: ضغطات على وسط الصدر، ثم نفخات (فم لفم)."
+    - "البالغ: 30 ضغطة ثم نفختان، وكرّر."
+    - "الطفل أو الرضيع: 15 ضغطة ثم نفختان، وكرّر."
+    - "إذا لم تستطع إعطاء النفخات، فاكتفِ بالضغطات دون توقف، بمعدل 100 إلى 120 في الدقيقة."
+    - "مع جهاز إزالة الرجفان: استأنف فور إعطاء الصدمة، أو إن لم تُعطَ صدمة، دون انتظار أن يطلب منك ذلك."
+    - "واصل إلى أن يطلب الجهاز التوقف أو يتولى فريق الإسعاف الأمر."
+  darija:
+    - "بدا دابا: ضغط على وسط الصدر، ومن بعد نفخ (فم لفم)."
+    - "الكبير: 30 ضغطة، ومن بعد جوج نفخات، وعاود."
+    - "الدري ولا التربية: 15 ضغطة، ومن بعد جوج نفخات، وعاود."
+    - "إلا ما قدرتيش تنفخ، دير غير الضغط بلا ما تحبس، من 100 حتى 120 فالدقيقة."
+    - "مع جهاز الصدمات: كمّل غير يعطي الصدمة، ولا إلا ما عطاش الصدمة، بلا ما تسنّاه يقولها ليك."
+    - "بقا هكاك حتى يقول ليك الجهاز حبس ولا يجي الإسعاف يتكلّف."
+  how:
+    - title: {fr: "Faire les compressions", en: "How to push on the chest", ar: "كيف تضغط على الصدر", darija: "كيفاش تضغط على الصدر"}
+      fr:
+        - "Allongez la personne sur le dos, si possible sur une surface dure, comme le sol."
+        - "Adulte : posez le talon d'une main au centre de la poitrine, sur la moitié basse du sternum. Mettez l'autre main dessus, doigts croisés et relevés pour ne pas appuyer sur les côtes. Bras tendus, enfoncez d'environ 5 cm, jamais plus de 6 cm."
+        - "Enfant : même endroit, avec le talon d'une seule main, doigts relevés et bras tendu. Enfoncez d'un tiers de l'épaisseur de la poitrine, environ 5 cm."
+        - "Bébé : entourez sa poitrine de vos mains et posez vos deux pouces l'un sur l'autre au centre, sur la moitié basse du sternum. Enfoncez d'un tiers de l'épaisseur, environ 4 cm."
+      en:
+        - "Lay the person flat on their back, on a hard surface like the floor if possible."
+        - "Adult: put the heel of one hand on the centre of the chest, on the lower half of the breastbone. Put your other hand on top, fingers locked and lifted so you don't press on the ribs. Arms straight, push down about 5 cm, never more than 6 cm."
+        - "Child: same place, with the heel of one hand only, fingers lifted and arm straight. Push down a third of the depth of the chest, about 5 cm."
+        - "Baby: wrap your hands around the chest and put your two thumbs one on top of the other in the centre, on the lower half of the breastbone. Push down a third of the depth, about 4 cm."
+      ar:
+        - "مدّد الشخص على ظهره، على سطح صلب كالأرض إن أمكن."
+        - "البالغ: ضع كعب يدك على وسط الصدر، على النصف السفلي من عظم القص. ضع اليد الأخرى فوقها مع تشبيك الأصابع ورفعها حتى لا تضغط على الأضلاع. اجعل ذراعيك ممدودتين واضغط بعمق 5 سم تقريباً، ولا تتجاوز 6 سم."
+        - "الطفل: المكان نفسه، بكعب يد واحدة فقط، مع رفع الأصابع ومدّ الذراع. اضغط بعمق ثلث سُمك الصدر، أي 5 سم تقريباً."
+        - "الرضيع: أحِط صدره بيديك وضع إبهاميك أحدهما فوق الآخر في الوسط، على النصف السفلي من عظم القص. اضغط بعمق ثلث السُمك، أي 4 سم تقريباً."
+      darija:
+        - "نعّس الشخص على ظهرو، على شي حاجة قاصحة بحال الأرض إلا كان ممكن."
+        - "الكبير: حط الگدم ديال يدّك على وسط الصدر، فالنص التحتاني ديال عظم الصدر. حط اليد الأخرى فوقها، شبّك الصباع وهزّهم باش ما تضغطش على الضلوع. ذرعانك مجبّدين، نزّل شي 5 سنتيم، وعمّرك ما تفوت 6."
+        - "الدري: نفس البلاصة، بالگدم ديال يد وحدة، الصباع مهزوزين والذراع مجبّد. نزّل الثلث ديال غلض الصدر، شي 5 سنتيم."
+        - "التربية: دوّر يدّيك على صدرها وحط جوج بهامات وحدة فوق وحدة فالوسط، فالنص التحتاني ديال عظم الصدر. نزّل الثلث ديال الغلض، شي 4 سنتيم."
+    - title: {fr: "Ouvrir les voies aériennes", en: "How to open the airway", ar: "كيف تفتح مجرى التنفس", darija: "كيفاش تحلّ مجرى التنفس"}
+      fr:
+        - "Posez une main sur le front, et 2 ou 3 doigts de l'autre main sur l'os, juste sous la pointe du menton."
+        - "Adulte ou enfant : basculez doucement la tête en arrière en levant le menton."
+        - "Bébé : gardez la tête droite, dans l'alignement du corps, et levez le menton sans trop pencher la tête en arrière."
+      en:
+        - "Put one hand on the forehead, and 2 or 3 fingers of the other hand on the bone just under the tip of the chin."
+        - "Adult or child: gently tilt the head back while lifting the chin."
+        - "Baby: keep the head straight, in line with the body, and lift the chin without tilting the head too far back."
+      ar:
+        - "ضع يداً على الجبهة، وإصبعين أو ثلاثة من اليد الأخرى على العظم تحت طرف الذقن مباشرة."
+        - "البالغ أو الطفل: أمِل الرأس بلطف إلى الخلف مع رفع الذقن."
+        - "الرضيع: أبقِ الرأس مستقيماً على امتداد الجسم، وارفع الذقن دون إمالة الرأس كثيراً إلى الخلف."
+      darija:
+        - "حط يد على الجبهة، وجوج ولا تلاتة ديال الصباع من اليد الأخرى على العظم اللي تحت اللحية نيشان."
+        - "الكبير ولا الدري: ميّل الراس بالشوية للور وهزّ اللحية."
+        - "التربية: خلّي الراس مقاد مع الجسم، وهزّ اللحية بلا ما تميّل الراس بزاف للور."
+    - title: {fr: "Faire les insufflations", en: "How to give breaths", ar: "كيف تعطي النفخات", darija: "كيفاش تنفخ"}
+      fr:
+        - "Gardez la tête dans cette position pendant les insufflations."
+        - "Adulte ou enfant : pincez le nez avec la main posée sur le front. Avec l'autre, ouvrez un peu la bouche en gardant le menton levé. Prenez une inspiration normale et couvrez sa bouche avec la vôtre, bien appuyée."
+        - "Bébé : couvrez à la fois sa bouche et son nez avec votre bouche."
+        - "Soufflez progressivement jusqu'à ce que la poitrine commence à se soulever, puis une deuxième fois de la même façon."
+      en:
+        - "Keep the head in that position while you give breaths."
+        - "Adult or child: pinch the nose with the hand on the forehead. With the other, open the mouth a little and keep the chin up. Take a normal breath and cover their mouth with yours, pressed firmly."
+        - "Baby: cover both the mouth and the nose with your mouth."
+        - "Blow in steadily until the chest starts to rise, then a second time the same way."
+      ar:
+        - "حافظ على هذه الوضعية للرأس أثناء النفخ."
+        - "البالغ أو الطفل: اقرص الأنف باليد الموضوعة على الجبهة. وباليد الأخرى افتح الفم قليلاً مع إبقاء الذقن مرفوعاً. خذ نفساً عادياً وضع فمك مفتوحاً على فمه مع الضغط بإحكام."
+        - "الرضيع: غطِّ فمه وأنفه معاً بفمك."
+        - "انفخ تدريجياً إلى أن يبدأ الصدر بالارتفاع، ثم مرة ثانية بالطريقة نفسها."
+      darija:
+        - "خلّي الراس فهاد الوضعية ملي تكون كتنفخ."
+        - "الكبير ولا الدري: قرص النيف باليد اللي على الجبهة. وبالأخرى حلّ الفم شوية وخلّي اللحية مهزوزة. خد نفس عادي وغطّي فمو بفمك وزيّر مزيان."
+        - "التربية: غطّي الفم والنيف بجوج بفمك."
+        - "نفخ بالشوية حتى يبدا الصدر يطلع، ومن بعد مرة ثانية بنفس الطريقة."

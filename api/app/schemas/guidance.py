@@ -51,17 +51,25 @@ class SourceSection(BaseModel):
 
 
 class TechniqueResponse(BaseModel):
-    source: SourceSection
+    title: str
     instructions: list[str]
+
+
+class QuotedSection(BaseModel):
+    source: SourceSection
+    lines: list[str] = Field(description="Exact quotes of the source, in French.")
 
 
 class StepResponse(BaseModel):
     id: str
     number: int = Field(description="Position in this guidance, from 1.")
     title: str = Field(description="Short label written by the team, in the response language.")
-    instructions: list[str] = Field(description="Exact quotes of the source, in French.")
+    instructions: list[str] = Field(
+        description="Written by the team from the quotes, in the response language."
+    )
     techniques: list[TechniqueResponse]
     source: SourceSection
+    quotes: list[QuotedSection] = Field(description="What the instructions were written from.")
     is_final: bool
 
 
@@ -161,25 +169,36 @@ def _step(state: GuidanceState, library: ProtocolLibrary, lang: ResponseLanguage
     assert protocol is not None  # noqa: S101 - guidance phase always has a protocol
     step = library.step(protocol.category.value, state["step"] or "")
     title = protocol.source_title
+    source = SourceSection(
+        source_title=title,
+        section_code=protocol.section_code,
+        section_title=protocol.section_title,
+        page_start=protocol.page_start,
+        page_end=protocol.page_end,
+    )
     return StepResponse(
         id=f"{protocol.category.value}/{step.id}",
         number=state["step_count"],
         title=step.title[lang],
-        instructions=list(step.instructions),
+        instructions=list(step.text.get(lang, ())),
         techniques=[
-            TechniqueResponse(
-                source=SourceSection(source_title=title, **t.model_dump(exclude={"instructions"})),
-                instructions=list(t.instructions),
-            )
-            for t in step.techniques
+            TechniqueResponse(title=t.title[lang], instructions=list(t.text[lang])) for t in step.techniques
         ],
-        source=SourceSection(
-            source_title=title,
-            section_code=protocol.section_code,
-            section_title=protocol.section_title,
-            page_start=protocol.page_start,
-            page_end=protocol.page_end,
-        ),
+        source=source,
+        quotes=[
+            QuotedSection(source=source, lines=list(step.instructions)),
+            *(
+                QuotedSection(
+                    source=SourceSection(
+                        source_title=title, **t.model_dump(include=set(SourceSection.model_fields))
+                    ),
+                    lines=list(t.instructions),
+                )
+                for t in step.techniques
+            ),
+        ]
+        if step.instructions
+        else [],
         is_final=step.is_final,
     )
 

@@ -61,6 +61,18 @@ steps:
           - "o entourer le thorax du nourrisson avec les mains ;"
           - "o placer la pulpe des deux pouces placés l’un sur l’autre, au centre de la poitrine, sur la moitié inférieure du sternum ;"
           - "o réaliser des compressions d’une profondeur d’un tiers de son épaisseur, soit environ 4 cm ;"
+      - section_code: 02FT06
+        section_title: "Libération des voies aériennes"
+        page_start: 29
+        page_end: 29
+        instructions:
+          - "placer la paume d’une main sur le front de la victime ;"
+          - "placer 2 ou 3 doigts de l’autre main, juste sous la pointe du menton en prenant appui sur l’os."
+          - "Chez l’adulte ou l’enfant"
+          - "o basculer doucement la tête de la victime en arrière en appuyant sur le front tout en élevant le menton pour libérer les voies aériennes."
+          - "Chez le nourrisson"
+          - "o amener doucement la tête du nourrisson en position neutre dans l'alignement du torse ;"
+          - "o élever le menton tout en évitant une bascule excessive susceptible de provoquer une extension du rachis cervical et une gêne de la ventilation."
       - section_code: 02FT08
         section_title: "Insufflations"
         page_start: 32

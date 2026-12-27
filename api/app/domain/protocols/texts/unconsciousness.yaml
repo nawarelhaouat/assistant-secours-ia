@@ -1,0 +1,134 @@
+# What the user reads: the quotes of data/unconsciousness.yaml in plain words.
+# Written by the team, never by the LLM. NOT YET REVIEWED by a qualified person.
+check_breathing:
+  fr:
+    - "Allongez la personne sur le dos et vérifiez si elle respire, pendant 10 secondes au plus."
+    - "Basculez doucement sa tête en arrière et levez son menton pour dégager le passage de l'air (pour un bébé, gardez la tête droite)."
+    - "En gardant cette position, mettez votre oreille et votre joue au-dessus de sa bouche et de son nez."
+    - "Regardez si le ventre et la poitrine se soulèvent, écoutez, et sentez si de l'air sort."
+    - "Si vous êtes seul, appelez à l'aide autour de vous."
+  en:
+    - "Lay the person on their back and check if they're breathing, for 10 seconds at most."
+    - "Gently tilt the head back and lift the chin to open the airway (for a baby, keep the head straight)."
+    - "Holding that position, put your ear and cheek over their mouth and nose."
+    - "Look for the belly and chest rising, listen, and feel for air coming out."
+    - "If you're alone, call out for help."
+  ar:
+    - "مدّد الشخص على ظهره وتحقق من تنفسه، لمدة 10 ثوانٍ على الأكثر."
+    - "أمِل رأسه بلطف إلى الخلف وارفع ذقنه لفتح مجرى الهواء (للرضيع: أبقِ الرأس مستقيماً)."
+    - "مع الحفاظ على هذه الوضعية، قرّب أذنك وخدك من فمه وأنفه."
+    - "انظر هل يرتفع البطن والصدر، واستمع، وتحسس خروج الهواء."
+    - "إذا كنت وحدك، فاطلب المساعدة ممن حولك."
+  darija:
+    - "نعّس الشخص على ظهرو وشوف واش كيتنفس، 10 ثواني على الأكثر."
+    - "ميّل راسو بالشوية للور وهزّ ليه اللحية باش يدوز الهوا (إلا كانت تربية، خلّي الراس مقاد)."
+    - "وبقا شادّو هكا، قرّب ودنك وخدّك لفمو ونيفو."
+    - "شوف واش الكرش والصدر كيطلعو، سمع، وحس واش الهوا خارج."
+    - "إلا كنتي بوحدك، غوّت على شي حد يعاونك."
+  how:
+    - title: {fr: "Ouvrir les voies aériennes", en: "How to open the airway", ar: "كيف تفتح مجرى التنفس", darija: "كيفاش تحلّ مجرى التنفس"}
+      fr:
+        - "Posez une main sur le front, et 2 ou 3 doigts de l'autre main sur l'os, juste sous la pointe du menton."
+        - "Adulte ou enfant : basculez doucement la tête en arrière en levant le menton."
+        - "Bébé : gardez la tête droite, dans l'alignement du corps, et levez le menton sans trop pencher la tête en arrière."
+      en:
+        - "Put one hand on the forehead, and 2 or 3 fingers of the other hand on the bone just under the tip of the chin."
+        - "Adult or child: gently tilt the head back while lifting the chin."
+        - "Baby: keep the head straight, in line with the body, and lift the chin without tilting the head too far back."
+      ar:
+        - "ضع يداً على الجبهة، وإصبعين أو ثلاثة من اليد الأخرى على العظم تحت طرف الذقن مباشرة."
+        - "البالغ أو الطفل: أمِل الرأس بلطف إلى الخلف مع رفع الذقن."
+        - "الرضيع: أبقِ الرأس مستقيماً على امتداد الجسم، وارفع الذقن دون إمالة الرأس كثيراً إلى الخلف."
+      darija:
+        - "حط يد على الجبهة، وجوج ولا تلاتة ديال الصباع من اليد الأخرى على العظم اللي تحت اللحية نيشان."
+        - "الكبير ولا الدري: ميّل الراس بالشوية للور وهزّ اللحية."
+        - "التربية: خلّي الراس مقاد مع الجسم، وهزّ اللحية بلا ما تميّل الراس بزاف للور."
+recovery_position:
+  fr:
+    - "Tournez la personne sur le côté, dans une position stable (position latérale de sécurité)."
+    - "Appelez le 141 ou le 15, ou faites appeler quelqu'un."
+  en:
+    - "Turn the person onto their side, in a stable position (the recovery position)."
+    - "Call 141 or 15, or have someone call."
+  ar:
+    - "أدر الشخص على جنبه في وضعية ثابتة (وضعية الأمان الجانبية)."
+    - "اتصل بالرقم 141 أو 15، أو اطلب من أحد أن يتصل."
+  darija:
+    - "قلّب الشخص على جنبو، فوضعية ثابتة (وضعية الأمان)."
+    - "عيّط لـ141 ولا 15، ولا قول لشي واحد يعيّط."
+  how:
+    - title: {fr: "Tourner la personne", en: "How to turn them", ar: "كيف تدير الشخص", darija: "كيفاش تقلّبو"}
+      fr:
+        - "Enlevez ses lunettes et rapprochez doucement ses jambes l'une de l'autre."
+        - "Placez le bras qui est de votre côté à angle droit, coude plié, paume vers le haut."
+        - "Mettez-vous à genoux près de sa poitrine. Prenez son autre main et tenez-en le dos contre son oreille, de votre côté, votre paume contre la sienne."
+        - "De l'autre main, attrapez la jambe la plus éloignée juste derrière le genou et relevez-la, le pied au sol."
+        - "Reculez un peu, puis tirez sur cette jambe pour faire rouler la personne vers vous, en une fois et sans brusquerie, jusqu'à ce que le genou touche le sol."
+        - "Dégagez doucement votre main de sous sa tête, en retenant son coude, pour que la tête reste en arrière."
+        - "Ouvrez sa bouche sans bouger la tête et sans ramener le menton vers la poitrine."
+        - "Bébé : tenez-le sur le côté dans vos bras, son dos contre vous."
+      en:
+        - "Take off their glasses and gently bring their legs together."
+        - "Put the arm on your side at a right angle, elbow bent, palm up."
+        - "Kneel next to their chest. Take their other hand and hold the back of it against the ear on your side, your palm against theirs."
+        - "With your other hand, take the far leg just behind the knee and lift it, keeping the foot on the ground."
+        - "Move back a little, then pull on that leg to roll them towards you, in one smooth movement, until the knee touches the ground."
+        - "Gently slide your hand out from under their head while holding their elbow, so the head stays tilted back."
+        - "Open their mouth without moving the head or bringing the chin down to the chest."
+        - "Baby: hold them on their side in your arms, their back against you."
+      ar:
+        - "انزع نظارته وقرّب ساقيه إحداهما من الأخرى بلطف."
+        - "ضع ذراعه القريبة منك بزاوية قائمة، والمرفق مثنياً وراحة اليد إلى الأعلى."
+        - "اجثُ على ركبتيك بجانب صدره. أمسك يده الأخرى وثبّت ظهرها على أذنه من جهتك، راحة يدك على راحة يده."
+        - "بيدك الأخرى أمسك الساق البعيدة من خلف الركبة مباشرة وارفعها مع إبقاء القدم على الأرض."
+        - "ابتعد قليلاً ثم اسحب هذه الساق لتديره نحوك، بحركة واحدة ودون عنف، إلى أن تلمس الركبة الأرض."
+        - "اسحب يدك بلطف من تحت رأسه مع تثبيت مرفقه، حتى يبقى الرأس مائلاً إلى الخلف."
+        - "افتح فمه دون تحريك الرأس ودون تقريب الذقن من الصدر."
+        - "الرضيع: احمله على جنبه بين ذراعيك وظهره إليك."
+      darija:
+        - "حيّد ليه النضاضر وقرّب رجليه بالشوية لبعضياتهم."
+        - "دير الذراع اللي من جيهتك مربّع، المرفق مثني والكف للفوق."
+        - "ركّع حدا صدرو. شد يدّو الأخرى ولصق ظهرها على ودنو من جيهتك، كفّك على كفّو."
+        - "باليد الأخرى شد الرجل البعيدة من ورا الركبة وهزّها، والقدم باقي فالأرض."
+        - "رجع شوية للور، ومن بعد جر هاد الرجل باش يتقلّب لجيهتك، فمرة وحدة وبلا عنف، حتى توصل الركبة للأرض."
+        - "حيّد يدّك بالشوية من تحت راسو ونتا شاد المرفق ديالو، باش يبقى الراس مايل للور."
+        - "حلّ ليه فمو بلا ما تحرّك الراس وبلا ما تهبّط اللحية للصدر."
+        - "التربية: شدّها على جنبها بين ذرعانك، ظهرها ليك."
+keep_on_back:
+  fr:
+    - "Laissez la personne sur le dos."
+    - "Appelez le 141 ou le 15, ou faites appeler quelqu'un, et suivez leurs consignes."
+    - "Si elle vomit, tournez-la sur le côté en gardant si possible la tête, le cou et le dos alignés. Faites-vous aider si vous pouvez."
+  en:
+    - "Leave the person on their back."
+    - "Call 141 or 15, or have someone call, and do what they tell you."
+    - "If they vomit, turn them onto their side, keeping the head, neck and back in line if possible. Get someone to help you if you can."
+  ar:
+    - "اترك الشخص على ظهره."
+    - "اتصل بالرقم 141 أو 15، أو اطلب من أحد أن يتصل، واتبع تعليماتهم."
+    - "إذا تقيأ، فأدره على جنبه مع إبقاء الرأس والرقبة والظهر على خط واحد إن أمكن. اطلب من أحد مساعدتك إن استطعت."
+  darija:
+    - "خلّي الشخص على ظهرو."
+    - "عيّط لـ141 ولا 15، ولا قول لشي واحد يعيّط، ودير اللي يقولو ليك."
+    - "إلا تقيّا، قلّبو على جنبو والراس والعنق والظهر مقادين إلا كان ممكن. خلّي شي واحد يعاونك إلا قدرتي."
+watch_breathing:
+  fr:
+    - "Surveillez sa respiration sans arrêt, jusqu'à l'arrivée des secours."
+    - "Regardez le ventre et la poitrine se soulever, écoutez, et sentez les mouvements avec le plat de la main."
+    - "Protégez la personne de la chaleur, du froid et de la pluie."
+    - "Si elle s'arrête de respirer ou respire bizarrement, rappelez le 141 ou le 15 et dites-le-moi avec le bouton ci-dessous : il faudra commencer le massage cardiaque."
+  en:
+    - "Keep watching their breathing until the emergency team arrives."
+    - "Look for the belly and chest rising, listen, and feel the movement with the flat of your hand."
+    - "Protect them from heat, cold and rain."
+    - "If they stop breathing or breathe strangely, call 141 or 15 again and tell me with the button below: you'll need to start CPR."
+  ar:
+    - "راقب تنفسه باستمرار إلى أن يصل الإسعاف."
+    - "انظر إلى ارتفاع البطن والصدر، واستمع، وتحسس الحركة براحة يدك."
+    - "احمه من الحر والبرد والمطر."
+    - "إذا توقف تنفسه أو صار غير طبيعي، فاتصل مجدداً بالرقم 141 أو 15 وأخبرني بالزر أدناه: سيكون عليك بدء إنعاش القلب."
+  darija:
+    - "بقا حاضي التنفس ديالو حتى يجي الإسعاف."
+    - "شوف الكرش والصدر كيطلعو، سمع، وحس بالحركة بكفّ يدّك."
+    - "بعّدو من السخونية والبرد والشتا."
+    - "إلا حبس التنفس ولا ولّا ماشي عادي، عاود عيّط لـ141 ولا 15 وقولها ليا بالبوطونة اللي لتحت: خاصك تبدا الضغط على الصدر."
