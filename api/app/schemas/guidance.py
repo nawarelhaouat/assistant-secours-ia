@@ -75,6 +75,7 @@ class GuidanceResponse(BaseModel):
 
     request_id: str
     session_id: str
+    case: int = Field(description="Increases when a new situation starts in the same session.")
     phase: Phase
     language: DetectedLanguage
     emergency_type: EmergencyType = Field(description="Potential emergency category (not a diagnosis).")
@@ -113,6 +114,7 @@ class GuidanceResponse(BaseModel):
         return cls(
             request_id=request_id,
             session_id=session_id,
+            case=state["case"],
             phase=Phase(state["phase"]),
             language=language,
             emergency_type=EmergencyType(state["category"]),
