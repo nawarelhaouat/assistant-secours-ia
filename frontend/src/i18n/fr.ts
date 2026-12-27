@@ -36,6 +36,22 @@ export const fr = {
     disclaimer: "Urgence réelle : appelez d'abord les secours. Prototype académique ENSA, non validé médicalement.",
   },
 
+  voice: {
+    dictate: "Dicter le message",
+    stop: "Arrêter et transcrire",
+    transcribing: "Transcription en cours…",
+    check: "Vérifiez le texte avant de l'envoyer : la reconnaissance vocale peut se tromper.",
+    errors: {
+      unsupported: "Le micro n'est disponible que sur https ou localhost, dans un navigateur récent.",
+      denied: "Accès au micro refusé. Autorisez-le dans la barre d'adresse du navigateur.",
+      noMicrophone: "Aucun micro utilisable n'a été trouvé.",
+      silent: "Aucune parole entendue. Rapprochez-vous du micro et réessayez.",
+      notInstalled: "La reconnaissance vocale n'est pas installée (python scripts/setup_speech.py).",
+      unreachable: "Impossible de joindre l'API. Est-elle démarrée ?",
+      failed: "La transcription a échoué. Réessayez ou écrivez le message.",
+    },
+  },
+
   chat: {
     loading: "Analyse en cours (jusqu’à 30 s avec le modèle local)…",
     interrupted: "L'analyse a été interrompue avant la réponse.",

@@ -1,5 +1,5 @@
 import type { InterfaceLanguage } from "./i18n";
-import type { ErrorCode, GuidanceResponse, RequestLanguage, TurnInput } from "./types";
+import type { DictationErrorCode, ErrorCode, GuidanceResponse, RequestLanguage, TurnInput } from "./types";
 
 export class ApiError extends Error {
   readonly code: ErrorCode;
@@ -40,4 +40,28 @@ export async function guide(
   }
   if (body?.error?.code === "session_not_found") throw new ApiError("expired");
   throw new ApiError("rejected", body?.error?.message ?? `HTTP ${response.status}`);
+}
+
+export class DictationError extends Error {
+  readonly code: DictationErrorCode;
+
+  constructor(code: DictationErrorCode) {
+    super(code);
+    this.code = code;
+  }
+}
+
+/** POST /api/transcribe: text of a recording (WAV), empty when nobody speaks. */
+export async function transcribe(wav: Blob, language: RequestLanguage, signal: AbortSignal): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/transcribe?language=${language}`, { method: "POST", body: wav, signal });
+  } catch {
+    throw new DictationError("unreachable");
+  }
+  const body = await response.json().catch(() => null);
+  if (response.ok && typeof body?.text === "string") return body.text;
+  if (body?.error?.code === "speech_unavailable") throw new DictationError("notInstalled");
+  // The proxy of Vite answers 5xx without JSON when the API is stopped.
+  throw new DictationError(body ? "failed" : "unreachable");
 }

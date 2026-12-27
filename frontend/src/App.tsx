@@ -9,7 +9,7 @@ import { Welcome } from "./components/Welcome";
 import { useI18n } from "./i18n";
 import { useTheme } from "./theme";
 import type { RequestLanguage } from "./types";
-import { useConversations } from "./useConversations";
+import { MAX_LENGTH, useConversations } from "./useConversations";
 import { useView } from "./useView";
 
 export default function App() {
@@ -66,6 +66,7 @@ export default function App() {
               inputRef={inputRef}
               value={input}
               onChange={setInput}
+              onDictated={(text) => setInput((before) => `${before.trimEnd()} ${text}`.trim().slice(0, MAX_LENGTH))}
               onSend={submit}
               language={language}
               onLanguage={setLanguage}
