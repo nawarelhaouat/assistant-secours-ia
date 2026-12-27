@@ -29,8 +29,9 @@ export default function App() {
   }
 
   function submit() {
-    if (loading || !input.trim()) return;
-    send(input, language);
+    const text = input.trim();
+    if (loading || !text) return;
+    send(text, { message: text }, language);
     setInput("");
   }
 
@@ -39,6 +40,8 @@ export default function App() {
     inputRef.current?.focus();
   }
 
+  const last = active?.messages.at(-1);
+  const phase = last?.role === "bot" ? last.response.phase : null;
   const canStartNew = view === "conversation" ? active !== null : view === "historique" && conversations.length > 0;
 
   return (
@@ -49,7 +52,13 @@ export default function App() {
         {view === "conversation" && (
           <main className="conversation">
             {active ? (
-              <ChatView key={active.id} conversation={active} loading={loading} onRetry={() => retry(language)} />
+              <ChatView
+                key={active.id}
+                conversation={active}
+                loading={loading}
+                onRetry={() => retry(language)}
+                onAnswer={(label, turn) => send(label, turn, language)}
+              />
             ) : (
               <Welcome onExample={fillExample} />
             )}
@@ -61,7 +70,7 @@ export default function App() {
               language={language}
               onLanguage={setLanguage}
               loading={loading}
-              answering={active !== null && active.context !== null}
+              phase={phase}
             />
           </main>
         )}

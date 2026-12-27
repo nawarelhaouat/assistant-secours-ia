@@ -27,6 +27,7 @@ export const fr = {
   composer: {
     describe: "Décrivez la situation…",
     answer: "Répondez à la question ci-dessus…",
+    change: "Décrivez ce qui change, ou utilisez les boutons…",
     describeLabel: "Description de la situation",
     answerLabel: "Votre réponse",
     messageLanguage: "Langue du message",
@@ -36,7 +37,6 @@ export const fr = {
   },
 
   chat: {
-    combined: "Envoyé avec votre description précédente",
     loading: "Analyse en cours (jusqu’à 30 s avec le modèle local)…",
     interrupted: "L'analyse a été interrompue avant la réponse.",
     retry: "Réessayer",
@@ -45,25 +45,32 @@ export const fr = {
     errors: {
       unreachable: "Impossible de joindre l'API. Est-elle démarrée ?",
       rejected: "L'API a refusé la requête.",
+      expired: "La session a expiré. Décrivez de nouveau la situation pour reprendre le guidage.",
       unexpected: "Erreur inattendue.",
     },
   },
 
   answer: {
-    protocol: "Protocole",
+    step: "Étape",
+    how: "Comment faire",
+    full: "Voir la fiche complète",
+    changed: "La situation change ?",
+    quoted: "Consignes citées mot pour mot depuis la fiche, en français.",
     source: "Source",
     sheet: "fiche",
     page: "p.",
     passages: "Passages consultés",
     score: "score",
-    unavailable: "La base de protocoles est indisponible pour le moment (Qdrant ou modèle d'embedding).",
-    notFound: "Aucune fiche de protocole indexée pour cette situation.",
+    unavailable: "La fiche complète est indisponible pour le moment (Qdrant ou modèle d'embedding). Les étapes restent utilisables.",
+    notFound: "La fiche complète n'est pas indexée. Les étapes restent utilisables.",
   },
   status: {
     classified: "Situation identifiée",
     clarification_required: "Précision nécessaire",
     out_of_scope: "Hors périmètre",
     technical_failure: "Erreur technique",
+    completed: "Guidage terminé",
+    unclear: "Guidage arrêté",
   },
   emergencyType: {
     cardiac_arrest: "Arrêt cardiaque possible",

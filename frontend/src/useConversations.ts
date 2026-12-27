@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, assist } from "./api";
+import { ApiError, guide } from "./api";
 import type { InterfaceLanguage } from "./i18n";
 import { loadState, saveState } from "./storage";
-import type { Conversation, Message, RequestLanguage } from "./types";
+import type { Conversation, Message, RequestLanguage, TurnInput } from "./types";
 
 // Same limit as MAX_MESSAGE_LENGTH in the API (.env.example).
 export const MAX_LENGTH = 1000;
@@ -29,23 +29,30 @@ export function useConversations(responseLanguage: InterfaceLanguage) {
 
   // The answer goes to the conversation that asked, even if another one is open by then.
   const request = useCallback(
-    async (id: string, payload: string, language: RequestLanguage) => {
+    async (id: string, sessionId: string | null, input: TurnInput, language: RequestLanguage) => {
       setPending((prev) => new Set(prev).add(id));
       let message: Message;
-      let context: string | null | undefined;
+      let session = sessionId;
       try {
-        const response = await assist(payload, language, responseLanguage);
+        const response = await guide(sessionId, input, language, responseLanguage).catch((err) => {
+          // The API forgot the session (restart, long pause): a description opens a new one.
+          if (sessionId && "message" in input && err instanceof ApiError && err.code === "expired") {
+            return guide(null, input, language, responseLanguage);
+          }
+          throw err;
+        });
         message = { id: newId(), at: Date.now(), role: "bot", response };
-        context = response.status === "clarification_required" ? payload : null;
+        session = response.session_id;
       } catch (err) {
         const { code, detail } = err instanceof ApiError ? err : { code: "unexpected" as const, detail: undefined };
         message = { id: newId(), at: Date.now(), role: "error", code, detail };
+        if (code === "expired") session = null;
       }
       update(id, (c) => ({
         ...c,
         updatedAt: message.at,
         messages: [...c.messages, message],
-        context: context === undefined ? c.context : context,
+        sessionId: session,
       }));
       setPending((prev) => {
         const next = new Set(prev);
@@ -56,23 +63,20 @@ export function useConversations(responseLanguage: InterfaceLanguage) {
     [responseLanguage, update],
   );
 
+  /** text: what is shown in the user's bubble (typed text or label of the button). */
   const send = useCallback(
-    (text: string, language: RequestLanguage) => {
-      const trimmed = text.trim();
-      if (!trimmed || (active && pending.has(active.id))) return;
-      const context = active?.context ?? null;
-      const combined = context !== null;
-      const payload = (combined ? `${context}\n${trimmed}` : trimmed).slice(-MAX_LENGTH);
+    (text: string, input: TurnInput, language: RequestLanguage) => {
+      if (active && pending.has(active.id)) return;
       const now = Date.now();
-      const message: Message = { id: newId(), at: now, role: "user", text: trimmed, combined, payload };
+      const message: Message = { id: newId(), at: now, role: "user", text, input };
       const id = active?.id ?? newId();
       if (active) {
         update(id, (c) => ({ ...c, updatedAt: now, messages: [...c.messages, message] }));
       } else {
-        const created: Conversation = { id, createdAt: now, updatedAt: now, messages: [message], context: null };
+        const created: Conversation = { id, createdAt: now, updatedAt: now, messages: [message], sessionId: null };
         setState((prev) => ({ conversations: [created, ...prev.conversations], activeId: id }));
       }
-      void request(id, payload, language);
+      void request(id, active?.sessionId ?? null, input, language);
     },
     [active, pending, request, update],
   );
@@ -84,7 +88,7 @@ export function useConversations(responseLanguage: InterfaceLanguage) {
       const last = active.messages.findLast((m) => m.role === "user");
       if (!last) return;
       update(active.id, (c) => ({ ...c, messages: c.messages.filter((m, i) => m.role !== "error" || i < c.messages.length - 1) }));
-      void request(active.id, last.payload, language);
+      void request(active.id, active.sessionId, last.input, language);
     },
     [active, pending, request, update],
   );

@@ -4,7 +4,7 @@ import type { Conversation } from "./types";
 // closed. These two functions are the only place to change once conversations
 // are saved per user in a database.
 
-const KEY = "secours:conversations:v1";
+const KEY = "secours:conversations:v2";
 
 export interface SavedState {
   conversations: Conversation[];

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import orb from "../assets/orb.webp";
-import { dayAndTime } from "../format";
+import { dayAndTime, statusOf } from "../format";
 import { type Texts, useI18n } from "../i18n";
 import type { Conversation } from "../types";
 import { PlusIcon, TrashIcon } from "./Icons";
@@ -19,8 +19,8 @@ function summary(c: Conversation, waiting: boolean, t: Texts): { label: string; 
   if (waiting) return { label: t.history.pending, tone: "pending" };
   const last = c.messages.findLast((m) => m.role === "bot");
   if (!last) return null;
-  const { status, emergency_type } = last.response;
-  return { label: status === "classified" ? t.emergencyType[emergency_type] : t.status[status], tone: status };
+  const status = statusOf(last.response);
+  return { label: status === "classified" ? t.emergencyType[last.response.emergency_type] : t.status[status], tone: status };
 }
 
 export function HistoryView({ conversations, activeId, pending, onOpen, onNew, onRemove, onClear }: Props) {
