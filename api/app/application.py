@@ -27,7 +27,8 @@ from app.orchestration.sessions import SessionStore
 from app.retrieval.embeddings import OllamaEmbedder
 from app.retrieval.qdrant_client import QdrantConnector
 from app.retrieval.retriever import ProtocolRetriever
-from app.routes import assistance, classification, guidance, health
+from app.routes import assistance, classification, guidance, health, transcription
+from app.speech.recognizer import SpeechRecognizer, WhisperRecognizer
 
 DESCRIPTION = """
 Sprint 1 backend of a secure, multilingual first aid assistant (academic prototype, Morocco).
@@ -93,12 +94,14 @@ def create_app(
     inference_client: InferenceClient | None = None,
     qdrant: QdrantConnector | None = None,
     retriever: ProtocolRetriever | None = None,
+    speech_recognizer: SpeechRecognizer | None = None,
 ) -> FastAPI:
     """Build the FastAPI application.
 
     ``inference_client``, ``qdrant`` and ``retriever`` can be injected (tests);
     otherwise they are created in the lifespan with a shared HTTPX client. When
     the two first are injected without a retriever, protocols are "unavailable".
+    ``speech_recognizer`` defaults to Whisper, loaded at the first recording.
     """
     settings = settings or get_settings()
     configure_logging(settings.log_level)
@@ -143,6 +146,9 @@ def create_app(
         openapi_url="/openapi.json" if docs_enabled else None,
     )
     app.state.settings = settings
+    app.state.speech_recognizer = speech_recognizer or WhisperRecognizer(
+        settings.speech_model_dir, settings.speech_num_threads
+    )
     if inference_client is not None and qdrant is not None:
         _wire(app, settings, inference_client, qdrant, retriever)
 
@@ -168,4 +174,5 @@ def create_app(
     app.include_router(classification.router)
     app.include_router(assistance.router)
     app.include_router(guidance.router)
+    app.include_router(transcription.router)
     return app

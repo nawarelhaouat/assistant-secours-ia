@@ -11,7 +11,13 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.core.exceptions import InputRejectedError, SessionNotFoundError
+from app.core.exceptions import (
+    AudioTooLongError,
+    InputRejectedError,
+    InvalidAudioError,
+    SessionNotFoundError,
+    SpeechUnavailableError,
+)
 from app.core.http import UTF8JSONResponse as JSONResponse
 from app.schemas.responses import ErrorBody, ErrorDetail, ErrorResponse
 
@@ -80,6 +86,21 @@ async def session_not_found_handler(request: Request, exc: SessionNotFoundError)
     return _error(request, 404, "session_not_found", "The guidance session is unknown or has expired.")
 
 
+async def invalid_audio_handler(request: Request, exc: InvalidAudioError) -> JSONResponse:
+    return _error(request, 422, "invalid_audio", f"The recording can't be read: {exc}.")
+
+
+async def audio_too_long_handler(request: Request, exc: AudioTooLongError) -> JSONResponse:
+    return _error(request, 413, "audio_too_long", "The recording is too long.")
+
+
+async def speech_unavailable_handler(request: Request, exc: SpeechUnavailableError) -> JSONResponse:
+    logger.warning("speech_unavailable", extra={"reason": str(exc)})
+    return _error(
+        request, 503, "speech_unavailable", "Speech recognition is not installed (scripts/setup_speech.py)."
+    )
+
+
 async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     return _error(request, exc.status_code, f"http_{exc.status_code}", str(exc.detail))
 
@@ -95,5 +116,8 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, validation_exception_handler)  # type: ignore[arg-type]
     app.add_exception_handler(InputRejectedError, input_rejected_handler)  # type: ignore[arg-type]
     app.add_exception_handler(SessionNotFoundError, session_not_found_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(InvalidAudioError, invalid_audio_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(AudioTooLongError, audio_too_long_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(SpeechUnavailableError, speech_unavailable_handler)  # type: ignore[arg-type]
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)  # type: ignore[arg-type]
     app.add_exception_handler(Exception, unexpected_exception_handler)
