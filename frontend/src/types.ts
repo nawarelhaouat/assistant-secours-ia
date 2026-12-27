@@ -1,12 +1,8 @@
-// Mirrors AssistanceResponse in api/app/schemas/responses.py.
+// Mirrors GuidanceResponse in api/app/schemas/guidance.py.
 
 export type RequestLanguage = "auto" | "fr" | "en" | "ar" | "darija";
 
-export type ClassificationStatus =
-  | "classified"
-  | "clarification_required"
-  | "out_of_scope"
-  | "technical_failure";
+export type Phase = "clarification" | "guidance" | "completed" | "stopped";
 
 export type EmergencyType =
   | "cardiac_arrest"
@@ -40,34 +36,65 @@ export interface SourceReference {
   score: number;
 }
 
-export interface AssistanceResponse {
+export interface SourceSection {
+  source_title: string;
+  section_code: string;
+  section_title: string;
+  page_start: number;
+  page_end: number;
+}
+
+export interface Step {
+  id: string;
+  number: number;
+  title: string;
+  // Exact quotes, in French. "o " and "§ " start the sub-levels, as in the source.
+  instructions: string[];
+  techniques: { source: SourceSection; instructions: string[] }[];
+  source: SourceSection;
+  is_final: boolean;
+}
+
+export interface Choice {
+  id: string;
+  label: string;
+}
+
+export interface GuidanceResponse {
   request_id: string;
-  status: ClassificationStatus;
+  session_id: string;
+  phase: Phase;
   language: string;
   emergency_type: EmergencyType;
-  candidate_types: string[];
-  observations: Record<string, string | null | unknown>;
-  missing_information: string[];
-  requires_clarification: boolean;
-  clarification_questions: string[];
-  fallback_reason: string | null;
+  changed_from: EmergencyType | null;
+  notice: string;
   user_message: string;
+  step: Step | null;
+  prompt: { id: string; question: string | null; choices: Choice[] } | null;
+  events: Choice[];
+  observations: Record<string, string>;
+  fallback_reason: string | null;
   warnings: string[];
-  prompt_version: string;
-  disclaimer: string;
   protocol_status: ProtocolStatus;
   protocol: Protocol | null;
   sources: SourceReference[];
+  disclaimer: string;
 }
 
-// Conversations kept by the frontend (the API is stateless).
+/** What one turn sends: free text, the answer to a prompt, or a change of situation. */
+export type TurnInput =
+  | { message: string }
+  | { answer: { prompt_id: string; choice: string } }
+  | { event: string };
 
-export type ErrorCode = "unreachable" | "rejected" | "unexpected";
+// Conversations kept by the frontend. The API only remembers the running session.
+
+export type ErrorCode = "unreachable" | "rejected" | "expired" | "unexpected";
 
 export type Message =
-  // payload: what was really sent to the API (previous description included), reused by "Réessayer".
-  | { id: string; at: number; role: "user"; text: string; combined: boolean; payload: string }
-  | { id: string; at: number; role: "bot"; response: AssistanceResponse }
+  // input: what was sent to the API, reused by "Réessayer". text: what the user typed or the button's label.
+  | { id: string; at: number; role: "user"; text: string; input: TurnInput }
+  | { id: string; at: number; role: "bot"; response: GuidanceResponse }
   | { id: string; at: number; role: "error"; code: ErrorCode; detail?: string };
 
 export interface Conversation {
@@ -75,6 +102,6 @@ export interface Conversation {
   createdAt: number;
   updatedAt: number;
   messages: Message[];
-  // Description to resend with the next message after a clarification question.
-  context: string | null;
+  // Guidance session of the API; null before the first answer or once it has expired.
+  sessionId: string | null;
 }

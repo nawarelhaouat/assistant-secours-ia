@@ -445,7 +445,8 @@ description, for example:
 2. The user answers "oui, elle respire".
 3. Send `Une personne est tombée et ne répond plus. Elle respire.`
 
-A conversational loop managed by the server is planned for Sprint 3 (LangGraph).
+`POST /api/guide` manages the conversation on the server instead: see
+[guidance-workflow.md](../architecture/guidance-workflow.md).
 
 ### 11.2 Fallback reasons
 

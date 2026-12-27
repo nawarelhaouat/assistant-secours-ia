@@ -25,6 +25,7 @@ export const ar: Texts = {
   composer: {
     describe: "صف الحالة…",
     answer: "أجب عن السؤال أعلاه…",
+    change: "صف ما تغيّر، أو استعمل الأزرار…",
     describeLabel: "وصف الحالة",
     answerLabel: "جوابك",
     messageLanguage: "لغة الرسالة",
@@ -34,7 +35,6 @@ export const ar: Texts = {
   },
 
   chat: {
-    combined: "أُرسل مع وصفك السابق",
     loading: "جارٍ التحليل (حوالي 25 ثانية على المعالج)…",
     interrupted: "توقف التحليل قبل وصول الجواب.",
     retry: "إعادة المحاولة",
@@ -43,25 +43,32 @@ export const ar: Texts = {
     errors: {
       unreachable: "تعذر الاتصال بواجهة API. هل هي قيد التشغيل؟",
       rejected: "رفضت واجهة API الطلب.",
+      expired: "انتهت الجلسة. صف الحالة من جديد لمتابعة التوجيه.",
       unexpected: "خطأ غير متوقع.",
     },
   },
 
   answer: {
-    protocol: "البروتوكول",
+    step: "الخطوة",
+    how: "كيفية القيام بذلك",
+    full: "عرض البطاقة الكاملة",
+    changed: "هل تغيّرت الحالة؟",
+    quoted: "تعليمات منقولة حرفياً من البطاقة، بالفرنسية.",
     source: "المصدر",
     sheet: "بطاقة",
     page: "ص.",
     passages: "المقاطع المعتمدة",
     score: "الدرجة",
-    unavailable: "قاعدة البروتوكولات غير متاحة حالياً (Qdrant أو نموذج التضمين).",
-    notFound: "لا توجد بطاقة بروتوكول لهذه الحالة.",
+    unavailable: "البطاقة الكاملة غير متاحة حالياً (Qdrant أو نموذج التضمين). الخطوات تبقى صالحة للاستعمال.",
+    notFound: "البطاقة الكاملة غير مفهرسة. الخطوات تبقى صالحة للاستعمال.",
   },
   status: {
     classified: "تم تحديد الحالة",
     clarification_required: "يلزم توضيح",
     out_of_scope: "خارج النطاق",
     technical_failure: "خطأ تقني",
+    completed: "انتهى التوجيه",
+    unclear: "توقف التوجيه",
   },
   emergencyType: {
     cardiac_arrest: "سكتة قلبية محتملة",

@@ -1,0 +1,95 @@
+category: unconsciousness
+source_id: psc-rtn-2026
+source_title: "Références techniques nationales - Premiers Secours Citoyen (PSC)"
+section_code: 02PR04
+section_title: "Perte de connaissance"
+page_start: 36
+page_end: 37
+entry: check_breathing
+steps:
+  - id: check_breathing
+    title: {fr: "Vérifier la respiration", en: "Check breathing", ar: "التحقق من التنفس", darija: "شوف واش كيتنفس"}
+    instructions:
+      - "demander de l’aide, si vous êtes seul ;"
+      - "l’allonger sur le dos, quelle que soit sa position initiale ;"
+      - "libérer les voies aériennes ;"
+      - "rechercher la respiration sur 10 secondes au plus. Pour cela :"
+      - "o maintenir la libération des voies aériennes ;"
+      - "o se pencher sur la victime, oreille et joue du secouriste au-dessus de la bouche et du nez de la victime pour :"
+      - "§ regarder si le ventre et la poitrine se soulèvent ;"
+      - "§ écouter d’éventuels sons provoqués par la respiration ;"
+      - "§ sentir un éventuel flux d’air à l’expiration."
+    techniques:
+      - section_code: 02FT06
+        section_title: "Libération des voies aériennes"
+        page_start: 29
+        page_end: 29
+        instructions:
+          - "placer la paume d’une main sur le front de la victime ;"
+          - "placer 2 ou 3 doigts de l’autre main, juste sous la pointe du menton en prenant appui sur l’os."
+          - "Chez l’adulte ou l’enfant"
+          - "o basculer doucement la tête de la victime en arrière en appuyant sur le front tout en élevant le menton pour libérer les voies aériennes."
+          - "Chez le nourrisson"
+          - "o amener doucement la tête du nourrisson en position neutre dans l'alignement du torse ;"
+          - "o élever le menton tout en évitant une bascule excessive susceptible de provoquer une extension du rachis cervical et une gêne de la ventilation."
+    question: breathing_normally
+    next:
+      "yes": cause
+      "no": cardiac_arrest/helper
+      unknown: cardiac_arrest/helper
+    rule_sources:
+      - source_id: erc-bls-fr-2025
+        page: 9
+        quote: "En cas de doute, supposez qu'il s'agit d'un arrêt cardiaque et commencez la RCP."
+
+  - id: cause
+    title: {fr: "Chercher la cause", en: "Find the cause", ar: "البحث عن السبب", darija: "قلّب على السبب"}
+    question: trauma_or_unknown_cause
+    next: {"yes": keep_on_back, "no": recovery_position, unknown: keep_on_back}
+
+  - id: recovery_position
+    title: {fr: "Position latérale de sécurité (PLS)", en: "Recovery position", ar: "وضعية الأمان الجانبية", darija: "وضعية الأمان على الجنب (PLS)"}
+    instructions:
+      - "la placer en position stable sur le côté : en position latérale de sécurité (PLS) ;"
+      - "faire alerter ou alerter les secours ;"
+    techniques:
+      - section_code: 02FT10
+        section_title: "Position latérale de sécurité - PLS"
+        page_start: 38
+        page_end: 39
+        instructions:
+          - "Chez l’adulte ou l’enfant"
+          - "o retirer les lunettes de la victime si elle en porte ;"
+          - "o rapprocher délicatement les membres inférieurs de l'axe du corps ;"
+          - "o placer le bras de la victime, situé du côté secouriste, à angle droit de son corps ;"
+          - "o plier le coude de ce même bras en gardant la paume de la main de la victime tournée vers le haut ;"
+          - "o se placer à genoux ou en trépied à côté de la victime, au niveau de son thorax ;"
+          - "o saisir le bras opposé de la victime et amener le dos de la main de la victime sur son oreille, côté secouriste ;"
+          - "o maintenir le dos de la main de la victime pressée contre son oreille, paume contre paume ;"
+          - "o attraper la jambe opposée de la victime, avec l'autre main, juste derrière le genou ;"
+          - "o relever la jambe de la victime, tout en gardant le pied au sol ;"
+          - "o s'éloigner du thorax de la victime afin de pouvoir la retourner sans avoir à reculer."
+          - "o tirer sur la jambe relevée de la victime afin de la faire pivoter vers le secouriste, jusqu'à ce que le genou touche le sol, sans brusquerie et en un seul temps ;"
+          - "o dégager doucement la main du secouriste située sous la tête de la victime, tout en préservant la bascule de la tête en arrière, en maintenant le coude de la victime à l'aide de la main du secouriste précédemment située au genou."
+          - "o ouvrir la bouche de la victime sans mobiliser la tête et sans rabattre le menton sur le sternum ;"
+          - "Chez le nourrisson"
+          - "o Placer le nourrisson sur le côté, le plus souvent dans les bras du secouriste, dos du nourrisson contre lui."
+    next: {done: watch_breathing}
+
+  - id: keep_on_back
+    title: {fr: "Laisser la victime sur le dos", en: "Leave the person on their back", ar: "ترك المصاب على ظهره", darija: "خلّي المصاب على ظهرو"}
+    instructions:
+      - "laisser la victime sur le dos ;"
+      - "faire alerter ou alerter les secours, respecter leurs consignes ;"
+      - "si la victime vomit ou régurgite, la mettre sur le côté en maintenant si possible l’axe tête-cou-tronc, en demandant de l’aide le cas échéant."
+    next: {done: watch_breathing}
+
+  - id: watch_breathing
+    title: {fr: "Surveiller la respiration", en: "Keep watching the breathing", ar: "مراقبة التنفس باستمرار", darija: "بقا حاضي التنفس"}
+    instructions:
+      - "surveiller en permanence la respiration de la victime, jusqu’à l’arrivée des secours. Pour cela :"
+      - "o regarder si le ventre et la poitrine se soulèvent ;"
+      - "o écouter d’éventuels sons provoqués par la respiration ;"
+      - "o sentir, avec le plat de la main, les mouvements du ventre et de la poitrine."
+      - "protéger contre la chaleur, le froid ou les intempéries ;"
+      - "si la respiration de la victime s’arrête ou devient anormale, il convient d’adopter la conduite à tenir face à un arrêt cardiaque et de prévenir les secours de l’évolution."

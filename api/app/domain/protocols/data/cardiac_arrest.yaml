@@ -1,0 +1,79 @@
+category: cardiac_arrest
+source_id: psc-rtn-2026
+source_title: "Références techniques nationales - Premiers Secours Citoyen (PSC)"
+section_code: 02PR03
+section_title: "Arrêt cardiaque"
+page_start: 26
+page_end: 28
+entry: helper
+steps:
+  - id: helper
+    title: {fr: "Alerter les secours", en: "Call for help", ar: "طلب النجدة", darija: "عيّط للإسعاف"}
+    question: helper_present
+    next: {"yes": alert_with_helper, "no": alert_alone}
+
+  - id: alert_with_helper
+    title: {fr: "Faire alerter et demander un défibrillateur", en: "Have someone call and fetch a defibrillator", ar: "اطلب من شخص الاتصال وإحضار مزيل الرجفان", darija: "قول لشي واحد يعيّط ويجيب جهاز الصدمات (DAE)"}
+    instructions:
+      - "si un tiers est présent, lui demander d’alerter les secours, et de ramener et installer un DAE"
+    next: {done: cpr}
+
+  - id: alert_alone
+    title: {fr: "Alerter seul, sans retarder la réanimation", en: "Call alone, without delaying CPR", ar: "الاتصال بمفردك دون تأخير الإنعاش", darija: "عيّط بوحدك بلا ما تعطّل الإنعاش"}
+    instructions:
+      - "si aucun tiers n’est présent :"
+      - "o alerter les secours :"
+      - "§ avec un téléphone portable, si vous disposez du mode haut-parleur, l’activer et débuter immédiatement la RCP en même temps que vous alertez ;"
+      - "§ en l’absence de téléphone ou de réseau, quitter la victime pour aller alerter puis revenir auprès de la victime."
+      - "o si un DAE est proche :"
+      - "§ le mettre en œuvre le plus tôt possible et suivre ses indications vocales ;"
+      - "§ interrompre le massage cardiaque le moins possible."
+    next: {done: cpr}
+
+  - id: cpr
+    title: {fr: "Réanimation cardio-pulmonaire", en: "Cardiopulmonary resuscitation (CPR)", ar: "الإنعاش القلبي الرئوي", darija: "الإنعاش ديال القلب والتنفس"}
+    instructions:
+      - "débuter immédiatement une RCP en répétant des cycles de :"
+      - "o adulte : 30 compressions thoraciques / 2 insufflations ;"
+      - "o enfant et nourrisson : 15 compressions thoraciques / 2 insufflations."
+      - "si un DAE est installé, reprendre la RCP immédiatement après la délivrance, ou non, d'un choc électrique par le DAE, sans attendre ses instructions vocales."
+      - "poursuivre la RCP jusqu’à une demande d’interruption par le DAE ou le relais par les services de secours."
+      - "Si les insufflations ne peuvent pas être effectuées (maladie infectieuse et contagieuse, vomissements, traumatisme majeur de la face, répulsion, etc.), il faut réaliser uniquement les compressions thoraciques en continu à un rythme de 100 à 120 compressions par minute."
+    techniques:
+      - section_code: 02FT07
+        section_title: "Compressions thoraciques"
+        page_start: 30
+        page_end: 31
+        instructions:
+          - "La victime est installée en position horizontale, sur le dos, de préférence sur un plan dur (sol, table, etc.)."
+          - "Chez l’adulte"
+          - "o placer le talon d’une main au centre de la poitrine, sur la moitié inférieure du sternum ;"
+          - "o placer l’autre main au-dessus de la première et entrecroiser les doigts des deux mains ;"
+          - "o relever les doigts pour ne pas appuyer sur les côtes ;"
+          - "o tendre les bras et verrouiller les coudes ;"
+          - "o réaliser des compressions thoraciques d’une profondeur d’environ 5 cm, sans dépasser 6 cm."
+          - "Chez l’enfant"
+          - "o placer le talon d’une main au centre de la poitrine, sur la moitié inférieure du sternum ;"
+          - "o relever les doigts pour ne pas appuyer sur les côtes ;"
+          - "o tendre les bras et verrouiller le coude ;"
+          - "o réaliser des compressions d’une profondeur d’un tiers de son épaisseur, soit environ 5 cm ;"
+          - "Chez le nourrisson"
+          - "o entourer le thorax du nourrisson avec les mains ;"
+          - "o placer la pulpe des deux pouces placés l’un sur l’autre, au centre de la poitrine, sur la moitié inférieure du sternum ;"
+          - "o réaliser des compressions d’une profondeur d’un tiers de son épaisseur, soit environ 4 cm ;"
+      - section_code: 02FT08
+        section_title: "Insufflations"
+        page_start: 32
+        page_end: 32
+        instructions:
+          - "libérer les voies aériennes de la victime et maintenir cette position durant les insufflations ;"
+          - "Chez l’adulte et l’enfant"
+          - "o pincer le nez de la victime entre le pouce et l'index de la main tenant le front ;"
+          - "o ouvrir légèrement la bouche de la victime en utilisant l'autre main et maintenir le menton élevé ;"
+          - "o inspirer, sans excès ;"
+          - "o appliquer la bouche largement ouverte autour de la bouche de la victime en appuyant fermement ;"
+          - "Chez le nourrisson"
+          - "o englober avec la bouche à la fois la bouche et le nez de la victime ;"
+          - "Dans tous les cas"
+          - "o insuffler progressivement jusqu'à ce que la poitrine de la victime commence à se soulever ;"
+          - "o insuffler une seconde fois dans les mêmes conditions."

@@ -1,0 +1,151 @@
+category: choking
+source_id: psc-rtn-2026
+source_title: "Références techniques nationales - Premiers Secours Citoyen (PSC)"
+section_code: 02PR02
+section_title: "Obstruction des voies aériennes"
+page_start: 20
+page_end: 21
+entry: assess_cough
+steps:
+  - id: assess_cough
+    title: {fr: "Évaluer l'obstruction", en: "Assess the blockage", ar: "تقييم الانسداد", darija: "شوف درجة الاختناق"}
+    if_unconscious: lost_consciousness
+    question: able_to_cough
+    next: {"yes": encourage_cough, "no": back_slaps}
+
+  - id: encourage_cough
+    title: {fr: "Encourager à tousser", en: "Encourage coughing", ar: "التشجيع على السعال", darija: "شجّعو باش يكحّ"}
+    if_unconscious: lost_consciousness
+    instructions:
+      - "continuer d’encourager la victime à tousser ;"
+      - "surveiller l’efficacité de la toux ou l’apparition de signes de fatigue."
+    question: still_coughing
+    next: {relieved: after_relief, "no": back_slaps}
+
+  - id: back_slaps
+    title: {fr: "Claques dans le dos", en: "Back slaps", ar: "ضربات على الظهر", darija: "ضربات فالظهر"}
+    if_unconscious: lost_consciousness
+    instructions:
+      - "laisser la victime dans la position où elle se trouve, généralement debout ou assise ;"
+      - "donner de 1 à 5 « claques dans le dos » ;"
+    techniques:
+      - section_code: 02FT03
+        section_title: "Désobstruction par des claques dans le dos"
+        page_start: 22
+        page_end: 22
+        instructions:
+          - "Chez l’adulte et le grand enfant"
+          - "o se placer sur le côté et légèrement en arrière de la victime ;"
+          - "o soutenir le thorax avec une main et pencher la victime vers l’avant ;"
+          - "o donner de 1 à 5 claques vigoureuses dans le dos, entre les omoplates, avec le talon de la main ouverte."
+          - "Chez la victime qui peut tenir sur la cuisse du secouriste"
+          - "o s'asseoir et basculer la victime sur sa cuisse, la face vers le bas ;"
+          - "o donner de 1 à 5 claques vigoureuses dans le dos, entre les omoplates, avec le talon de la main ouverte."
+          - "Chez la victime qui peut tenir sur l’avant-bras du secouriste"
+          - "o maintenir sa tête avec les doigts, de part et d'autre de la bouche ;"
+          - "o coucher la victime à califourchon sur l'avant-bras, la face vers le sol ;"
+          - "o incliner la victime afin que la tête soit plus basse que le thorax ;"
+          - "o donner de 1 à 5 claques vigoureuses dans le dos, entre les omoplates, avec le talon de la main ouverte."
+    question: airway_cleared
+    next: {"yes": after_relief, "no": choose_compressions}
+
+  - id: choose_compressions
+    title: {fr: "Choisir les compressions", en: "Choose the compressions", ar: "اختيار نوع الضغطات", darija: "ختار نوع الضغط"}
+    if_unconscious: lost_consciousness
+    question: compression_type
+    next:
+      adult_or_child: abdominal_compressions
+      infant: infant_compressions
+      cannot_encircle: chest_compressions
+
+  - id: abdominal_compressions
+    title: {fr: "Compressions abdominales", en: "Abdominal thrusts", ar: "ضغطات على البطن", darija: "ضغطات على الكرش"}
+    if_unconscious: lost_consciousness
+    instructions:
+      - "réaliser de 1 à 5 « compressions » en cas d’inefficacité ou d’impossibilité de pratiquer des « claques»"
+      - "o au niveau abdominal, s’il s’agit d’un adulte ou d’un enfant ;"
+      - "répéter le cycle « claques dans le dos » et « compressions » ;"
+    techniques:
+      - section_code: 02FT04
+        section_title: "Désobstruction par des compressions abdominales"
+        page_start: 23
+        page_end: 23
+        instructions:
+          - "pencher la victime vers l'avant ;"
+          - "se placer debout ou à genoux (enfant) derrière la victime, contre son dos ;"
+          - "passer ses bras, sous ceux de la victime, de part et d'autre de la partie supérieure de son abdomen ;"
+          - "placer le poing fermé (dos de la main vers le ciel) juste au-dessus du nombril ;"
+          - "placer la seconde main sur la première ;"
+          - "tirer franchement en exerçant une pression vers l'arrière et vers le haut, , sans appuyer les avants bras sur les côtes ;"
+          - "effectuer de 1 à 5 compressions, en relâchant entre chacune."
+    question: airway_cleared
+    next: {"yes": after_relief, "no": back_slaps}
+
+  - id: chest_compressions
+    title: {fr: "Compressions thoraciques", en: "Chest thrusts", ar: "ضغطات على الصدر", darija: "ضغطات على الصدر"}
+    if_unconscious: lost_consciousness
+    instructions:
+      - "réaliser de 1 à 5 « compressions » en cas d’inefficacité ou d’impossibilité de pratiquer des « claques»"
+      - "o au niveau thoracique, s’il s’agit :"
+      - "§ d’un personne obèse ou d’une femme enceinte, s’il est impossible d’encercler l’abdomen ;"
+      - "§ d’une personne alitée ou allongée, difficilement mobilisable."
+      - "répéter le cycle « claques dans le dos » et « compressions » ;"
+    techniques:
+      - section_code: 02FT05
+        section_title: "Désobstruction par des compressions thoraciques"
+        page_start: 24
+        page_end: 25
+        instructions:
+          - "Personne dont il est impossible d’encercler l’abdomen"
+          - "o se positionner derrière la victime ;"
+          - "o placer ses avant-bras sous les bras de la victime et encercler la poitrine de la victime ;"
+          - "o placer le poing fermé (dos de la main vers le ciel) au centre de la poitrine, sur la moitié inférieure du sternum, sans appuyer sur la pointe inférieure du sternum ;"
+          - "o placer l'autre main sur la première sans appuyer les avant-bras sur les côtes ;"
+          - "o tirer franchement en exerçant une pression vers l'arrière ;"
+          - "o effectuer de 1 à 5 compressions successives, en relâchant complètement entre chacune."
+          - "Personne alitée ou allongée, difficilement mobilisable"
+          - "o effectuer des compressions thoraciques, comme pour une victime en arrêt cardiaque."
+    question: airway_cleared
+    next: {"yes": after_relief, "no": back_slaps}
+
+  - id: infant_compressions
+    title: {fr: "Compressions thoraciques du nourrisson", en: "Chest thrusts for an infant", ar: "ضغطات على صدر الرضيع", darija: "ضغطات على صدر الرضيع"}
+    if_unconscious: lost_consciousness
+    instructions:
+      - "réaliser de 1 à 5 « compressions » en cas d’inefficacité ou d’impossibilité de pratiquer des « claques»"
+      - "o au niveau thoracique, s’il s’agit :"
+      - "§ d’un nourrisson ;"
+      - "répéter le cycle « claques dans le dos » et « compressions » ;"
+    techniques:
+      - section_code: 02FT05
+        section_title: "Désobstruction par des compressions thoraciques"
+        page_start: 24
+        page_end: 25
+        instructions:
+          - "placer l'avant-bras contre le dos du nourrisson, la main soutenant sa tête ;"
+          - "tourner le nourrisson pour que sa face soit côté ciel ;"
+          - "poser le nourrisson de telle sorte que :"
+          - "o son dos et sa tête reposent directement sur les deux cuisses du secouriste ;"
+          - "o sa tête soit plus basse que le reste du corps."
+          - "entourer le thorax du nourrisson avec les mains ;"
+          - "placer deux pouces, l’un sur l’autre, au centre de la poitrine, sur la moitié inférieure du sternum ;"
+          - "effectuer de 1 à 5 compressions successives, en relâchant complètement entre chacune. La profondeur de compression est au-delà d’un tiers de la hauteur du thorax."
+    question: airway_cleared
+    next: {"yes": after_relief, "no": back_slaps}
+
+  - id: after_relief
+    title: {fr: "Installer et surveiller", en: "Make comfortable and keep watching", ar: "وضع مريح ومراقبة", darija: "ريّحو وبقا حاضيه"}
+    if_unconscious: unconsciousness/check_breathing
+    instructions:
+      - "installer la victime en position d'attente, confortablement et sans délai ;"
+      - "desserrer les vêtements ;"
+      - "faire alerter ou alerter les secours et appliquer leurs consignes ;"
+      - "protéger contre la chaleur, le froid ou les intempéries ;"
+      - "surveiller en permanence la victime et lui parler régulièrement."
+
+  - id: lost_consciousness
+    title: {fr: "La victime perd connaissance", en: "The person loses consciousness", ar: "المصاب يفقد الوعي", darija: "المصاب غاب على الوعي"}
+    instructions:
+      - "l’accompagner au sol ;"
+      - "réaliser une réanimation cardio-pulmonaire."
+    next: {done: cardiac_arrest/helper}

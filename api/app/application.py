@@ -15,16 +15,19 @@ from app.core.config import Environment, LLMProvider, Settings, get_settings
 from app.core.error_handlers import register_exception_handlers
 from app.core.http import UTF8JSONResponse
 from app.core.logging import configure_logging
+from app.domain.protocols.library import get_library
 from app.inference.base import InferenceClient
 from app.inference.groq_client import GroqClient
 from app.inference.ollama_client import OllamaClient
 from app.nlp.classifier import LLMClassifier
 from app.nlp.service import ClassificationService
 from app.orchestration.assistance import AssistanceService
+from app.orchestration.guidance import GuidanceService
+from app.orchestration.sessions import SessionStore
 from app.retrieval.embeddings import OllamaEmbedder
 from app.retrieval.qdrant_client import QdrantConnector
 from app.retrieval.retriever import ProtocolRetriever
-from app.routes import assistance, classification, health
+from app.routes import assistance, classification, guidance, health
 
 DESCRIPTION = """
 Sprint 1 backend of a secure, multilingual first aid assistant (academic prototype, Morocco).
@@ -50,6 +53,14 @@ def _wire(
         settings.max_message_length,
     )
     app.state.assistance_service = AssistanceService(app.state.classification_service, retriever)
+    app.state.guidance_service = GuidanceService(
+        app.state.classification_service,
+        retriever,
+        get_library(),
+        SessionStore(settings.session_ttl_minutes * 60, settings.max_sessions),
+        max_message_length=settings.max_message_length,
+        retrieval_timeout_s=settings.guidance_retrieval_timeout_s,
+    )
 
 
 def _inference_client(settings: Settings, http_client: httpx.AsyncClient) -> InferenceClient:
@@ -156,4 +167,5 @@ def create_app(
     app.include_router(health.router)
     app.include_router(classification.router)
     app.include_router(assistance.router)
+    app.include_router(guidance.router)
     return app

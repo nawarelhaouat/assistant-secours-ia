@@ -1,5 +1,5 @@
 import type { InterfaceLanguage } from "./i18n";
-import type { AssistanceResponse, ErrorCode, RequestLanguage } from "./types";
+import type { ErrorCode, GuidanceResponse, RequestLanguage, TurnInput } from "./types";
 
 export class ApiError extends Error {
   readonly code: ErrorCode;
@@ -13,28 +13,31 @@ export class ApiError extends Error {
 }
 
 /**
- * POST /api/assist. The API answers 502/503 with a valid AssistanceResponse
- * (safe fallback), so those bodies are returned like a 200.
+ * POST /api/guide: one turn of a guidance session (none yet: sessionId null).
+ * The API answers 502/503 with a valid GuidanceResponse (safe fallback), so
+ * those bodies are returned like a 200.
  * language: language of the message. responseLanguage: language of the answer.
  */
-export async function assist(
-  message: string,
+export async function guide(
+  sessionId: string | null,
+  input: TurnInput,
   language: RequestLanguage,
   responseLanguage: InterfaceLanguage,
-): Promise<AssistanceResponse> {
+): Promise<GuidanceResponse> {
   let response: Response;
   try {
-    response = await fetch("/api/assist", {
+    response = await fetch("/api/guide", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, language, response_language: responseLanguage }),
+      body: JSON.stringify({ session_id: sessionId, ...input, language, response_language: responseLanguage }),
     });
   } catch {
     throw new ApiError("unreachable");
   }
   const body = await response.json().catch(() => null);
-  if (body && typeof body === "object" && "status" in body) {
-    return body as AssistanceResponse;
+  if (body && typeof body === "object" && "phase" in body) {
+    return body as GuidanceResponse;
   }
+  if (body?.error?.code === "session_not_found") throw new ApiError("expired");
   throw new ApiError("rejected", body?.error?.message ?? `HTTP ${response.status}`);
 }

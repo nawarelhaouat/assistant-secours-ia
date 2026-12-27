@@ -25,6 +25,7 @@ export const en: Texts = {
   composer: {
     describe: "Describe the situation…",
     answer: "Answer the question above…",
+    change: "Describe what has changed, or use the buttons…",
     describeLabel: "Description of the situation",
     answerLabel: "Your answer",
     messageLanguage: "Message language",
@@ -34,7 +35,6 @@ export const en: Texts = {
   },
 
   chat: {
-    combined: "Sent with your previous description",
     loading: "Analysing (up to 30 s with the local model)…",
     interrupted: "The analysis was interrupted before the answer.",
     retry: "Try again",
@@ -43,25 +43,32 @@ export const en: Texts = {
     errors: {
       unreachable: "The API can't be reached. Is it running?",
       rejected: "The API refused the request.",
+      expired: "The session has expired. Describe the situation again to resume the guidance.",
       unexpected: "Unexpected error.",
     },
   },
 
   answer: {
-    protocol: "Protocol",
+    step: "Step",
+    how: "How to do it",
+    full: "See the full sheet",
+    changed: "Has the situation changed?",
+    quoted: "Instructions quoted word for word from the sheet, in French.",
     source: "Source",
     sheet: "sheet",
     page: "p.",
     passages: "Passages consulted",
     score: "score",
-    unavailable: "The protocol database is unavailable right now (Qdrant or the embedding model).",
-    notFound: "No protocol sheet is indexed for this situation.",
+    unavailable: "The full sheet is unavailable right now (Qdrant or the embedding model). The steps still work.",
+    notFound: "The full sheet is not indexed. The steps still work.",
   },
   status: {
     classified: "Situation identified",
     clarification_required: "More detail needed",
     out_of_scope: "Out of scope",
     technical_failure: "Technical error",
+    completed: "Guidance over",
+    unclear: "Guidance stopped",
   },
   emergencyType: {
     cardiac_arrest: "Possible cardiac arrest",

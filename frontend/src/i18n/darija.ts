@@ -25,6 +25,7 @@ export const darija: Texts = {
   composer: {
     describe: "وصف لينا شنو واقع…",
     answer: "جاوب على السؤال اللي الفوق…",
+    change: "وصف شنو تبدّل، ولا ستعمل البوطونات…",
     describeLabel: "وصف الحالة",
     answerLabel: "الجواب ديالك",
     messageLanguage: "لغة الميساج",
@@ -34,7 +35,6 @@ export const darija: Texts = {
   },
 
   chat: {
-    combined: "تصيفط مع الوصف اللي قبل",
     loading: "كنحللو الحالة (تقريبا 25 ثانية)…",
     interrupted: "التحليل تقطع قبل ما يوصل الجواب.",
     retry: "عاود جرب",
@@ -43,25 +43,32 @@ export const darija: Texts = {
     errors: {
       unreachable: "ما قدرناش نوصلو لـ API. واش خدامة؟",
       rejected: "الـ API رفضات الطلب.",
+      expired: "الجلسة سالات. عاود وصف الحالة باش نكمّلو.",
       unexpected: "وقع مشكل ما كناش متوقعينو.",
     },
   },
 
   answer: {
-    protocol: "البروتوكول",
+    step: "المرحلة",
+    how: "كيفاش ديرها",
+    full: "شوف البطاقة كاملة",
+    changed: "واش تبدّلات الحالة؟",
+    quoted: "التعليمات منقولة كيفما هي من البطاقة، بالفرنسية.",
     source: "المصدر",
     sheet: "بطاقة",
     page: "ص.",
     passages: "المقاطع اللي تشافو",
     score: "النقطة",
-    unavailable: "قاعدة البروتوكولات ما خدّاماش دابا (Qdrant ولا موديل embedding).",
-    notFound: "ما كاين حتى بطاقة بروتوكول لهاد الحالة.",
+    unavailable: "البطاقة الكاملة ما كايناش دابا (Qdrant ولا موديل embedding). المراحل باقين خدّامين.",
+    notFound: "البطاقة الكاملة ما مفهرساش. المراحل باقين خدّامين.",
   },
   status: {
     classified: "عرفنا الحالة",
     clarification_required: "خصنا توضيح",
     out_of_scope: "ما داخلاش",
     technical_failure: "مشكل تقني",
+    completed: "سالا التوجيه",
+    unclear: "التوجيه حبس",
   },
   emergencyType: {
     cardiac_arrest: "يمكن القلب وقف",
