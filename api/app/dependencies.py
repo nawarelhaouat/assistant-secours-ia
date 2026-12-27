@@ -10,6 +10,7 @@ from app.nlp.service import ClassificationService
 from app.orchestration.assistance import AssistanceService
 from app.orchestration.guidance import GuidanceService
 from app.retrieval.qdrant_client import QdrantConnector
+from app.speech.recognizer import SpeechRecognizer
 
 
 def get_settings_dep(request: Request) -> Settings:
@@ -34,3 +35,7 @@ def get_assistance_service(request: Request) -> AssistanceService:
 
 def get_guidance_service(request: Request) -> GuidanceService:
     return request.app.state.guidance_service
+
+
+def get_speech_recognizer(request: Request) -> SpeechRecognizer:
+    return request.app.state.speech_recognizer

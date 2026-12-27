@@ -160,6 +160,11 @@ class AssistanceResponse(ClassificationResponse):
         )
 
 
+class TranscriptionResponse(BaseModel):
+    text: str = Field(description="What was said, to be checked by the user. Empty when nobody speaks.")
+    language: str | None = Field(description="Language heard: fr, en or ar (Darija is heard as ar).")
+
+
 class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     app_name: str
