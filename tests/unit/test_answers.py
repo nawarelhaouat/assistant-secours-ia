@@ -51,6 +51,7 @@ def test_keywords_never_give_a_wrong_answer(case):
         ("done", "je n'ai pas fini", None),
         ("consciousness", "نعم هي تتكلم", "yes"),
         ("consciousness", "على وجهها", None),
+        ("consciousness", "كينزف من يديه بزاف وكيهضر معايا", "yes"),
         ("consciousness", "he was talking to me, now nothing", None),
         ("consciousness", "she cries but she doesn't answer", None),
         ("consciousness", "she doesn't answer", None),

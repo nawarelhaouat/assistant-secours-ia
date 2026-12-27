@@ -31,14 +31,14 @@ _BABY_AGE = r"(?:\d|1[01]) ?(?:months?|mois|weeks?|semaines?|شهور|اشهر|�
 _TALKS = _words(
     r"talk\w*|speak\w*|answer\w*|respond\w*|reacts?|awake|conscious|mumbl\w*|cr(?:ies|ying)|scream\w*",
     r"parle|r[eé]pond|r[eé]agit|r[eé]veill[eé]e?|consciente?|marmonne|pleure|crie",
-    r"[يت]تكلم|[يت]جيب|[يت]رد|[يت]ستجيب|واع|واعي|واعية|[يت]بكي",
-    r"كي?[ته]?هضر|كتهضر|كيجاوب|كتجاوب|فايق|فايقة|كيبكي|كتبكي",
+    r"و?[يت]تكلم|[يت]جيب|[يت]رد|[يت]ستجيب|واع|واعي|واعية|و?[يت]بكي",
+    r"و?(?:كي?[ته]?هضر|كتهضر|كيجاوب|كتجاوب|فايق|فايقة|كيبكي|كتبكي)",
     r"ka[yt]?hder|ka[yt]hdar|ka[yt]ja[wo]\w*b|faye?9a?",
 )
 _BREATHES_WELL = _words(
     r"breath\w* (?:is |are )?(?:normal\w*|well|fine|ok|okay|good)",
     r"respire (?:tr[eè]s |plut[oô]t )?(?:bien|normalement)|respiration (?:est )?normale",
-    r"[يت]تنفس (?:جيدا|بشكل طبيعي|بشكل جيد|طبيعيا|عادي)|(?:كيتنفس|كتتنفس) (?:مزيان|عادي)",
+    r"و?[يت]تنفس (?:جيدا|بشكل طبيعي|بشكل جيد|طبيعيا|عادي)|و?(?:كيتنفس|كتتنفس) (?:مزيان|عادي)",
     r"ka[yt]tn[ea]f+[ei]?s (?:mzyan|mezyan|3adi)",
 )
 
