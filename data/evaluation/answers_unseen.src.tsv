@@ -1,0 +1,37 @@
+question	language	message	earlier	expected
+bleeding_site	en	theres a big hole in his calf		wound
+bleeding_site	en	it's pouring out of her nostril		nose
+bleeding_site	en	from between his teeth		orifice
+bleeding_site	fr	il s'est ouvert le mollet		wound
+bleeding_site	fr	ça sort de ses narines		nose
+bleeding_site	ar	جرح عميق في كتفه		wound
+bleeding_site	darija	kaynzef mn sba3o		wound
+bleeding_controlled	en	the blood is slowing down but its not over	his leg is cut	no_limb
+bleeding_controlled	en	all good its dry now	his leg is cut	yes
+bleeding_controlled	fr	le sang continue	elle saigne du crâne	no_other
+bleeding_controlled	darija	الدم حبس	كينزف من رجليه	yes
+helper_present	en	theres nobody around		no
+helper_present	en	my neighbour just came		yes
+helper_present	fr	y a mon collègue à côté		yes
+helper_present	darija	ma3aya jari		yes
+trauma_or_unknown_cause	en	a car knocked her over		yes
+trauma_or_unknown_cause	fr	aucune idée, je viens d'arriver		unknown
+trauma_or_unknown_cause	fr	non il regardait la télé		no
+trauma_or_unknown_cause	darija	طاح من الدروج		yes
+able_to_cough	en	he can still whisper		yes
+able_to_cough	fr	plus aucun son		no
+airway_cleared	en	no change		no
+airway_cleared	fr	il a recraché le morceau		yes
+compression_type	en	he is 45		adult_or_child
+compression_type	fr	ma fille de 3 mois		infant
+burn_cause	en	he spilled his tea on himself		heat
+burn_cause	fr	un court-circuit		electricity
+burn_cause	ar	سائل تنظيف قوي		chemical
+burn_severe	en	the skin is all white		yes
+consciousness	en	his eyes are open and he follows me		yes
+consciousness	fr	elle est complètement inerte		no
+breathing_normally	en	barely, like gasping		no
+breathing_normally	fr	je vois rien bouger		no
+breathing_normally	darija	kaychkher		no
+done	en	finished		done
+done	fr	voilà c'est posé		done

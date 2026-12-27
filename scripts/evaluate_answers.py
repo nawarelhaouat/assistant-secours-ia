@@ -35,8 +35,8 @@ from app.nlp.answers import ANSWERS_PROMPT_VERSION, NOT_SAID, AnswerReader  # no
 DATASET = ROOT / "data" / "evaluation" / "answers.src.tsv"
 
 
-def load_cases() -> list[dict[str, str]]:
-    with DATASET.open(encoding="utf-8", newline="") as file:
+def load_cases(dataset: Path) -> list[dict[str, str]]:
+    with dataset.open(encoding="utf-8", newline="") as file:
         return list(csv.DictReader(file, delimiter="\t"))
 
 
@@ -64,7 +64,7 @@ async def run(args: argparse.Namespace) -> list[dict]:
     records = []
     async with httpx.AsyncClient() as http:
         reader = AnswerReader(OllamaClient(http, args.ollama_url, args.model))
-        for case in load_cases()[: args.limit]:
+        for case in load_cases(args.dataset)[: args.limit]:
             started = time.perf_counter()
             question, message, earlier = case["question"], case["message"], case["earlier"]
             if args.llm_only:
@@ -84,6 +84,7 @@ def main() -> int:
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--model", default="qwen2.5:7b")
     parser.add_argument("--llm-only", action="store_true", help="skip the keywords, to measure the LLM alone")
+    parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -95,6 +96,7 @@ def main() -> int:
         args.output.mkdir(parents=True, exist_ok=True)
         report = {
             "date": datetime.now(UTC).isoformat(timespec="seconds"),
+            "dataset": args.dataset.name,
             "model": args.model,
             "prompt_version": ANSWERS_PROMPT_VERSION,
             "summary": summary,

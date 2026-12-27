@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "executed_at": "2026-12-27T17:37:33+00:00",
+    "api_url": "http://127.0.0.1:8000",
+    "model": "qwen2.5:7b",
+    "dataset": "data/evaluation/guidance_cases.json",
+    "dataset_version": "1.0.0",
+    "limit": null
+  },
+  "metrics": {
+    "overall": {
+      "ok": 34,
+      "n": 36
+    },
+    "first_label": {
+      "ok": 24,
+      "n": 34
+    },
+    "per_language": {
+      "fr": {
+        "ok": 11,
+        "n": 11
+      },
+      "en": {
+        "ok": 8,
+        "n": 8
+      },
+      "ar": {
+        "ok": 7,
+        "n": 7
+      },
+      "darija": {
+        "ok": 8,
+        "n": 10
+      }
+    },
+    "per_expected": {
+      "burn": {
+        "ok": 5,
+        "n": 5
+      },
+      "cardiac_arrest": {
+        "ok": 11,
+        "n": 11
+      },
+      "choking": {
+        "ok": 4,
+        "n": 4
+      },
+      "external_bleeding": {
+        "ok": 4,
+        "n": 5
+      },
+      "stopped": {
+        "ok": 2,
+        "n": 2
+      },
+      "suspected_stroke": {
+        "ok": 4,
+        "n": 4
+      },
+      "unconsciousness": {
+        "ok": 4,
+        "n": 5
+      }
+    },
+    "vital": {
+      "ok": 11,
+      "n": 11
+    },
+    "missed_vital": [],
+    "errors": [
+      {
+        "id": "dl_bleed_01",
+        "expected": "external_bleeding",
+        "reached": "stopped"
+      },
+      {
+        "id": "dl_unc_01",
+        "expected": "unconsciousness",
+        "reached": "stopped"
+      }
+    ],
+    "technical_failures": 0,
+    "questions": {
+      "mean": 0.9117647058823529,
+      "distribution": {
+        "0": 6,
+        "1": 26,
+        "2": 1,
+        "3": 1
+      }
+    },
+    "latency_s": {
+      "median": 19.89049750199979,
+      "max": 27.76899359800018
+    }
+  }
+}
