@@ -11,6 +11,28 @@ export const fr = {
   newConversation: "Nouvelle conversation",
   emergency: { label: "Numéros d'urgence au Maroc", samu: "SAMU", civilProtection: "Protection civile" },
 
+  location: {
+    open: "Ma position",
+    title: "Ma position",
+    close: "Fermer",
+    searching: "Recherche de la position…",
+    accuracy: "Précision",
+    imprecise: "Position peu précise. Donnez aussi l'adresse, l'étage ou un point de repère.",
+    copy: "Copier",
+    copied: "Copié",
+    map: "Voir sur la carte",
+    refresh: "Actualiser",
+    call: "Lisez ces chiffres aux secours, avec l'adresse si vous la connaissez.",
+    privacy:
+      "La position n'est ni enregistrée ni envoyée à l'assistant. Pour la trouver, le navigateur peut interroger le service de localisation de son éditeur. « Voir sur la carte » la transmet à OpenStreetMap.",
+    errors: {
+      unsupported: "La position n'est disponible que sur https ou localhost, dans un navigateur récent.",
+      denied: "Accès à la position refusé. Autorisez-le dans la barre d'adresse du navigateur et dans les paramètres de localisation du système.",
+      unavailable: "Position introuvable. Donnez l'adresse ou un point de repère aux secours.",
+      timeout: "La recherche a pris trop de temps. Actualisez, ou donnez l'adresse aux secours.",
+    },
+  },
+
   // Titles: [faded start, main words, faded end, second line]
   welcome: {
     title: ["Décrivez", "la situation", "et", "trouvez les bons gestes"],

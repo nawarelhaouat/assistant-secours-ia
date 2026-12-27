@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useI18n } from "../i18n";
-import { PhoneIcon, PlusIcon } from "./Icons";
+import { PhoneIcon, PinIcon, PlusIcon } from "./Icons";
+import { LocationDialog } from "./LocationDialog";
 
-/** The Moroccan emergency numbers stay visible on every page. */
+/** The Moroccan emergency numbers and the position to give them stay visible on every page. */
 export function Topbar({ onNew }: { onNew: (() => void) | null }) {
   const { t } = useI18n();
+  const [locating, setLocating] = useState(false);
   return (
     <header className="topbar">
       {onNew ? (
@@ -26,7 +29,12 @@ export function Topbar({ onNew }: { onNew: (() => void) | null }) {
         <a href="tel:15">
           <strong>15</strong> {t.emergency.civilProtection}
         </a>
+        <button type="button" className="locate" aria-label={t.location.open} onClick={() => setLocating(true)}>
+          <PinIcon size={18} />
+          <span className="locate-label">{t.location.open}</span>
+        </button>
       </div>
+      {locating && <LocationDialog onClose={() => setLocating(false)} />}
     </header>
   );
 }

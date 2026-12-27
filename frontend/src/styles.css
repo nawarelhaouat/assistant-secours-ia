@@ -238,6 +238,39 @@ button.pill:hover { background: var(--surface); }
 .emergency a:hover { background: var(--bad-bg); }
 .emergency strong { color: var(--danger); font-weight: 700; }
 
+.locate { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 12px; border-radius: 999px; background: var(--halo); font-weight: 500; }
+.locate:hover { filter: brightness(1.04); }
+
+/* ---------- Location ---------- */
+
+.location {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 9px;
+  overflow: auto;
+  border: 0;
+  border-radius: 28px;
+  background: var(--ring);
+  color: var(--text);
+  box-shadow: 0 30px 70px rgb(40 20 50 / 0.35);
+}
+.location::backdrop { background: rgb(30 20 38 / 0.45); }
+.location-inner { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: var(--surface); }
+.location-head { display: flex; align-items: center; justify-content: space-between; }
+.location-head h2 { font-size: 1.2rem; }
+.location-head .icon-button { margin-inline-end: -8px; }
+.location-result { padding: 16px; border-radius: 14px; background: var(--tint); text-align: center; }
+.location-wait { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.coordinates { font-size: clamp(1.25rem, 1rem + 2vw, 1.6rem); font-weight: 700; font-variant-numeric: tabular-nums; user-select: all; }
+.location-detail { font-size: 0.88rem; color: var(--muted); }
+.location-warning { margin-top: 8px; font-size: 0.9rem; color: var(--ask-fg); }
+.location-error { color: var(--danger); }
+.location-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.location-call { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
+.location-call p { width: 100%; text-wrap: balance; }
+.location-call .choice { display: grid; place-items: center; }
+.location-privacy { font-size: 0.8rem; color: var(--muted); }
+
 /* ---------- Welcome ---------- */
 
 .conversation { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -565,6 +598,11 @@ h1 { font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); line-height: 1.18; font-w
 }
 @media (max-height: 560px) {
   .composer textarea { min-height: 1.5em; }
+}
+
+@media (max-width: 720px) {
+  .locate { width: 38px; min-height: 38px; justify-content: center; padding: 0; }
+  .locate-label { display: none; }
 }
 
 /* Phones: the sidebar becomes a bottom bar. */
