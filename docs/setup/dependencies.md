@@ -26,6 +26,9 @@ Container images (pinned in `docker-compose.yml`, overridable in `.env`):
 | ollama/ollama | 0.35.1 |
 | qdrant/qdrant | v1.19.1 |
 
+Speech model (installed by `scripts/setup_speech.py`): Whisper large-v3-turbo int8 and Silero VAD, from the
+[sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models), SHA-256 checked.
+
 Notes:
 * `qdrant-client` is intentionally not used in Sprint 1 (a 30-line REST adapter is enough for
   connectivity); it will be introduced with ingestion/retrieval in Sprint 2.
