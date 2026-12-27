@@ -1,8 +1,8 @@
 # Frontend - chatbot React
 
 Interface de démonstration au-dessus de `POST /api/guide` : le message est classé
-par l'API, puis l'utilisateur est guidé étape par étape. Les consignes sont citées
-mot pour mot, avec leur fiche et leurs pages.
+par l'API, puis l'utilisateur est guidé étape par étape. Les consignes sont
+écrites à l'avance dans la langue choisie, et le texte exact de la fiche est sous « Source ».
 
 ## Lancer
 

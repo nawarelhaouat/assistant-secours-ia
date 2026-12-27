@@ -3,7 +3,7 @@
 **État : non validé.** Personne de qualifié n'a encore relu le contenu.
 
 [`dossier-validation-medicale.html`](dossier-validation-medicale.html) contient tout ce que l'assistant peut afficher
-ou décider : consignes citées, questions, enchaînements, messages dans les quatre langues, et les choix de l'équipe à
+ou décider : consignes affichées à côté du texte de la fiche, questions, enchaînements, messages dans les quatre langues, et les choix de l'équipe à
 trancher en premier. Chaque bloc a ses cases à cocher, et la dernière page est à signer.
 
 ## Faire relire

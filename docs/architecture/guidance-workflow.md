@@ -1,8 +1,9 @@
 # Guidage étape par étape (LangGraph)
 
 `POST /api/guide` guide l'utilisateur une étape à la fois. Le LLM ne fait que classer
-les messages et extraire les observations. Les règles choisissent l'étape, et les
-consignes sont citées mot pour mot des fiches. **Rien n'est validé médicalement.**
+les messages, extraire les observations et reconnaître une réponse prévue. Les règles
+choisissent l'étape. Les consignes sont des reformulations écrites à l'avance dans les
+quatre langues, et le texte exact de la fiche reste visible sous « Source ». **Rien n'est validé médicalement.**
 
 ## Les six tâches
 
@@ -30,21 +31,45 @@ graph TD
     clarify -->|situation non prise en charge| fallback
     clarify -->|question posée| fin([réponse])
     adapt -->|autre étape| navigate
-    adapt -->|même étape| fin
+    adapt -->|même étape| interpret
+    interpret -->|le message répond à la question| answer
+    interpret -->|même étape| fin
     navigate -->|nouveau protocole| retrieve
     navigate -->|étape suivante| fin
     retrieve --> fin
     fallback --> fin
 ```
 
-* `understand` : seul nœud qui appelle le LLM.
+* `understand` : classe le message avec le LLM.
 * `clarify` : pose la prochaine question utile ou choisit le protocole.
 * `adapt` : applique un changement de situation.
+* `interpret` : cherche dans le message la réponse à la question affichée.
 * `navigate` : va à l'étape cible et saute les questions dont la réponse est connue.
 * `retrieve` : ajoute la fiche complète (RAG). Si Qdrant est arrêté, les étapes restent disponibles.
 * `fallback` : arrête le guidage.
 * `record` (non dessiné) : dernier nœud de chaque tour. Il écrit le journal d'où vient le
   [bilan pour les secours](first-aid-report.md), sans rien changer au guidage.
+
+## Réponses tapées et informations déjà données
+
+Une réponse tapée vaut un bouton. L'ordre de lecture (`api/app/nlp/`) :
+
+1. le mot exact (« oui », « fait ») ou une réponse courte qui commence par oui ou non ;
+2. des mots-clés dans les quatre langues (`keywords.py`), sans LLM ;
+3. le LLM (`answers.py`), qui choisit une des réponses prévues et cite les mots du message. Sans citation exacte, sa
+   réponse est ignorée.
+
+Une information déjà écrite n'est pas redemandée : « il saigne du bras » mène directement à la compression. Seuls les
+mots-clés sont utilisés avant que la question soit posée, car le LLM croit voir une réponse dans des mots sans rapport.
+
+Garde-fous :
+
+* un état qui s'aggrave passe toujours avant la question ;
+* le LLM seul ne conclut jamais que la personne répond ou respire normalement ;
+* une brûlure n'est jamais supposée légère ;
+* un garrot demande deux informations écrites par l'utilisateur : le sang coule encore, et la plaie est sur un membre.
+
+Si la réponse n'est pas comprise, la question est reposée avec des mots plus simples et les mêmes boutons.
 
 ## Règles principales et leur source
 
@@ -58,7 +83,7 @@ graph TD
 | Cause inconnue ou traumatique : laisser sur le dos | PSC 02PR04 |
 
 Choix de l'équipe, sans source : une gravité de brûlure inconnue est traitée comme grave.
-Les titres des étapes et les questions, en quatre langues, sont aussi rédigés par l'équipe.
+Les consignes affichées, les titres et les questions, en quatre langues, sont aussi rédigés par l'équipe.
 Ils sont **à relire par un référent**.
 
 ## Quand le guidage s'arrête
@@ -90,5 +115,7 @@ autre checkpointer LangGraph dans `sessions.py`.
 ## Modifier un protocole
 
 1. Modifier le fichier YAML dans `api/app/domain/protocols/data/`.
-2. Lancer `python scripts/check_protocol_steps.py` : chaque consigne doit exister dans le PDF.
-3. Lancer `pytest`. Un lien cassé ou une réponse oubliée empêche aussi l'API de démarrer.
+2. Modifier le texte affiché, dans les quatre langues, dans `api/app/domain/protocols/texts/`.
+3. Lancer `python scripts/check_protocol_steps.py` : chaque citation doit exister dans le PDF.
+4. Lancer `python scripts/build_review_pack.py` pour mettre à jour le dossier de relecture.
+5. Lancer `pytest`. Un lien cassé ou une réponse oubliée empêche aussi l'API de démarrer.
