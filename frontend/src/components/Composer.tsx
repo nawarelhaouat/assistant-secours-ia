@@ -1,6 +1,6 @@
 import type { FormEvent, RefObject } from "react";
 import { LANGUAGES, useI18n } from "../i18n";
-import type { RequestLanguage } from "../types";
+import type { Phase, RequestLanguage } from "../types";
 import { MAX_LENGTH } from "../useConversations";
 import { Dropdown } from "./Dropdown";
 import { ChevronIcon, GlobeIcon, SendIcon } from "./Icons";
@@ -13,12 +13,16 @@ interface Props {
   language: RequestLanguage;
   onLanguage: (language: RequestLanguage) => void;
   loading: boolean;
-  answering: boolean;
+  // Phase of the last answer: decides what the user is invited to write.
+  phase: Phase | null;
 }
 
-export function Composer({ inputRef, value, onChange, onSend, language, onLanguage, loading, answering }: Props) {
+export function Composer({ inputRef, value, onChange, onSend, language, onLanguage, loading, phase }: Props) {
   const { t } = useI18n();
   const languages = [{ value: "auto" as const, label: t.composer.auto }, ...LANGUAGES];
+
+  const invitation =
+    phase === "clarification" ? t.composer.answer : phase === "guidance" ? t.composer.change : t.composer.describe;
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -36,8 +40,8 @@ export function Composer({ inputRef, value, onChange, onSend, language, onLangua
             rows={2}
             value={value}
             maxLength={MAX_LENGTH}
-            aria-label={answering ? t.composer.answerLabel : t.composer.describeLabel}
-            placeholder={answering ? t.composer.answer : t.composer.describe}
+            aria-label={phase === "clarification" ? t.composer.answerLabel : t.composer.describeLabel}
+            placeholder={invitation}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import orbSmall from "../assets/orb-small.webp";
 import { responseText, time } from "../format";
 import { useI18n } from "../i18n";
-import type { AssistanceResponse, Conversation } from "../types";
+import type { Conversation, GuidanceResponse, TurnInput } from "../types";
 import { BotMessage } from "./BotMessage";
 import { CheckIcon, CopyIcon, RetryIcon } from "./Icons";
 
@@ -10,9 +10,10 @@ interface Props {
   conversation: Conversation;
   loading: boolean;
   onRetry: () => void;
+  onAnswer: (label: string, input: TurnInput) => void;
 }
 
-export function ChatView({ conversation, loading, onRetry }: Props) {
+export function ChatView({ conversation, loading, onRetry, onAnswer }: Props) {
   const { t, dates } = useI18n();
   const { messages } = conversation;
   const last = messages.at(-1);
@@ -41,7 +42,6 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
                   {m.text}
                 </p>
                 <span className="meta">
-                  {m.combined && `${t.chat.combined} · `}
                   {time(m.at, dates)}
                 </span>
               </>
@@ -50,7 +50,7 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
               <>
                 <Avatar />
                 <div className="bot-body">
-                  <BotMessage response={m.response} />
+                  <BotMessage response={m.response} onAnswer={m === last && !loading ? onAnswer : undefined} />
                   <div className="meta bot-meta">
                     <span>{time(m.at, dates)}</span>
                     <CopyButton response={m.response} />
@@ -64,7 +64,7 @@ export function ChatView({ conversation, loading, onRetry }: Props) {
                   {t.chat.errors[m.code] ?? t.chat.errors.unexpected}
                   {m.detail && <bdi> ({m.detail})</bdi>}
                 </p>
-                {m === last && !loading && <RetryButton onRetry={onRetry} />}
+                {m === last && !loading && m.code !== "expired" && <RetryButton onRetry={onRetry} />}
               </>
             )}
           </div>
@@ -103,7 +103,7 @@ function RetryButton({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-function CopyButton({ response }: { response: AssistanceResponse }) {
+function CopyButton({ response }: { response: GuidanceResponse }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   useEffect(() => {

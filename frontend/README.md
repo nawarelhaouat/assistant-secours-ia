@@ -1,8 +1,8 @@
 # Frontend - chatbot React
 
-Interface de démonstration (Sprint 2) au-dessus de `POST /api/assist` :
-le message est classé par l'API, puis la fiche de protocole correspondante est
-affichée telle quelle, avec sa source et ses pages.
+Interface de démonstration au-dessus de `POST /api/guide` : le message est classé
+par l'API, puis l'utilisateur est guidé étape par étape. Les consignes sont citées
+mot pour mot, avec leur fiche et leurs pages.
 
 ## Lancer
 
@@ -21,11 +21,12 @@ l'API (`VITE_API_TARGET`) : pas de configuration CORS nécessaire.
 
 ## Fonctionnement
 
-* `src/api.ts` : appel `POST /api/assist` (les réponses 502/503 sont des replis
+* `src/api.ts` : appel `POST /api/guide` (les réponses 502/503 sont des replis
   sûrs et s'affichent comme les autres).
-* `src/useConversations.ts` : les conversations. L'API est sans état : quand elle
-  demande une précision (`clarification_required`), la réponse suivante est
-  envoyée **avec** la description précédente pour que la situation soit complète.
+* `src/useConversations.ts` : les conversations. L'API garde l'état du guidage
+  (`sessionId`) ; un tour envoie un message, la réponse à une question ou un
+  changement de situation. Si la session a expiré, une nouvelle description en
+  ouvre une autre.
 * `src/storage.ts` : sauvegarde dans `sessionStorage` (MVP, sans base de données).
   L'historique survit à un rechargement et disparaît à la fermeture de l'onglet.
   C'est le seul fichier à remplacer quand il y aura des comptes utilisateurs.
@@ -39,8 +40,8 @@ l'API (`VITE_API_TARGET`) : pas de configuration CORS nécessaire.
 * `src/components/Dropdown.tsx` : liste déroulante aux couleurs de l'application.
 * `src/App.tsx` et `src/components/` : barre latérale avec trois pages,
   Conversation, Historique et Paramètres (l'équipe du projet).
-* `src/components/BotMessage.tsx` : statut, catégorie, message prédéfini, questions,
-  protocole (`ProtocolText.tsx`, ouvert directement sur « Conduite à tenir »)
+* `src/components/BotMessage.tsx` : statut, message prédéfini, étape en cours,
+  boutons de réponse, « La situation change ? », fiche complète (`ProtocolText.tsx`)
   et passages consultés.
 * `src/styles.css` : couleurs des deux thèmes en haut, tailles d'écran en bas.
 
