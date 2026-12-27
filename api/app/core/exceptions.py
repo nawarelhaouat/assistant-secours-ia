@@ -44,5 +44,17 @@ class InvalidModelOutputError(AppError):
     """The model answered, but its content violates the expected structure."""
 
 
+class InvalidAudioError(AppError):
+    """The recording is not in the expected audio format."""
+
+
+class AudioTooLongError(AppError):
+    """The recording is longer than the configured limit."""
+
+
+class SpeechUnavailableError(AppError):
+    """The speech recognition model is not installed or cannot be loaded."""
+
+
 class VectorStoreError(AppError):
     """The vector database is unreachable or rejected a request."""
