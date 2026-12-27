@@ -35,6 +35,13 @@ EMERGENCY_NUMBERS: dict[ContentLang, str] = {
     "ar": "141 الإسعاف الطبي أو 15 الوقاية المدنية",
     "darija": "141 السامو ولا 15 الوقاية المدنية",
 }
+# For short messages: the services are named next to the numbers at the top of the chatbot.
+SHORT_EMERGENCY_NUMBERS: dict[ContentLang, str] = {
+    "fr": "141 ou 15",
+    "en": "141 or 15",
+    "ar": "141 أو 15",
+    "darija": "141 ولا 15",
+}
 _N = EMERGENCY_NUMBERS
 
 USER_MESSAGES: dict[ClassificationStatus, dict[ContentLang, str]] = {

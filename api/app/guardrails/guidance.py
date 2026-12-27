@@ -17,12 +17,12 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from app.domain.emergencies.enums import ClassificationStatus, FallbackReason
+from app.domain.emergencies.enums import FallbackReason
 from app.domain.protocols.adaptation import SituationEvent
 from app.domain.protocols.clarification import GENERAL
 from app.domain.protocols.questions import CHOICE_LABELS, NO, UNKNOWN, YES, Texts
-from app.guardrails.fallback import EMERGENCY_NUMBERS as _N
-from app.guardrails.fallback import FIELD_QUESTIONS, GENERAL_QUESTION, USER_MESSAGES
+from app.guardrails.fallback import FIELD_QUESTIONS, GENERAL_QUESTION
+from app.guardrails.fallback import SHORT_EMERGENCY_NUMBERS as _N
 
 
 class Notice(StrEnum):
@@ -45,22 +45,22 @@ class Notice(StrEnum):
 
 NOTICES: dict[Notice, Texts] = {
     Notice.QUESTION: {
-        "fr": f"Une précision est nécessaire. En cas de danger, appelez les secours ({_N['fr']}).",
-        "en": f"One more detail is needed. In case of danger, call the emergency services ({_N['en']}).",
-        "ar": f"نحتاج إلى توضيح. في حالة الخطر، اتصل بالإسعاف ({_N['ar']}).",
-        "darija": f"خصّنا واحد التوضيح. إلا كان شي خطر، عيّط للإسعاف ({_N['darija']}).",
+        "fr": "Une précision est nécessaire.",
+        "en": "One more detail is needed.",
+        "ar": "نحتاج إلى توضيح.",
+        "darija": "خصّنا واحد التوضيح.",
     },
     Notice.CONTRADICTION: {
-        "fr": f"Certaines informations semblent contradictoires. Vérifiez l'état actuel de la personne. En cas de danger, appelez les secours ({_N['fr']}).",
-        "en": f"Some of the information seems contradictory. Check how the person is right now. In case of danger, call the emergency services ({_N['en']}).",
-        "ar": f"بعض المعلومات تبدو متناقضة. تحقق من الحالة الحالية للشخص. في حالة الخطر، اتصل بالإسعاف ({_N['ar']}).",
-        "darija": f"كاين شي معلومات متناقضين. شوف كيفاش داير الشخص دابا. إلا كان شي خطر، عيّط للإسعاف ({_N['darija']}).",
+        "fr": "Certaines informations semblent contradictoires. Vérifiez l'état actuel de la personne.",
+        "en": "Some of the information seems contradictory. Check how the person is right now.",
+        "ar": "بعض المعلومات تبدو متناقضة. تحقق من الحالة الحالية للشخص.",
+        "darija": "كاين شي معلومات متناقضين. شوف كيفاش داير الشخص دابا.",
     },
     Notice.STARTED: {
-        "fr": f"Situation potentielle identifiée. Suivez les étapes une par une et appelez les secours ({_N['fr']}).",
-        "en": f"Potential situation identified. Follow the steps one by one and call the emergency services ({_N['en']}).",
-        "ar": f"تم تحديد حالة محتملة. اتبع الخطوات واحدة تلو الأخرى واتصل بالإسعاف ({_N['ar']}).",
-        "darija": f"تعرّفنا على الحالة المحتملة. تبع المراحل وحدة بوحدة وعيّط للإسعاف ({_N['darija']}).",
+        "fr": f"Appelez les secours ({_N['fr']}) et suivez les étapes.",
+        "en": f"Call the emergency services ({_N['en']}) and follow the steps.",
+        "ar": f"اتصل بالإسعاف ({_N['ar']}) واتبع الخطوات.",
+        "darija": f"عيّط للإسعاف ({_N['darija']}) وتبع المراحل.",
     },
     Notice.NEXT_STEP: {
         "fr": "Étape suivante.",
@@ -69,16 +69,16 @@ NOTICES: dict[Notice, Texts] = {
         "darija": "المرحلة الجاية.",
     },
     Notice.ADAPTED: {
-        "fr": f"La situation a changé : voici la conduite à tenir maintenant. Prévenez les secours ({_N['fr']}).",
-        "en": f"The situation has changed: here is what to do now. Tell the emergency services ({_N['en']}).",
-        "ar": f"تغيّرت الحالة: إليك ما يجب فعله الآن. أبلغ الإسعاف ({_N['ar']}).",
-        "darija": f"الحالة تبدّلات: ها شنو خاصك دير دابا. خبّر الإسعاف ({_N['darija']}).",
+        "fr": f"La situation a changé : prévenez les secours ({_N['fr']}).",
+        "en": f"The situation has changed: tell the emergency services ({_N['en']}).",
+        "ar": f"تغيّرت الحالة: أبلغ الإسعاف ({_N['ar']}).",
+        "darija": f"الحالة تبدّلات: خبّر الإسعاف ({_N['darija']}).",
     },
     Notice.WORSENED: {
-        "fr": f"L'état s'aggrave : rappelez les secours maintenant ({_N['fr']}) et continuez cette étape.",
-        "en": f"The condition is getting worse: call the emergency services again now ({_N['en']}) and carry on with this step.",
-        "ar": f"الحالة تزداد سوءاً: اتصل بالإسعاف مجدداً الآن ({_N['ar']}) وواصل هذه الخطوة.",
-        "darija": f"الحالة كتزيد تخياب: عاود عيّط للإسعاف دابا ({_N['darija']}) وكمّل هاد المرحلة.",
+        "fr": f"Rappelez les secours maintenant ({_N['fr']}) et continuez cette étape.",
+        "en": f"Call the emergency services again now ({_N['en']}) and carry on with this step.",
+        "ar": f"اتصل بالإسعاف مجدداً الآن ({_N['ar']}) وواصل هذه الخطوة.",
+        "darija": f"عاود عيّط للإسعاف دابا ({_N['darija']}) وكمّل هاد المرحلة.",
     },
     Notice.RECHECK: {
         "fr": "Vérifiez d'abord un point important.",
@@ -87,31 +87,41 @@ NOTICES: dict[Notice, Texts] = {
         "darija": "شوف اللول واحد الحاجة مهمة.",
     },
     Notice.UNCHANGED: {
-        "fr": f"Votre message ne change pas l'étape en cours. Si l'état change, utilisez les boutons ci-dessous ou appelez les secours ({_N['fr']}).",
-        "en": f"Your message does not change the current step. If the condition changes, use the buttons below or call the emergency services ({_N['en']}).",
-        "ar": f"رسالتك لا تغيّر الخطوة الحالية. إذا تغيّرت الحالة، استعمل الأزرار أدناه أو اتصل بالإسعاف ({_N['ar']}).",
-        "darija": f"الميساج ديالك ما كيبدّلش المرحلة الحالية. إلا تبدّلات الحالة، ستعمل البوطونات لتحت ولا عيّط للإسعاف ({_N['darija']}).",
+        "fr": "Votre message ne change pas l'étape en cours.",
+        "en": "Your message does not change the current step.",
+        "ar": "رسالتك لا تغيّر الخطوة الحالية.",
+        "darija": "الميساج ديالك ما كيبدّلش المرحلة الحالية.",
     },
     Notice.ANALYSIS_FAILED: {
-        "fr": f"Votre message n'a pas pu être analysé. Continuez l'étape en cours avec les boutons ou appelez les secours ({_N['fr']}).",
-        "en": f"Your message could not be analysed. Carry on with the current step using the buttons, or call the emergency services ({_N['en']}).",
-        "ar": f"تعذّر تحليل رسالتك. واصل الخطوة الحالية بالأزرار أو اتصل بالإسعاف ({_N['ar']}).",
-        "darija": f"ما قدرناش نحلّلو الميساج ديالك. كمّل المرحلة الحالية بالبوطونات ولا عيّط للإسعاف ({_N['darija']}).",
+        "fr": f"Je n'ai pas pu analyser votre message. Continuez cette étape ou appelez les secours ({_N['fr']}).",
+        "en": f"I could not analyse your message. Carry on with this step, or call the emergency services ({_N['en']}).",
+        "ar": f"تعذّر تحليل رسالتك. واصل هذه الخطوة أو اتصل بالإسعاف ({_N['ar']}).",
+        "darija": f"ما قدرناش نحلّلو الميساج ديالك. كمّل هاد المرحلة ولا عيّط للإسعاف ({_N['darija']}).",
     },
     Notice.COMPLETED: {
-        "fr": "Les secours prennent le relais : suivez leurs consignes. Le guidage est terminé.",
-        "en": "The emergency services are taking over: follow their instructions. The guidance is over.",
-        "ar": "الإسعاف يتولى الأمر الآن: اتبع تعليماته. انتهى التوجيه.",
-        "darija": "الإسعاف غادي يتكلّف دابا: تبع التعليمات ديالهم. سالا التوجيه.",
+        "fr": "Les secours prennent le relais : suivez leurs consignes.",
+        "en": "The emergency services are taking over: follow their instructions.",
+        "ar": "الإسعاف يتولى الأمر الآن: اتبع تعليماته.",
+        "darija": "الإسعاف غادي يتكلّف دابا: تبع التعليمات ديالهم.",
     },
     Notice.STOPPED_UNCLEAR: {
-        "fr": f"Je n'ai pas assez d'informations pour vous guider sans risque. Appelez les secours ({_N['fr']}) et décrivez-leur la situation.",
-        "en": f"I don't have enough information to guide you safely. Call the emergency services ({_N['en']}) and describe the situation to them.",
-        "ar": f"ليست لدي معلومات كافية لتوجيهك بأمان. اتصل بالإسعاف ({_N['ar']}) وصف لهم الحالة.",
-        "darija": f"ما عنديش معلومات كافية باش نوجّهك بلا خطر. عيّط للإسعاف ({_N['darija']}) ووصف ليهم الحالة.",
+        "fr": f"Je ne peux pas vous guider sans risque. Appelez les secours ({_N['fr']}) et décrivez-leur la situation.",
+        "en": f"I can't guide you safely. Call the emergency services ({_N['en']}) and describe the situation to them.",
+        "ar": f"لا يمكنني توجيهك بأمان. اتصل بالإسعاف ({_N['ar']}) وصف لهم الحالة.",
+        "darija": f"ما نقدرش نوجّهك بلا خطر. عيّط للإسعاف ({_N['darija']}) ووصف ليهم الحالة.",
     },
-    Notice.STOPPED_UNSUPPORTED: USER_MESSAGES[ClassificationStatus.OUT_OF_SCOPE],
-    Notice.STOPPED_FAILURE: USER_MESSAGES[ClassificationStatus.TECHNICAL_FAILURE],
+    Notice.STOPPED_UNSUPPORTED: {
+        "fr": f"Je ne peux pas vous guider dans cette situation. En cas d'urgence, appelez les secours ({_N['fr']}).",
+        "en": f"I can't guide you in this situation. In an emergency, call the emergency services ({_N['en']}).",
+        "ar": f"لا يمكنني توجيهك في هذه الحالة. عند الطوارئ، اتصل بالإسعاف ({_N['ar']}).",
+        "darija": f"ما نقدرش نوجّهك فهاد الحالة. إلا كانت حالة مستعجلة، عيّط للإسعاف ({_N['darija']}).",
+    },
+    Notice.STOPPED_FAILURE: {
+        "fr": f"L'analyse ne fonctionne pas pour le moment. En cas d'urgence, appelez les secours ({_N['fr']}).",
+        "en": f"The analysis is not working right now. In an emergency, call the emergency services ({_N['en']}).",
+        "ar": f"التحليل لا يعمل حالياً. عند الطوارئ، اتصل بالإسعاف ({_N['ar']}).",
+        "darija": f"التحليل ما خدّامش دابا. إلا كانت حالة مستعجلة، عيّط للإسعاف ({_N['darija']}).",
+    },
 }
 
 EVENT_LABELS: dict[SituationEvent, Texts] = {
