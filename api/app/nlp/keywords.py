@@ -44,7 +44,12 @@ _BREATHES_WELL = _words(
 
 KEYWORDS: dict[str, dict[str, re.Pattern[str]]] = {
     "able_to_cough": {
-        YES: _words(r"cough(?:s|ing)", r"tousse", r"[يت]سعل|كي?كح|كيكح|كتكح", r"ka[yt]ko7|ka[yt]kohh?"),
+        YES: _words(
+            r"cough(?:s|ing)|cr(?:ies|ying)|scream(?:s|ing)|shout(?:s|ing)|talk(?:s|ing)",
+            r"tousse|pleure|crie|parle|[يت]بكي|كي?بكي|كيبكي|كتبكي",
+            r"[يت]سعل|كي?كح|كيكح|كتكح",
+            r"ka[yt]ko7|ka[yt]kohh?",
+        ),
     },
     "consciousness": {YES: _TALKS},
     "breathing": {YES: _BREATHES_WELL},
@@ -251,6 +256,11 @@ def find_answer(question: str, text: str) -> str | None:
             continue
         found |= {answer for answer, pattern in patterns.items() if pattern.search(said)}
     return found.pop() if len(found) == 1 else None
+
+
+def says_something(text: str) -> bool:
+    """Does the text give an answer to any question about the person or the place?"""
+    return any(find_answer(question, text) for question in KEYWORDS if question != DONE)
 
 
 def leading_yes_no(text: str) -> str | None:
