@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { messageOf, lineOf } from "./format";
+import { lineOf, messageOf, newStepOf } from "./format";
 import type { InterfaceLanguage } from "./i18n";
 import type { GuidanceResponse } from "./types";
 
@@ -65,7 +65,8 @@ function voiceFor(language: InterfaceLanguage, voices: SpeechSynthesisVoice[]): 
 
 /** What is read: the message, the instructions and the question. */
 function partsOf(response: GuidanceResponse, language: InterfaceLanguage): Part[] {
-  const { step, prompt } = response;
+  const { prompt } = response;
+  const step = newStepOf(response);
   const message = messageOf(response);
   const parts: Part[] = message ? [{ text: message, language }] : [];
   if (step) {

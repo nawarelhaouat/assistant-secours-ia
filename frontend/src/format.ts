@@ -41,6 +41,21 @@ export function lineOf(line: string): { level: 0 | 1 | 2; text: string } {
 /** These messages only introduce what follows: the step or the question says enough. */
 const INTRODUCTIONS = new Set<GuidanceResponse["notice"]>(["question", "next_step", "recheck"]);
 
+/** Answers about the step already on screen, just above: it is not written again. */
+const SAME_STEP = new Set<GuidanceResponse["notice"]>([
+  "keep_going",
+  "not_understood",
+  "noted",
+  "analysis_failed",
+  "recheck",
+  "worsened",
+]);
+
+/** Step to write in this answer. */
+export function newStepOf({ notice, step }: GuidanceResponse) {
+  return step && !SAME_STEP.has(notice) ? step : null;
+}
+
 /** Message to show and read aloud. Null when the step or the question speaks for itself. */
 export function messageOf({ notice, step, prompt, user_message }: GuidanceResponse): string | null {
   return INTRODUCTIONS.has(notice) && (step || prompt?.question) ? null : user_message;
@@ -48,7 +63,8 @@ export function messageOf({ notice, step, prompt, user_message }: GuidanceRespon
 
 /** Plain text of an answer, for the clipboard. */
 export function responseText(response: GuidanceResponse, t: Texts): string {
-  const { step, prompt } = response;
+  const { prompt } = response;
+  const step = newStepOf(response);
   const message = messageOf(response);
   const parts = message ? [message] : [];
   if (step) {
