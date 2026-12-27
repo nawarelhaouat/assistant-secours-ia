@@ -58,6 +58,8 @@ export function newStepOf({ notice, step }: GuidanceResponse) {
 
 /** Message to show and read aloud. Null when the step or the question speaks for itself. */
 export function messageOf({ notice, step, prompt, user_message }: GuidanceResponse): string | null {
+  // "Call 141 or 15" is not said twice in the same answer.
+  if (notice === "started" && step?.instructions.some((line) => line.includes("141"))) return null;
   return INTRODUCTIONS.has(notice) && (step || prompt?.question) ? null : user_message;
 }
 

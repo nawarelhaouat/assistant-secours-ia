@@ -73,8 +73,6 @@ from app.nlp.keywords import (
     bleeding_controlled,
     find_answer,
     find_correction,
-    is_limb,
-    leading_yes_no,
     says_help_arrived,
 )
 from app.nlp.replies import read_reply
@@ -97,7 +95,8 @@ logger = logging.getLogger(__name__)
 _C = ObservationField.CONSCIOUSNESS.value
 _B = ObservationField.BREATHING.value
 _X = ObservationField.EXTERNAL_BLEEDING.value
-# Answers accepted from what the user wrote before the question was asked. Where one
+# Answers accepted from what the user wrote before the question was asked. Only keywords are
+# trusted there: the LLM tends to see an answer in unrelated words. Where one
 # answer is less cautious than the others, it is not accepted: the question is asked.
 _KNOWN_EARLY: Mapping[str, frozenset[str]] = {
     "bleeding_site": frozenset({"wound", "nose", "orifice"}),
@@ -114,8 +113,6 @@ _KNOWN_EARLY: Mapping[str, frozenset[str]] = {
 _ABOUT_THIS_EMERGENCY = frozenset(
     {"bleeding_site", "vomits_blood", "burn_cause", "burn_severe", "able_to_cough"}
 )
-# The LLM tends to see an answer to these in unrelated words: keywords only, until they are asked.
-_NOT_READ_EARLY_BY_LLM = frozenset({"helper_present"})
 _HURT = frozenset({EmergencyType.EXTERNAL_BLEEDING, EmergencyType.BURN, EmergencyType.CHOKING})
 # "no, it's his nose": the first question of these protocols can be corrected later.
 _CORRECTABLE = {
@@ -348,7 +345,7 @@ class GuidanceService:
             unclear = question == _C and any(
                 s.sign is ReportedSign.UNABLE_TO_SPEAK_OR_COUGH for s in found.reported_signs
             )
-            if not understood and not unclear and (choice := await self._read_vital(question, text)):
+            if not understood and not unclear and (choice := await self._reader.answer(question, text)):
                 observations[question] = str(ANSWER_VALUES[ObservationField(question)][choice])
                 understood = True
             prompt_id = f"clarification:{question}"
@@ -489,14 +486,27 @@ class GuidanceService:
                 answers = {**state["answers"], question: said}
                 return {"answers": answers, "target": f"{protocol}/{step_id}", "route": "navigate"}
 
+        step = self._current_step(state)
+        if (
+            protocol == EmergencyType.EXTERNAL_BLEEDING
+            and step.question is None
+            and not state["recheck"]
+            and bleeding_controlled(text) is False
+        ):
+            if step.id == "pressure_dressing":  # the sheet: press by hand again, on top of it
+                return {"target": f"{protocol}/keep_pressing", "route": "navigate"}
+            return {"notice": Notice.WORSENED.value, "route": END}
+
         prompt = current_prompt(state, self.library)
         if prompt is None:
             return {"notice": Notice.KEEP_GOING.value, "route": END}
         if state["recheck"]:
-            choice = self._reported_choice(state) or await self._read_vital(state["recheck"], text)
+            choice = self._reported_choice(state) or await self._reader.answer(state["recheck"], text)
         else:
             question = self._current_step(state).question
-            choice = self._reported_choice(state) or await self._read_choice(question or DONE, state)
+            choice = self._reported_choice(state) or await self._reader.answer(
+                question or DONE, text, state["description"].removesuffix(text).strip()
+            )
         if choice in prompt.choices:
             return {"choice": choice, "missed": None, "route": "answer"}
         if prompt.text is None:
@@ -504,13 +514,12 @@ class GuidanceService:
         notice = Notice.NOTED if state["noted"] else Notice.NOT_UNDERSTOOD
         return {"missed": prompt.id, "notice": notice.value, "route": END}
 
-    async def _navigate(self, state: GuidanceState) -> GuidanceState:
+    def _navigate(self, state: GuidanceState) -> GuidanceState:
         """Go to the target step, skipping questions whose answer is already known."""
         obs = to_observations(state)
         unconscious = obs.consciousness is Consciousness.UNCONSCIOUS
         protocol, _, step_id = (state["target"] or "").partition("/")
         answers = dict(state["answers"])
-        may_read = bool(state["text"]) and protocol != state["protocol"]
         for _ in range(_MAX_JUMPS):
             if protocol == EmergencyType.UNCONSCIOUSNESS and breathing_is_bad(obs):
                 target = EmergencyType.CARDIAC_ARREST.value
@@ -522,14 +531,6 @@ class GuidanceService:
                     target = step.next[known]
                     if QUESTIONS[step.question or ""].asked_once:
                         answers[step.question or ""] = known
-                elif (
-                    may_read
-                    and step.question in _KNOWN_EARLY.keys() - _NOT_READ_EARLY_BY_LLM
-                    and not step.instructions
-                ):
-                    may_read = False  # one reading for all the questions of the protocol
-                    answers |= await self._read_early(step.question, protocol, state, answers)
-                    continue
                 else:
                     break
             protocol, _, step_id = self._target(target, protocol).partition("/")
@@ -635,24 +636,6 @@ class GuidanceService:
             return found  # the keywords only know it from the age of a child
         return found if found in _KNOWN_EARLY[name] else None
 
-    async def _read_early(
-        self, question: str, protocol: str, state: GuidanceState, answers: Mapping[str, str]
-    ) -> dict[str, str]:
-        """Answers to the coming questions of ``protocol`` that the user already wrote (LLM)."""
-        found = self.library.get(protocol)
-        assert found is not None  # noqa: S101 - load_library() requires all six
-        text = self._early_text(question, protocol, state)
-        names = [
-            name
-            for name in dict.fromkeys((question, *(s.question for s in found.steps)))
-            if name in _KNOWN_EARLY
-            and name not in _NOT_READ_EARLY_BY_LLM
-            and name not in answers
-            and self._early_text(name, protocol, state) == text
-        ]
-        read = await self._reader.read(names, text)
-        return {name: answer for name, answer in read.items() if answer in _KNOWN_EARLY[name]}
-
     def _reported_choice(self, state: GuidanceState) -> str | None:
         """Answer given by the observations and signs that the classification found."""
         field = state["recheck"]
@@ -668,46 +651,3 @@ class GuidanceService:
             return YES if value in {Breathing.NORMAL, Consciousness.CONSCIOUS} else NO
         sign = question.answered_by_sign if question else None
         return sign[1] if sign and sign[0].value in state["reported_signs"] else None
-
-    async def _read_vital(self, question: str, text: str) -> str | None:
-        """Does the person respond, breathe normally?
-
-        "Yes" is never concluded by the LLM alone from loose words: the question is asked again.
-        """
-        choice = leading_yes_no(text) or find_answer(question, text)
-        if choice is None and (await self._reader.read([question], text)).get(question) == NO:
-            choice = NO
-        return choice
-
-    async def _read_choice(self, question: str, state: GuidanceState) -> str | None:
-        """Which answer of ``question`` the message gives: plain words first, then the LLM."""
-        text = state["text"] or ""
-        if question == "bleeding_controlled":
-            return await self._read_bleeding_controlled(state)
-        if question in QUESTIONS and QUESTIONS[question].field:
-            return await self._read_vital(question, text)
-        choice = find_answer(question, text)
-        if choice is None and question in QUESTIONS and {YES, NO} <= set(QUESTIONS[question].choices):
-            choice = leading_yes_no(text)
-        if choice is None:
-            earlier = state["description"].removesuffix(text).strip()
-            choice = (await self._reader.read([question], text, earlier)).get(question)
-        return choice
-
-    async def _read_bleeding_controlled(self, state: GuidanceState) -> str | None:
-        """A tourniquet only goes on an arm or a leg: where the wound is must have been said."""
-        name, text = "bleeding_controlled", state["text"] or ""
-        stopped = bleeding_controlled(text)
-        if stopped is None and (word := leading_yes_no(text)):
-            stopped = word == YES
-        if stopped is None:
-            read = (await self._reader.read([name], text)).get(name)
-            stopped = None if read is None else read == YES
-        if stopped is None:
-            return None
-        if stopped:
-            return YES
-        limb = is_limb(text)
-        if limb is None:
-            limb = is_limb(state["description"])
-        return None if limb is None else "no_limb" if limb else "no_other"

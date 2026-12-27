@@ -68,23 +68,26 @@ def test_someone_crying_says_nothing_of_an_unknown_situation(chat):
 
 
 def test_a_burn_is_never_presumed_mild(chat):
-    reads(chat, burn_cause=("heat", "brûlée"), burn_severe=("no", "brûlée"))
-    chat.say(BURN_TEXT, BURN)
+    chat.say("Elle est consciente, elle s'est brûlée avec du thé, sans cloques au visage", BURN)
     assert chat.step == "burn/cool"
     chat.answer("done")
     assert chat.step == "burn/severity"
 
 
-def test_the_llm_reads_what_keywords_do_not(chat):
-    reads(chat, burn_cause=("heat", "le gratin"))
-    chat.say("Elle est consciente, elle a pris le gratin sur elle", BURN)
-    assert chat.step == "burn/cool"
-
-
-def test_an_answer_without_its_words_in_the_message_is_ignored(chat):
-    reads(chat, burn_cause=("electricity", "la prise"))
+def test_the_llm_never_guesses_an_answer_before_the_question(chat):
+    reads(chat, burn_cause=("heat", "brûlée"), bleeding_site=("wound", "brûlée"))
     chat.say(BURN_TEXT, BURN)
     assert chat.step == "burn/cause"
+
+
+def test_the_llm_reads_the_answers_that_keywords_do_not_know(chat):
+    chat.say(BURN_TEXT, BURN)
+    reads(chat, burn_cause=("electricity", "la prise"))
+    chat.say("elle a pris le gratin sur elle", NOTHING)  # the quoted words are not in the message
+    assert chat.step == "burn/cause"
+    reads(chat, burn_cause=("heat", "le gratin"))
+    chat.say("elle a pris le gratin sur elle", NOTHING)
+    assert chat.step == "burn/cool"
 
 
 def test_alone_with_the_victim(chat):
@@ -233,6 +236,29 @@ def test_new_information_that_does_not_answer(chat):
     chat.say(BURN_TEXT, BURN)
     body = chat.say("elle respire bien", model_output(breathing=finding("normal", "elle respire bien")))
     assert (chat.step, body["notice"]) == ("burn/cause", "noted")
+
+
+def test_repeating_where_it_bleeds_is_not_a_reason_for_a_tourniquet(chat):
+    """Seen with the real model."""
+    chat.say("My friend is bleeding a lot from his arm, he is conscious", ARM)
+    reads(chat, bleeding_controlled=("no_limb", "he is bleeding from hir arm"))
+    body = chat.say("I already told you that he is bleeding from hir arm", ARM)
+    assert (chat.step, body["notice"]) == ("external_bleeding/compress", "noted")
+
+
+def test_still_bleeding_after_the_gesture(chat):
+    chat.say("My friend is bleeding a lot from his arm, he is conscious", ARM)
+    chat.say("it wont stop", NOTHING)
+    assert chat.step == "external_bleeding/tourniquet"
+    body = chat.say("it wont stop", NOTHING)
+    assert (chat.step, body["notice"]) == ("external_bleeding/tourniquet", "worsened")
+
+
+def test_still_bleeding_through_the_bandage(chat):
+    chat.say("My friend is bleeding a lot from his arm, he is conscious", ARM)
+    chat.answer("yes")
+    chat.say("it is still bleeding", NOTHING)
+    assert chat.step == "external_bleeding/keep_pressing"
 
 
 def test_a_tourniquet_needs_a_known_limb(chat):
