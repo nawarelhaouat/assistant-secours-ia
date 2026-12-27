@@ -95,7 +95,7 @@ export const en: Texts = {
   answer: {
     how: "How to do it",
     changed: "Has the situation changed?",
-    quoted: "Instructions quoted word for word from the sheet, in French.",
+    reworded: "This advice was reworded from this text, in French:",
     source: "Source",
     sheet: "sheet",
     page: "p.",
