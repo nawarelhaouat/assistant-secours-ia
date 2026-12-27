@@ -1,5 +1,5 @@
 import type { InterfaceLanguage } from "./i18n";
-import type { DictationErrorCode, ErrorCode, GuidanceResponse, RequestLanguage, TurnInput } from "./types";
+import type { DictationErrorCode, ErrorCode, GuidanceResponse, Report, RequestLanguage, TurnInput } from "./types";
 
 export class ApiError extends Error {
   readonly code: ErrorCode;
@@ -38,6 +38,28 @@ export async function guide(
   if (body && typeof body === "object" && "phase" in body) {
     return body as GuidanceResponse;
   }
+  if (body?.error?.code === "session_not_found") throw new ApiError("expired");
+  throw new ApiError("rejected", body?.error?.message ?? `HTTP ${response.status}`);
+}
+
+/** POST /api/guide/report: first aid report of one situation (case) of the session. */
+export async function fetchReport(
+  sessionId: string,
+  situation: number,
+  responseLanguage: InterfaceLanguage,
+): Promise<Report> {
+  let response: Response;
+  try {
+    response = await fetch("/api/guide/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, case: situation, response_language: responseLanguage }),
+    });
+  } catch {
+    throw new ApiError("unreachable");
+  }
+  const body = await response.json().catch(() => null);
+  if (response.ok && body && "observations" in body) return body as Report;
   if (body?.error?.code === "session_not_found") throw new ApiError("expired");
   throw new ApiError("rejected", body?.error?.message ?? `HTTP ${response.status}`);
 }

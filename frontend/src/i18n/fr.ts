@@ -128,6 +128,42 @@ export const fr = {
     undetermined: "Situation indéterminée",
   },
 
+  report: {
+    open: "Bilan pour les secours",
+    title: "Bilan pour les secours",
+    loading: "Préparation du bilan…",
+    warning:
+      "À relire avant de le transmettre. Prototype non validé médicalement : en cas de doute, dites ce que vous avez vu.",
+    expired:
+      "La session a expiré : ce bilan n'est plus disponible. Racontez aux secours ce que vous avez vu et fait.",
+    failed: "Le bilan n'a pas pu être préparé. Vérifiez que l'API est démarrée.",
+    situation: "Situation",
+    started: "Premier message",
+    helpArrived: "Arrivée des secours",
+    state: "État de la personne",
+    changes: "Changements",
+    signs: "Signes décrits",
+    toCheck: "lu par l'IA dans votre message, à vérifier",
+    answers: "Vos réponses",
+    steps: "Gestes affichés",
+    done: "Fait, selon vous, à",
+    shown: "affiché, non confirmé",
+    words: "Vos messages",
+    completed: "À compléter",
+    fields: {
+      place: "Lieu, étage, point de repère",
+      person: "Âge et sexe",
+      history: "Antécédents, traitements, allergies",
+      other: "Autre chose à signaler",
+    },
+    addPosition: "Ajouter ma position",
+    removePosition: "Retirer",
+    copy: "Copier le bilan",
+    print: "Imprimer ou PDF",
+    privacy:
+      "Le bilan est dans la mémoire de l'assistant, effacé au plus tard à son redémarrage. Ce que vous complétez ici reste dans cette page. Copier ou imprimer crée une copie : donnez-la seulement aux secours.",
+  },
+
   history: {
     title: "Historique",
     subtitle: "Conservé dans cet onglet, effacé à sa fermeture.",
