@@ -10,6 +10,28 @@ export const en: Texts = {
   newConversation: "New conversation",
   emergency: { label: "Emergency numbers in Morocco", samu: "SAMU", civilProtection: "Civil Protection" },
 
+  location: {
+    open: "My location",
+    title: "My location",
+    close: "Close",
+    searching: "Finding your location…",
+    accuracy: "Accuracy",
+    imprecise: "This location is not precise. Also give the address, the floor or a landmark.",
+    copy: "Copy",
+    copied: "Copied",
+    map: "See on the map",
+    refresh: "Refresh",
+    call: "Read these numbers to the emergency services, with the address if you know it.",
+    privacy:
+      "Your location is neither saved nor sent to the assistant. To find it, the browser may ask the location service of the company that makes it. \"See on the map\" gives it to OpenStreetMap.",
+    errors: {
+      unsupported: "The location only works on https or localhost, in a recent browser.",
+      denied: "Access to the location was refused. Allow it in the browser's address bar and in the location settings of the system.",
+      unavailable: "The location can't be found. Give the address or a landmark to the emergency services.",
+      timeout: "The search took too long. Refresh, or give the address to the emergency services.",
+    },
+  },
+
   welcome: {
     title: ["Describe", "the situation", "and", "find the right steps"],
     subtitle: "Write in French, English, Arabic or Darija.",

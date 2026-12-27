@@ -61,6 +61,14 @@ export const StopIcon = icon(<rect x="7" y="7" width="10" height="10" rx="2.5" f
 export const SpeakerIcon = icon(
   <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4ZM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />,
 );
+export const PinIcon = icon(
+  <>
+    <path d="M12 21c-4.3-4.4-6.5-7.8-6.5-10.7a6.5 6.5 0 0 1 13 0c0 2.9-2.2 6.3-6.5 10.7Z" />
+    <circle cx="12" cy="10.3" r="2.3" />
+  </>,
+);
+export const MapIcon = icon(<path d="m9 5-5 2v12l5-2 6 2 5-2V5l-5 2-6-2ZM9 5v12M15 7v12" />);
+export const CloseIcon = icon(<path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />);
 export const GlobeIcon = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />
