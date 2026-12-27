@@ -43,6 +43,8 @@ graph TD
 * `navigate` : va à l'étape cible et saute les questions dont la réponse est connue.
 * `retrieve` : ajoute la fiche complète (RAG). Si Qdrant est arrêté, les étapes restent disponibles.
 * `fallback` : arrête le guidage.
+* `record` (non dessiné) : dernier nœud de chaque tour. Il écrit le journal d'où vient le
+  [bilan pour les secours](first-aid-report.md), sans rien changer au guidage.
 
 ## Règles principales et leur source
 

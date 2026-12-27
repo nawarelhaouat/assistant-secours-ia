@@ -36,6 +36,9 @@ l'API (`VITE_API_TARGET`) : pas de configuration CORS nécessaire.
 * `src/reader.ts` : lecture à voix haute, avec les voix installées sur l'appareil.
 * `src/location.ts` et `src/components/LocationDialog.tsx` : position à donner aux secours.
   Détails et confidentialité : `docs/architecture/voice-and-location.md`.
+* `src/report.ts` et `src/components/ReportDialog.tsx` : bilan pour les secours, à compléter, copier ou
+  imprimer. Détails et données : `docs/architecture/first-aid-report.md`.
+* `Dockerfile` et `Caddyfile` : version déployée, voir `docs/setup/deployment.md`.
 * `src/i18n/` : l'interface en français, anglais, arabe et darija (droite à gauche
   pour les deux derniers). Un fichier par langue, `fr.ts` sert de référence : une
   clé oubliée dans une autre langue bloque la compilation. La langue choisie est
