@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { lineOf, messageOf, pages } from "../format";
+import { lineOf, messageOf, newStepOf, pages } from "../format";
 import { useI18n } from "../i18n";
 import type { GuidanceResponse, SourceSection, Step, TurnInput } from "../types";
 import { ProtocolText } from "./ProtocolText";
@@ -12,7 +12,8 @@ interface Props {
 
 export function BotMessage({ response, onAnswer }: Props) {
   const { t } = useI18n();
-  const { step, prompt } = response;
+  const { prompt } = response;
+  const step = newStepOf(response);
   const message = messageOf(response);
   return (
     <div className="bot-content">
@@ -103,7 +104,8 @@ function Source({ source }: { source: SourceSection }) {
 function Sources({ response }: { response: GuidanceResponse }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const { step, protocol, sources, protocol_status: status } = response;
+  const { protocol, sources, protocol_status: status } = response;
+  const step = newStepOf(response);
   if (!step && !protocol && sources.length === 0) return null;
   return (
     <details className="sources" onToggle={(e) => setOpen(e.currentTarget.open)}>
