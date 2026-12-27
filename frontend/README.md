@@ -32,6 +32,8 @@ l'API (`VITE_API_TARGET`) : pas de configuration CORS nécessaire.
   C'est le seul fichier à remplacer quand il y aura des comptes utilisateurs.
 * `src/theme.ts` : mode clair ou sombre. Suit le système, puis le choix fait avec
   le bouton de la barre latérale.
+* `src/components/Composer.tsx` : champ de saisie. Il se réduit à une ligne quand on fait défiler la conversation,
+  et se rouvre au clic ou à la frappe ; le brouillon est conservé.
 * `src/dictation.ts` : bouton du micro. Le texte arrive dans le champ de saisie, à vérifier.
 * `src/reader.ts` : lecture à voix haute, avec les voix installées sur l'appareil.
 * `src/location.ts` et `src/components/LocationDialog.tsx` : position à donner aux secours.
