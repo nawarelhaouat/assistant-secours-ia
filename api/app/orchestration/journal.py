@@ -29,6 +29,7 @@ class Kind(StrEnum):
     EVENT = "event"  # event: SituationEvent
     OBSERVATION = "observation"  # field, value, origin
     SIGN = "sign"  # sign: ReportedSign, always extracted from a message
+    REPLY = "reply"  # text: answer to a question, kept as context for the LLM
     STEP = "step"  # step: "protocol/step" shown on the screen
     END = "end"  # notice: why the guidance ended
 
@@ -64,6 +65,8 @@ def conversation(state: GuidanceState, title: Callable[[str], str], last: int = 
             lines.append(f"user reported: {entry['event']}")
         elif entry["kind"] == Kind.STEP:
             lines.append(f"assistant showed: {title(entry['step'])}")
+        elif entry["kind"] == Kind.REPLY:
+            lines.append(f"assistant answered: {entry['text']}")
     return lines[-last:]
 
 
@@ -100,6 +103,8 @@ def turn_entries(state: GuidanceState, now: float) -> tuple[list[dict[str, Any]]
             add(Kind.SIGN, received, sign=sign)
     record["observations"], record["signs"] = known["observations"], known["signs"]
 
+    if state["reply"]:
+        add(Kind.REPLY, now, text=" ".join(state["reply"]["lines"])[:400])
     if state["phase"] == "guidance" and state["step_count"] != record["step_count"]:
         add(Kind.STEP, now, step=f"{state['protocol']}/{state['step']}")
         record["step_count"] = state["step_count"]

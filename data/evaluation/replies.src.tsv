@@ -1,0 +1,39 @@
+step	language	message	texts
+cardiac_arrest/alert_alone	fr	comment faire la massage cardiaque dont tu parles	Faire les compressions|Réanimation
+cardiac_arrest/alert_alone	fr	comment je place mes mains	Faire les compressions
+cardiac_arrest/cpr	fr	jappuie a quelle profondeur	Faire les compressions
+cardiac_arrest/cpr	fr	a quel rythme	Réanimation
+cardiac_arrest/cpr	fr	je peux pas faire le bouche a bouche ca me degoute	Réanimation
+cardiac_arrest/cpr	fr	comment on souffle dans sa bouche	Faire les insufflations
+cardiac_arrest/cpr	fr	comment je penche sa tete	Ouvrir
+cardiac_arrest/cpr	fr	quand est ce que je m'arrete	Réanimation
+cardiac_arrest/cpr	en	how hard am i supposed to push	Faire les compressions
+cardiac_arrest/cpr	en	how many breaths	Réanimation
+cardiac_arrest/cpr	ar	أين أضع يدي	Faire les compressions
+cardiac_arrest/cpr	darija	فين نحط يدي	Faire les compressions
+cardiac_arrest/cpr	darija	ch7al mn mra ndght	Réanimation|Faire les compressions
+choking/back_slaps	fr	je tape où	Claques|Donner les claques
+choking/back_slaps	fr	comment je le tiens	Donner les claques
+choking/infant_compressions	fr	je comprends pas où mettre mes doigts	Faire les compressions|Compressions
+choking/abdominal_compressions	fr	je mets mon poing où	Faire les compressions
+choking/abdominal_compressions	en	where do i stand	Faire les compressions
+external_bleeding/compress	fr	j'ai pas de compresses	Comprimer|Bien appuyer|NONE
+external_bleeding/compress	fr	faut que je mette des gants ?	Comprimer
+external_bleeding/tourniquet	fr	un garrot c'est quoi	Garrot|Poser le garrot
+external_bleeding/tourniquet	fr	j'ai pas de garrot j'ai une ceinture	NONE|Poser le garrot
+external_bleeding/tourniquet	fr	a quelle distance de la plaie	Garrot
+external_bleeding/pressure_dressing	fr	comment je serre le bandage	Faire le bandage
+external_bleeding/nosebleed	fr	il doit pencher la tete en arriere ?	Saignement
+unconsciousness/check_breathing	fr	je regarde quoi exactement	Vérifier
+unconsciousness/recovery_position	fr	quel bras je mets en premier	Tourner
+unconsciousness/recovery_position	en	how do i roll him	Tourner
+burn/cool	fr	l'eau doit etre glacée ?	Refroidir
+burn/cool	fr	combien de temps sous l'eau	Refroidir
+burn/simple	fr	je peux percer la cloque ?	Brûlure simple
+burn/simple	fr	je met du dentifrice ?	NONE
+burn/cool	darija	واش ندير الثلج	NONE|Refroidir
+cardiac_arrest/cpr	fr	je lui donne de l'aspirine ?	NONE
+external_bleeding/compress	fr	je peux lui donner a boire	NONE
+external_bleeding/compress	fr	je fais un garrot ?	NONE
+unconsciousness/check_breathing	fr	c'est quoi votre nom	NONE
+cardiac_arrest/cpr	fr	est ce que je risque de lui casser une cote	NONE|Faire les compressions

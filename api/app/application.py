@@ -21,6 +21,7 @@ from app.inference.groq_client import GroqClient
 from app.inference.ollama_client import OllamaClient
 from app.nlp.answers import AnswerReader
 from app.nlp.classifier import LLMClassifier
+from app.nlp.responder import ReplyWriter
 from app.nlp.service import ClassificationService
 from app.nlp.understanding import MessageReader
 from app.orchestration.assistance import AssistanceService
@@ -63,6 +64,7 @@ def _wire(
         SessionStore(settings.session_ttl_minutes * 60, settings.max_sessions),
         reader=AnswerReader(inference),
         messages=MessageReader(inference, settings.max_model_output_chars),
+        writer=ReplyWriter(inference, settings.max_model_output_chars, settings.reply_languages),
         max_message_length=settings.max_message_length,
         retrieval_timeout_s=settings.guidance_retrieval_timeout_s,
     )

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from app.domain.emergencies.enums import ResponseLanguage
 from app.domain.protocols.library import ProtocolLibrary
@@ -43,13 +43,19 @@ class Topic:
     page_start: int
     page_end: int
     quotes: tuple[str, ...]  # exact words of the source, in French
+    # The lines are the successive moves of one gesture: they are never shown apart.
+    procedure: bool = False
 
 
 def ages_of(line: str) -> frozenset[str]:
     label = _LABEL.match(line)
     if label is None:
         return frozenset()
-    return frozenset(age for age, words in _AGES.items() if words.search(label["label"]))
+    return ages_in(label["label"])
+
+
+def ages_in(text: str) -> frozenset[str]:
+    return frozenset(age for age, words in _AGES.items() if words.search(text))
 
 
 def _lines(texts: Sequence[str]) -> tuple[Line, ...]:
@@ -60,7 +66,9 @@ def topics_for(library: ProtocolLibrary, protocol: str, step_id: str, lang: Resp
     """Topics open at this step: its own text first, then what it may explain."""
     targets = [(protocol, step_id)]
     targets += [library.resolve(t, protocol) for t in library.step(protocol, step_id).explains]
-    return [topic for name, step in targets for topic in _topics(library, name, library.step(name, step), lang)]
+    return [
+        topic for name, step in targets for topic in _topics(library, name, library.step(name, step), lang)
+    ]
 
 
 def _topics(library: ProtocolLibrary, protocol: str, step: Step, lang: ResponseLanguage) -> list[Topic]:
@@ -89,17 +97,25 @@ def _topics(library: ProtocolLibrary, protocol: str, step: Step, lang: ResponseL
             page_start=t.page_start,
             page_end=t.page_end,
             quotes=t.instructions,
+            procedure=True,
         )
         for t in step.techniques
     ]
     return topics
 
 
-def for_age(topics: Sequence[Topic], age: str | None) -> list[Topic]:
-    """Without the lines that concern another age, when the age is sure."""
+def answer_lines(topic: Topic, chosen: Sequence[int], age: str | None) -> tuple[Line, ...]:
+    """Validated lines to show for a question about ``topic``.
+
+    ``chosen``: those that the LLM pointed at. A gesture is always shown whole, and when the
+    age is not sure, "Adult: ..." never comes without "Child: ..." and "Baby: ...".
+    """
+    lines = topic.lines
+    if chosen and not topic.procedure:
+        picked = {i for i in chosen if 0 <= i < len(lines)}
+        if any(lines[i].ages for i in picked):
+            picked |= {i for i, line in enumerate(lines) if line.ages}
+        lines = tuple(line for i, line in enumerate(lines) if i in picked)
     if age is None:
-        return list(topics)
-    kept = [
-        replace(t, lines=tuple(line for line in t.lines if not line.ages or age in line.ages)) for t in topics
-    ]
-    return [t for t in kept if t.lines]
+        return lines
+    return tuple(line for line in lines if not line.ages or age in line.ages)

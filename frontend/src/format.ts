@@ -1,5 +1,5 @@
 import type { Texts } from "./i18n";
-import type { GuidanceResponse } from "./types";
+import type { GuidanceResponse, SourceSection } from "./types";
 
 export function pages(t: Texts, start: number, end: number): string {
   // Isolated left to right, otherwise Arabic text shows 15-16 as 16-15.
@@ -49,6 +49,8 @@ const SAME_STEP = new Set<GuidanceResponse["notice"]>([
   "not_understood",
   "noted",
   "recheck",
+  "answer",
+  "answer_calm",
 ]);
 
 /** Step to write in this answer. */
@@ -56,8 +58,25 @@ export function newStepOf({ notice, step }: GuidanceResponse) {
   return step && !SAME_STEP.has(notice) ? step : null;
 }
 
+/**
+ * Step that stays to be done after the answer to a question. Without it, "Done" could seem to be about
+ * the gesture that was just explained. Null when the step is only a question: it is shown anyway.
+ */
+export function currentStepOf(response: GuidanceResponse) {
+  const { reply, step } = response;
+  return reply && step && step.instructions.length > 0 && !newStepOf(response) ? step : null;
+}
+
+/** "PSC, sheet 02PR07, p. 45-46". The code is missing for some passages. */
+export function sourceDetails(t: Texts, { section_code, page_start, page_end }: SourceSection): string {
+  const sheet = section_code ? `${t.answer.sheet} ${section_code}, ` : "";
+  return `${sheet}${pages(t, page_start, page_end)}`;
+}
+
 /** Message to show and read aloud. Null when the step or the question speaks for itself. */
-export function messageOf({ notice, step, prompt, user_message }: GuidanceResponse): string | null {
+export function messageOf({ notice, step, prompt, reply, user_message }: GuidanceResponse): string | null {
+  // "Here is what the sheets say" only introduces exact words.
+  if (notice === "answer" && reply?.reworded) return null;
   // "Call 141 or 15" is not said twice in the same answer.
   if (notice === "started" && step?.instructions.some((line) => line.includes("141"))) return null;
   return INTRODUCTIONS.has(notice) && (step || prompt?.question) ? null : user_message;
@@ -69,14 +88,23 @@ export function responseText(response: GuidanceResponse, t: Texts): string {
   const step = newStepOf(response);
   const message = messageOf(response);
   const parts = message ? [message] : [];
+  if (response.reply) {
+    parts.push(...response.reply.lines);
+    if (response.reply.reminder) parts.push(response.reply.reminder);
+    if (response.reply.reworded) parts.push(t.answer.byModel);
+    parts.push(
+      ...response.reply.sources.map(({ source: s }) => `${t.answer.source}: ${s.source_title}, ${sourceDetails(t, s)}`),
+    );
+  }
+  const current = currentStepOf(response);
+  if (current) parts.push("", `${t.answer.currentStep}: ${current.title}`);
   if (step) {
-    const { source, sheet } = t.answer;
     const lines = step.instructions.map(lineOf).map(({ level, text }) => (level ? `- ${text}` : text));
     if (lines.length > 0) {
       parts.push(
         "",
         ...lines,
-        `${source}: ${step.source.source_title}, ${sheet} ${step.source.section_code}, ${pages(t, step.source.page_start, step.source.page_end)}`,
+        `${t.answer.source}: ${step.source.source_title}, ${sourceDetails(t, step.source)}`,
       );
     }
   }

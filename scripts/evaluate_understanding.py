@@ -33,7 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "api")]
 
 from app.core.exceptions import InferenceError, InvalidModelOutputError  # noqa: E402
-from app.domain.emergencies.enums import RequestLanguage  # noqa: E402
+from app.domain.emergencies.enums import RequestLanguage, ResponseLanguage  # noqa: E402
+from app.domain.protocols.knowledge import topics_for  # noqa: E402
 from app.domain.protocols.library import get_library  # noqa: E402
 from app.inference.ollama_client import OllamaClient  # noqa: E402
 from app.nlp.answers import answer_in_words  # noqa: E402
@@ -91,14 +92,14 @@ async def run(args: argparse.Namespace) -> list[dict]:
         reader = MessageReader(client, 8000)
         for case in load_cases(args.dataset)[: args.limit]:
             protocol, _, step_id = case["step"].partition("/")
-            step = library.step(protocol, step_id)
+            texts = topics_for(library, protocol, step_id, ResponseLanguage.EN)
             started = time.perf_counter()
             try:
                 reading = await reader.read(
                     case["message"],
                     RequestLanguage.AUTO,
                     question=case["question"],
-                    step=[step.title["en"], *step.text.get("en", ())],
+                    texts=[(t.title, [line.text for line in t.lines]) for t in texts],
                 )
                 result = compare(case, reading)
             except (InferenceError, InvalidModelOutputError) as exc:

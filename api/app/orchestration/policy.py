@@ -25,7 +25,7 @@ from app.domain.conversation import (
 from app.domain.emergencies.enums import EmergencyType
 from app.domain.protocols.models import DONE
 from app.domain.protocols.questions import NO, YES
-from app.guardrails.guidance import Notice
+from app.guardrails.guidance import Notice, Reminder
 
 # "Done" there means that the emergency services were called.
 CALL_STEPS = frozenset(
@@ -99,6 +99,24 @@ def move_for_facts(step: str, answers: Mapping[str, str], facts: Mapping[str, Fa
     if step in _COMPRESSIONS and answers.get("compression_type") != _COMPRESSIONS[step]:
         return f"{_CHOKING}/choose_compressions"  # goes straight to the right technique if known
     return None
+
+
+# Steps for which a doctor or a pharmacist is enough when in doubt.
+_MILD_STEPS = frozenset({"burn/simple", "external_bleeding/nosebleed"})
+_QUESTIONS = frozenset({Intent.ASK_HOW, Intent.CONFUSED, Intent.ASK_OTHER, Intent.MISSING_RESOURCE})
+
+
+def deserves_an_answer(intents: Collection[str], notice: Notice) -> bool:
+    """Is there a question to answer from the validated texts, once the rules have spoken?"""
+    return bool(_QUESTIONS & set(intents)) and notice in {Notice.HOW, Notice.REASSURE, Notice.NO_ANSWER}
+
+
+def reminder_for(step: str, facts: Mapping[str, Fact]) -> Reminder | None:
+    """Who to ask when in doubt. Not repeated once the emergency services were called."""
+    if step in _MILD_STEPS:
+        return Reminder.DOCTOR
+    call = facts.get(FactName.EMERGENCY_CALL.value)
+    return None if call and call["value"] == CALLED else Reminder.CALL
 
 
 def reply_to(

@@ -78,7 +78,13 @@ export function Composer({
             rows={small ? 1 : 2}
             value={value}
             maxLength={MAX_LENGTH}
-            aria-label={phase === "clarification" ? t.composer.answerLabel : t.composer.describeLabel}
+            aria-label={
+              phase === "clarification"
+                ? t.composer.answerLabel
+                : phase === "guidance"
+                  ? t.composer.messageLabel
+                  : t.composer.describeLabel
+            }
             placeholder={invitation}
             onFocus={onExpand}
             onClick={onExpand}

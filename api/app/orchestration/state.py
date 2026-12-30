@@ -59,6 +59,7 @@ class GuidanceState(TypedDict, total=False):
     choice: str | None
     event: str | None
     message_language: str
+    reply_language: str | None  # language of the interface, None: that of the message
     at: float  # reception of the request (Unix time)
     # ---- Result of the current turn
     route: str
@@ -70,6 +71,9 @@ class GuidanceState(TypedDict, total=False):
     doubtful: list[str]  # good signs the user is not sure of, never applied
     fresh_facts: list[str]  # facts that this message brought or changed
     read_answer: str | None  # answer to the question on screen, read by the LLM
+    topic: int | None  # validated text that answers the user's question (see knowledge.py)
+    topic_lines: list[int]
+    reply: dict[str, Any] | None  # answer to that question: lines, sources, reworded, reminder
     target: str | None  # protocol step to go to
     notice: str | None
     fallback_reason: str | None
@@ -119,6 +123,7 @@ def new_turn(
     choice: str | None = None,
     event: str | None = None,
     message_language: str = "auto",
+    reply_language: str | None = None,
 ) -> GuidanceState:
     """Input of a turn; resets the results of the previous one."""
     return {
@@ -126,6 +131,7 @@ def new_turn(
         "choice": choice,
         "event": event,
         "message_language": message_language,
+        "reply_language": reply_language,
         "at": at,
         "route": "",
         "reported": {},
@@ -136,6 +142,9 @@ def new_turn(
         "doubtful": [],
         "fresh_facts": [],
         "read_answer": None,
+        "topic": None,
+        "topic_lines": [],
+        "reply": None,
         "target": None,
         "notice": None,
         "fallback_reason": None,

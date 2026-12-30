@@ -60,7 +60,7 @@ def test_panic_insults_and_questions_never_move_the_guidance(chat):
     for text, intents, notice in [
         ("mais non je vais avoir un DAE d ou tes con ?", ["distress"], "reassure"),
         ("jsp quoi faire je stress", ["ask_next", "distress"], "reassure"),
-        ("comment faire la massage cardiaque dont tu parles", ["ask_how"], "how"),
+        ("comment faire la massage cardiaque dont tu parles", ["ask_how"], "answer"),
         ("je comprends rien", ["confused"], "how"),
         ("il va mourir ???", ["ask_other"], "no_answer"),
         ("je fais quoi alors ?", ["ask_next"], "now"),
@@ -104,11 +104,14 @@ def test_no_phone_no_defibrillator_then_someone_arrives(chat):
     assert body["facts"]["phone"]["value"] == "unavailable"  # still remembered
 
 
-def test_a_missing_object_gets_an_honest_reply(chat):
+def test_a_missing_object_gets_the_validated_alternative_or_an_honest_reply(chat):
     chat.say(BLEEDING_TEXT, BLEEDING)
     chat.answer("wound")
     body = tell(chat, "j'ai pas de compresses", intents=["missing_resource"])
-    assert (chat.step, body["notice"]) == ("external_bleeding/compress", "no_answer")
+    assert (chat.step, body["notice"]) == ("external_bleeding/compress", "answer")
+    assert "mouchoir, torchon, vêtement" in body["reply"]["lines"][0]
+    body = tell(chat, "j'ai pas de brancard", intents=["missing_resource"])
+    assert (body["notice"], body["reply"]) == ("no_answer", None)
 
 
 def test_the_victim_turns_out_to_be_a_baby(chat):

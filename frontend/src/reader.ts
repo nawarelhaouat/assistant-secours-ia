@@ -69,6 +69,13 @@ function partsOf(response: GuidanceResponse, language: InterfaceLanguage): Part[
   const step = newStepOf(response);
   const message = messageOf(response);
   const parts: Part[] = message ? [{ text: message, language }] : [];
+  if (response.reply) {
+    const { lines, reminder } = response.reply;
+    parts.push(...lines.map((line) => ({ text: lineOf(line).text, language })));
+    if (reminder) parts.push({ text: reminder, language });
+  }
+  const current = currentStepOf(response);
+  if (current) parts.push({ text: `${TEXTS[language].answer.currentStep}: ${current.title}`, language });
   if (step) {
     // Older saved answers hold quotes, in French.
     const spoken = step.quotes ? language : "fr";

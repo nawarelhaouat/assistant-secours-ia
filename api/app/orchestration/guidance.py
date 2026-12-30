@@ -7,7 +7,8 @@ of the session before it and saves it after::
           --(message)--> read       --> adapt | END (a message typed during the guidance)
           --(answer)---> answer     --> clarify | adapt | navigate
           --(event)----> adapt      --> interpret | navigate
-    interpret --> answer (the message answers the question) | navigate | END
+    interpret --> answer (the message answers the question) | navigate
+              --> respond (the message is a question) | END
     clarify  --> END (question asked) | navigate (protocol found) | fallback
     navigate --> END (step shown)     | retrieve (new protocol: full fiche)
 
@@ -19,8 +20,9 @@ The LLM is only called for a typed message. Before a protocol starts,
 answer a reply gives when plain keywords do not. Once a step is on screen,
 ``read`` gets everything from one call (``nlp/understanding.py``): what the message
 is for, what it says about the person and the place, and its answer to the question.
-Every branch is a rule in code, every text is predefined or quoted from a reference
-document. A question or a fear never moves the guidance.
+Every branch is a rule in code, and the text of a step is always predefined. A question
+or a fear never moves the guidance: ``respond`` answers it with the validated lines of the
+step, or with a rewording of them that passed ``guardrails/reply_validation.py``.
 """
 
 from __future__ import annotations
@@ -28,8 +30,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass, replace
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
@@ -39,18 +41,21 @@ from app.core.exceptions import (
     InferenceTimeoutError,
     InputRejectedError,
     InvalidModelOutputError,
+    VectorStoreError,
 )
-from app.domain.conversation import CALLED, FactName, Facts, Intent, merge_facts, settled
+from app.domain.conversation import CALLED, FactName, Facts, FactStatus, Intent, merge_facts, settled
 from app.domain.emergencies.enums import (
     SUPPORTED_EMERGENCIES,
     Breathing,
     ClassificationStatus,
     Consciousness,
+    DetectedLanguage,
     EmergencyType,
     FallbackReason,
     ObservationField,
     ReportedSign,
     RequestLanguage,
+    ResponseLanguage,
 )
 from app.domain.protocols.adaptation import (
     SituationEvent,
@@ -66,9 +71,11 @@ from app.domain.protocols.clarification import (
     breathing_is_bad,
     decide_next,
 )
+from app.domain.protocols.knowledge import Topic, answer_lines, topics_for
 from app.domain.protocols.library import ProtocolLibrary
 from app.domain.protocols.models import DONE, Step
 from app.domain.protocols.questions import CHOICE_LABELS, NO, QUESTIONS, YES, Texts
+from app.guardrails.fallback import content_language
 from app.guardrails.guidance import (
     CHOKING_CONSCIOUSNESS,
     CHOKING_CONSCIOUSNESS_SIMPLER,
@@ -81,7 +88,7 @@ from app.guardrails.guidance import (
 from app.guardrails.input_validation import prepare_input
 from app.nlp.answers import AnswerReader, answer_in_words
 from app.nlp.extraction import is_grounded
-from app.nlp.facts import asks_help_for_someone, facts_in, intents_in
+from app.nlp.facts import asks_help_for_someone, facts_in, intents_in, is_the_victim
 from app.nlp.keywords import (
     bleeding_controlled,
     find_answer,
@@ -90,15 +97,19 @@ from app.nlp.keywords import (
     says_something,
 )
 from app.nlp.replies import read_reply
+from app.nlp.responder import ReplyWriter
 from app.nlp.service import ClassificationService
+from app.nlp.topics import choose_topic, lines_for
 from app.nlp.understanding import MessageReader, read_without_llm
 from app.orchestration.assistance import ProtocolStatus, fetch_protocol
 from app.orchestration.journal import MAX_ENTRIES, conversation, empty_record, turn_entries
 from app.orchestration.policy import (
     answer_from_facts,
     correct_answers,
+    deserves_an_answer,
     facts_from_answer,
     move_for_facts,
+    reminder_for,
     reply_to,
     rules_out,
 )
@@ -112,6 +123,7 @@ from app.orchestration.state import (
     to_observations,
 )
 from app.retrieval.retriever import ProtocolRetriever
+from app.retrieval.side_topics import side_topics
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +154,9 @@ _CORRECTABLE = {
     EmergencyType.EXTERNAL_BLEEDING.value: ("bleeding_site", "site"),
     EmergencyType.BURN.value: ("burn_cause", "cause"),
 }
+# Citizen first aid only: the ERC guidelines of the same collection are for professionals.
+_SIDE_SOURCES = ("psc-rtn-2026",)
+_EN = ResponseLanguage.EN  # the reader gets the texts in one language: lines keep their number
 _MAX_JUMPS = 10  # steps skipped in a row; the protocols need two at most
 
 
@@ -202,6 +217,7 @@ class GuidanceService:
         *,
         reader: AnswerReader,
         messages: MessageReader,
+        writer: ReplyWriter,
         max_message_length: int,
         retrieval_timeout_s: float = 10.0,
         clock: Callable[[], float] = time.time,
@@ -212,6 +228,7 @@ class GuidanceService:
         self._sessions = sessions
         self._reader = reader
         self._messages = messages
+        self._writer = writer
         self._max_length = max_message_length
         self._retrieval_timeout_s = retrieval_timeout_s
         self._clock = clock
@@ -225,6 +242,7 @@ class GuidanceService:
         graph.add_node("clarify", self._clarify)
         graph.add_node("adapt", self._adapt)
         graph.add_node("interpret", self._interpret)
+        graph.add_node("respond", self._respond)
         graph.add_node("navigate", self._navigate)
         graph.add_node("retrieve", self._retrieve)
         graph.add_node("fallback", self._fallback)
@@ -236,11 +254,12 @@ class GuidanceService:
             "answer": ["clarify", "adapt", "navigate", END],
             "clarify": ["navigate", "fallback", END],
             "adapt": ["interpret", "navigate", END],
-            "interpret": ["answer", "navigate", END],
+            "interpret": ["answer", "navigate", "respond", END],
             "navigate": ["retrieve", END],
         }.items():
             paths = {t: "record" if t == END else t for t in targets}
             graph.add_conditional_edges(node, lambda state: state["route"], paths)
+        graph.add_edge("respond", "record")
         graph.add_edge("retrieve", "record")
         graph.add_edge("fallback", "record")
         graph.add_edge("record", END)
@@ -257,7 +276,13 @@ class GuidanceService:
             turn = new_turn(text=text, message_language=language.value, at=received)
             return session_id, await self._run(session_id, {**new_situation(), **new_journal(), **turn})
 
-    async def send_message(self, session_id: str, message: str, language: RequestLanguage) -> GuidanceState:
+    async def send_message(
+        self,
+        session_id: str,
+        message: str,
+        language: RequestLanguage,
+        response_language: ResponseLanguage | None = None,
+    ) -> GuidanceState:
         received = self._clock()
         text = prepare_input(message, self._max_length).text
         async with self._sessions.use(session_id):
@@ -270,7 +295,12 @@ class GuidanceService:
             turn = (
                 new_turn(choice=choice, at=received)
                 if choice
-                else new_turn(text=text, message_language=language.value, at=received)
+                else new_turn(
+                    text=text,
+                    message_language=language.value,
+                    reply_language=response_language.value if response_language else None,
+                    at=received,
+                )
             )
             return await self._run(session_id, turn)
 
@@ -340,7 +370,7 @@ class GuidanceService:
                 text,
                 language,
                 question=state["recheck"] or step.question or DONE,
-                step=[step.title["en"], *step.text.get("en", ())],
+                texts=[(t.title, [line.text for line in t.lines]) for t in self._topics(state, _EN)],
                 conversation=conversation(state, self._step_title),
             )
         except (InferenceError, InvalidModelOutputError) as exc:
@@ -370,6 +400,8 @@ class GuidanceService:
             "intents": sorted(reading.intents),
             "doubtful": sorted(reading.doubtful),
             "read_answer": reading.answer,
+            "topic": reading.topic,
+            "topic_lines": list(reading.lines),
             "reported": {f.value: found.value_of(f) for f in ObservationField},
             "reported_signs": signs,
             "reported_category": reading.category.value,
@@ -383,7 +415,14 @@ class GuidanceService:
     def _merge_facts(state: GuidanceState, new: Facts) -> GuidanceState:
         known = state["facts"]
         facts = merge_facts(known, new)
-        fresh = [n for n in facts if n not in known or facts[n]["value"] != known[n]["value"]]
+        # A guess that the user confirms is news too: "he is 70" deserves more than silence.
+        fresh = [
+            n
+            for n, f in facts.items()
+            if n not in known
+            or f["value"] != known[n]["value"]
+            or (known[n]["status"] == FactStatus.ASSUMED and f["status"] != FactStatus.ASSUMED)
+        ]
         return {
             "facts": facts,
             "fresh_facts": fresh,
@@ -426,7 +465,9 @@ class GuidanceService:
             if value != "unknown" and (observations[field.value] == "unknown" or fresh):
                 observations[field.value] = value
         # "She is crying", "he is talking to me": enough not to ask whether a hurt person responds.
-        if observations[_C] == "unknown" and outcome.emergency_type in _HURT and find_answer(_C, text) == YES:
+        # "I burned my hand": the person who writes responds.
+        awake = find_answer(_C, text) == YES or is_the_victim(text)
+        if observations[_C] == "unknown" and outcome.emergency_type in _HURT and awake:
             observations[_C] = Consciousness.CONSCIOUS.value
         question = state["question"]
         asked, missed = state["asked"], None
@@ -615,10 +656,91 @@ class GuidanceService:
         if moved and state["fresh_facts"]:
             return {"target": moved, "route": "navigate"}
         reply = reply_to(state["intents"], state["doubtful"], state["facts"], state["fresh_facts"])
+        asks = reply is not None and deserves_an_answer(state["intents"], reply)
+        route = "respond" if asks else END
         if prompt is None or prompt.text is None:
-            return {"notice": (reply or Notice.KEEP_GOING).value, "route": END}
+            return {"notice": (reply or Notice.KEEP_GOING).value, "route": route}
         notice = Notice.NOTED if state["noted"] else Notice.NOT_UNDERSTOOD
-        return {"missed": prompt.id, "notice": (reply or notice).value, "route": END}
+        return {"missed": prompt.id, "notice": (reply or notice).value, "route": route}
+
+    async def _respond(self, state: GuidanceState) -> GuidanceState:
+        """Answer a question from the validated texts. The step does not change."""
+        text = state["text"] or ""
+        wanted = ResponseLanguage(state["reply_language"]) if state["reply_language"] else None
+        lang = content_language(DetectedLanguage(state["language"]), wanted)
+        age = settled(state["facts"], FactName.AGE_GROUP)
+        topics = self._topics(state, lang)
+        index, picked = choose_topic(text, topics, state["topic"], state["topic_lines"], state["intents"])
+        topic = topics[index] if index is not None else None
+        history = conversation(state, self._step_title, last=4)
+
+        if topic is not None and index is not None:
+            lines = answer_lines(topic, (), age)
+            written = await self._writer.write(text, lines, lang, age=age, conversation=history)
+            if written is None:
+                french = self._topics(state, ResponseLanguage.FR)[index]
+                chosen = lines_for(text, topic, french, picked, state["intents"], age)
+                if not chosen:
+                    return {"notice": Notice.NO_ANSWER.value}
+                on_screen = index == 0 and bool(self._current_step(state).text)
+                if on_screen and len(chosen) == len(lines):
+                    return {}  # the whole step: it is shown again, which says the same
+                return self._reply(state, [line.text for line in chosen], [topic], reworded=False)
+            if written.sentences:
+                return self._reply(state, written.sentences, [topic], reworded=True)
+        # Not in the texts of the step: the reference documents, for a side question.
+        if not self._writer.writes(lang):
+            return {} if topic is None else {"notice": Notice.NO_ANSWER.value}
+        found = await self._side_topics(text, state["protocol"] or "", topics)
+        numbered = [(line, t) for t in found for line in t.lines]
+        written = await self._writer.write(
+            text, [line for line, _ in numbered], lang, age=age, conversation=history
+        )
+        if written is None or not written.sentences:
+            return {} if topic is None else {"notice": Notice.NO_ANSWER.value}
+        cited: list[Topic] = []
+        for t in found:
+            quotes = tuple(numbered[i][0].text for i in written.lines if numbered[i][1] is t)
+            if quotes:
+                cited.append(replace(t, quotes=quotes))
+        return self._reply(state, written.sentences, cited, reworded=True)
+
+    async def _side_topics(self, text: str, category: str, topics: Sequence[Topic]) -> list[Topic]:
+        if self._retriever is None:
+            return []
+        try:
+            async with asyncio.timeout(self._retrieval_timeout_s):
+                passages = await self._retriever.side_passages(text, category, _SIDE_SOURCES)
+        except (TimeoutError, VectorStoreError, InferenceError) as exc:
+            logger.warning("side_passages_failed", extra={"reason": type(exc).__name__})
+            return []
+        return side_topics(passages, topics)
+
+    @staticmethod
+    def _reply(
+        state: GuidanceState, lines: Sequence[str], topics: Sequence[Topic], *, reworded: bool
+    ) -> GuidanceState:
+        calm = Intent.DISTRESS in state["intents"]
+        reminder = reminder_for(f"{state['protocol']}/{state['step']}", state["facts"])
+        return {
+            "notice": (Notice.ANSWER_CALM if calm else Notice.ANSWER).value,
+            "reply": {
+                "lines": list(lines),
+                "reworded": reworded,
+                "reminder": reminder.value if reminder else None,
+                "sources": [
+                    {
+                        "source_title": t.source_title,
+                        "section_code": t.section_code,
+                        "section_title": t.section_title,
+                        "page_start": t.page_start,
+                        "page_end": t.page_end,
+                        "quotes": list(t.quotes),
+                    }
+                    for t in topics
+                ],
+            },
+        }
 
     def _navigate(self, state: GuidanceState) -> GuidanceState:
         """Go to the target step, skipping questions whose answer is already known."""
@@ -707,6 +829,9 @@ class GuidanceService:
         return {"journal": [*state["journal"], *entries][-MAX_ENTRIES:], "recorded": recorded}
 
     # ------------------------------------------------------------------ helpers
+
+    def _topics(self, state: GuidanceState, lang: ResponseLanguage) -> list[Topic]:
+        return topics_for(self.library, state["protocol"] or "", state["step"] or "", lang)
 
     def _step_title(self, step: str) -> str:
         protocol, _, step_id = step.partition("/")

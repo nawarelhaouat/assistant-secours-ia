@@ -47,6 +47,8 @@ class Notice(StrEnum):
     UNSURE = "unsure"  # "I think he is breathing": not enough to change anything
     NO_ANSWER = "no_answer"  # a question that the steps do not cover
     FACT_NOTED = "fact_noted"  # age, someone with the user, services called...
+    ANSWER = "answer"  # an answer to the question follows, in ``reply``
+    ANSWER_CALM = "answer_calm"  # the same, to somebody who is afraid
     STARTED_CALLED = "started_called"  # like STARTED, when the services were already called
     ANALYSIS_FAILED = "analysis_failed"  # during a guidance: the step stays
     COMPLETED = "completed"
@@ -54,6 +56,28 @@ class Notice(StrEnum):
     STOPPED_UNSUPPORTED = "stopped_unsupported"
     STOPPED_FAILURE = "stopped_failure"
 
+
+class Reminder(StrEnum):
+    """Added under an answer: the application never has the last word."""
+
+    CALL = "call"  # life-threatening, and nobody has called yet
+    DOCTOR = "doctor"
+
+
+REMINDERS: dict[Reminder, Texts] = {
+    Reminder.CALL: {
+        "fr": "Si ce n'est pas déjà fait, appelez le 141 ou le 15 et gardez-les sur haut-parleur : ils peuvent confirmer.",
+        "en": "If you haven't yet, call 141 or 15 and keep them on speaker: they can confirm.",
+        "ar": "إذا لم تتصل بعد، فاتصل بالرقم 141 أو 15 وأبقهم على مكبر الصوت: يمكنهم التأكيد.",
+        "darija": "إلا مازال ما عيّطتيش، عيّط لـ141 ولا 15 وخلّيهم فالهوت پارلور: يقدرو يأكدو ليك.",
+    },
+    Reminder.DOCTOR: {
+        "fr": "En cas de doute, demandez à un médecin ou à un pharmacien.",
+        "en": "If in doubt, ask a doctor or a pharmacist.",
+        "ar": "عند الشك، اسأل طبيباً أو صيدلياً.",
+        "darija": "إلا كان عندك الشك، سوّل شي طبيب ولا صيدلي.",
+    },
+}
 
 NOTICES: dict[Notice, Texts] = {
     Notice.QUESTION: {
@@ -163,6 +187,18 @@ NOTICES: dict[Notice, Texts] = {
         "en": "OK, got it. Here is the current step.",
         "ar": "حسناً، فهمت. هذه هي الخطوة الحالية.",
         "darija": "واخا، فهمت. هادي هي المرحلة ديال دابا.",
+    },
+    Notice.ANSWER: {
+        "fr": "Voici ce que disent les fiches de premiers secours :",
+        "en": "Here is what the first aid sheets say:",
+        "ar": "هذا ما تقوله بطاقات الإسعافات الأولية:",
+        "darija": "هادشي اللي كيقولو أوراق الإسعافات الأولية:",
+    },
+    Notice.ANSWER_CALM: {
+        "fr": "Je comprends, c'est très stressant. Je reste avec vous.",
+        "en": "I understand, this is very stressful. I'm staying with you.",
+        "ar": "أفهمك، الموقف صعب جداً. أنا باقٍ معك.",
+        "darija": "فاهمك، الموقف صعيب بزاف. أنا باقي معاك.",
     },
     Notice.STARTED_CALLED: {
         "fr": f"Gardez le {_N['fr']} en ligne, sur haut-parleur. Je vous guide pas à pas.",

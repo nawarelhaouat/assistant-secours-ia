@@ -3,8 +3,9 @@
 A multilingual chatbot that guides the witness of a medical emergency in Morocco, one step at a time,
 until help arrives. It works in French, English, Arabic and Darija, with a language model that runs locally.
 
-**The language model never writes medical advice.** It only understands the messages. Rules in code choose
-the next step, and every instruction was written in advance from published first aid references.
+**The language model never decides what to do.** Rules in code choose each step, and the text of a step was
+written in advance from published first aid references. To answer a question, the model may explain these texts
+in simpler words, never add to them: code checks each reply, and shows the original text if a check fails.
 
 > **Academic prototype.** The medical content has not been reviewed by a qualified person. Use simulated
 > situations only. In a real emergency in Morocco, call 141 (SAMU) or 15 (Civil Protection).
@@ -18,6 +19,7 @@ the next step, and every instruction was written in advance from published first
 - Covers six situations: cardiac arrest, choking, external bleeding, burns, unconsciousness and suspected stroke.
   For anything else, it stops and refers to 141 and 15.
 - Guides step by step with buttons or typed answers, and adapts when the situation changes.
+- Answers questions such as "where do I put my hands?" from the same references, or says that it doesn't know.
 - Shows the source of each step: document, page and exact text.
 - Takes dictation, reads the answers aloud, and shows the position to give to the emergency services.
 - Prepares a report of what was said, observed and done, with the times.

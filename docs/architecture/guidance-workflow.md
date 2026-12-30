@@ -1,8 +1,8 @@
 # Guidage étape par étape (LangGraph)
 
-`POST /api/guide` guide l'utilisateur une étape à la fois. Le LLM ne fait que comprendre
-les messages : intention, observations, faits et réponse prévue. Les règles
-choisissent l'étape. Les consignes sont des reformulations écrites à l'avance dans les
+`POST /api/guide` guide l'utilisateur une étape à la fois. Le LLM comprend les messages
+(intention, observations, faits, réponse prévue) et peut reformuler les textes validés pour
+répondre à une question. Les règles choisissent l'étape. Les consignes sont des reformulations écrites à l'avance dans les
 quatre langues, et le texte exact de la fiche reste visible sous « Source ». **Rien n'est validé médicalement.**
 
 ## Les six tâches
@@ -36,7 +36,9 @@ graph TD
     adapt -->|autre étape| navigate
     adapt -->|même étape| interpret
     interpret -->|le message répond à la question| answer
+    interpret -->|question| respond
     interpret -->|même étape| fin
+    respond --> fin
     navigate -->|nouveau protocole| retrieve
     navigate -->|étape suivante| fin
     retrieve --> fin
@@ -49,6 +51,7 @@ graph TD
 * `adapt` : applique un changement de situation.
 * `interpret` : cherche dans le message la réponse à la question affichée, sinon choisit le message prédéfini
   qui convient (explication, réassurance, matériel manquant…).
+* `respond` : répond à une question à partir des textes validés, sans changer d'étape (voir plus bas).
 * `navigate` : va à l'étape cible et saute les questions dont la réponse est connue.
 * `retrieve` : ajoute la fiche complète (RAG). Si Qdrant est arrêté, les étapes restent disponibles.
 * `fallback` : arrête le guidage.
@@ -84,6 +87,28 @@ Garde-fous de lecture :
   le LLM local a manqué « c'est fait mais il est tout pâle et il répond plus ». Cela marche aussi quand le LLM est en panne ;
 * « c'est fait » lu par le LLM seul demande deux éléments concordants : l'intention et la réponse. En darija, il ne
   suffit jamais : le modèle local a lu « راني مخلوع بزاف » (je suis terrifié) comme « c'est fait ».
+
+## Répondre à une question
+
+| Étape | Code |
+|---|---|
+| Textes ouverts : l'étape affichée, ses gestes, et les étapes du champ `explains` du YAML. Jamais un geste que les règles n'ont pas choisi (garrot, etc.) | `domain/protocols/knowledge.py` |
+| Choix du texte par le LLM (même appel que la lecture), corrigé par les mots de la question | `nlp/topics.py` |
+| Reformulation, seulement dans les langues autorisées pour le modèle utilisé | `nlp/responder.py` |
+| Vérification de la reformulation | `guardrails/reply_validation.py` |
+| Aucun texte ne répond : passages du PSC, sans les médicaments ni les gestes non ouverts | `retrieval/side_topics.py` |
+
+Une reformulation est refusée si elle contient un nombre, une partie du corps, un geste, un objet ou une direction
+absents de la source, si elle inverse un « jamais », dit quand arrêter, nomme un médicament ou une maladie, promet
+quelque chose, ou donne une consigne d'adulte sans le dire quand l'âge est inconnu. Les lignes validées sont alors
+affichées mot pour mot. Un geste est toujours affiché en entier.
+
+Sans réponse dans les textes : « Je n'ai pas de réponse sûre », avec le 141 et le 15.
+
+`GROQ_REPLY_LANGUAGES` et `OLLAMA_REPLY_LANGUAGES` sont l'interrupteur : une liste vide n'autorise que les textes
+validés. Avant d'ajouter une langue, lancer `scripts/evaluate_replies.py --reword <langue>` et relire les réponses.
+
+Limite connue : les contrôles comparent des mots, pas le sens. Ils ne voient pas deux gestes donnés dans le mauvais ordre.
 
 ## Mémoire de la conversation
 
@@ -174,5 +199,6 @@ autre checkpointer LangGraph dans `sessions.py`.
 1. Modifier le fichier YAML dans `api/app/domain/protocols/data/`.
 2. Modifier le texte affiché, dans les quatre langues, dans `api/app/domain/protocols/texts/`.
 3. Lancer `python scripts/check_protocol_steps.py` : chaque citation doit exister dans le PDF.
-4. Lancer `python scripts/build_review_pack.py` pour mettre à jour le dossier de relecture.
-5. Lancer `pytest`. Un lien cassé ou une réponse oubliée empêche aussi l'API de démarrer.
+4. Si une question peut porter sur le texte d'une autre étape, l'ajouter à `explains` dans le YAML.
+5. Lancer `python scripts/build_review_pack.py` pour mettre à jour le dossier de relecture.
+6. Lancer `pytest`. Un lien cassé ou une réponse oubliée empêche aussi l'API de démarrer.

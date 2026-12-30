@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.application import create_app
 from app.core.config import Settings
+from app.core.exceptions import InferenceUnavailableError
 from app.inference.base import ChatMessage, InferenceHealth, InferenceResult
 
 _UNKNOWN = {"value": "unknown", "evidence": None}
@@ -56,6 +57,8 @@ class FakeInferenceClient:
         self.answers: dict[str, tuple[str, str]] = {}  # question -> (answer, words of the message)
         self.intents: list[tuple[str, str]] = []  # (intent, words of the message)
         self.facts: list[tuple[str, str, str]] = []  # (fact, value, words of the message)
+        self.topic: tuple[str, list[int]] = ("none", [])  # text that answers a question, its lines
+        self.reply: dict[str, Any] | None = None  # rewording; None: the engine fails
         self.calls: list[Sequence[ChatMessage]] = []
 
     async def generate_structured(
@@ -64,6 +67,11 @@ class FakeInferenceClient:
         self.calls.append(messages)
         if self.error is not None:
             raise self.error
+        if "covered" in json_schema["properties"]:  # rewording of validated lines
+            if self.reply is None:
+                raise InferenceUnavailableError("no reply prepared")
+            content = json.dumps(self.reply, ensure_ascii=False)
+            return InferenceResult(content=content, model=self.model_name, latency_ms=12.0)
         if "intents" in json_schema["properties"]:  # message typed during a guidance
             assert self.content is not None
             content = self._reading(json_schema)
@@ -101,6 +109,7 @@ class FakeInferenceClient:
         reading["other_emergency"] = "none" if category in {"undetermined", "out_of_scope"} else category
         reading["intents"] = [{"intent": i, "evidence": e} for i, e in self.intents]
         reading["facts"] = [{"name": n, "value": v, "evidence": e} for n, v, e in self.facts]
+        reading["topic"], reading["lines"] = self.topic
         reading["answer"] = {"answer": answer, "evidence": words}
         return json.dumps(reading, ensure_ascii=False)
 

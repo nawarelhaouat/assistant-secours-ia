@@ -1,0 +1,12 @@
+{
+  "total": 38,
+  "verdicts": {
+    "right": 37,
+    "wrong": 1
+  },
+  "rewordings_accepted": 0,
+  "rewordings_refused": {},
+  "understanding_prompt": "understanding-v1.1.0",
+  "reply_prompt": "reply-v1.0.0",
+  "date": "2026-12-30T14:13:32+00:00"
+}

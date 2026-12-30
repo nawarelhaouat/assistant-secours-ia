@@ -142,6 +142,20 @@ class ProtocolRetriever:
         fiche = await self._expand(Passage.from_point(procedure_hits[0])) if procedure_hits else None
         return RetrievalResult(query=query, category=category, passages=passages, fiche=fiche)
 
+    async def side_passages(
+        self, query: str, category: str, source_ids: Sequence[str], limit: int = 4
+    ) -> list[Passage]:
+        """Passages closest to a question, inside one category of the given documents."""
+        vector = await self._embedder.embed_one(query)
+        hits = await self._store.search(
+            self._collection,
+            vector,
+            limit=limit,
+            filters={"category": [category], "source_id": source_ids},
+            score_threshold=self._min_score,
+        )
+        return [Passage.from_point(h) for h in hits]
+
     async def _expand(self, best: Passage) -> ProtocolFiche | None:
         if not best.section_code or not best.section_title:
             return None  # document without fiches (ERC guidelines): no fiche to rebuild

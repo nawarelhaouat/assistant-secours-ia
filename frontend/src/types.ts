@@ -60,6 +60,14 @@ export interface Step {
   is_final: boolean;
 }
 
+export interface Reply {
+  lines: string[];
+  // true: written by the model from the quoted sources, and checked. false: validated wording.
+  reworded: boolean;
+  reminder: string | null;
+  sources: { source: SourceSection; lines: string[] }[];
+}
+
 export interface Choice {
   id: string;
   label: string;
@@ -76,6 +84,8 @@ export interface GuidanceResponse {
   changed_from: EmergencyType | null;
   notice: string;
   user_message: string;
+  // Answer to a question of the user. Absent in answers saved by older versions.
+  reply?: Reply | null;
   step: Step | null;
   prompt: { id: string; question: string | null; choices: Choice[] } | null;
   events: Choice[];

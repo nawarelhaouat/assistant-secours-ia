@@ -18,7 +18,7 @@ from app.domain.protocols.adaptation import SituationEvent, available_events
 from app.domain.protocols.library import ProtocolLibrary
 from app.domain.protocols.questions import Texts
 from app.guardrails.fallback import content_language
-from app.guardrails.guidance import EVENT_LABELS, NOTICES, Notice
+from app.guardrails.guidance import EVENT_LABELS, NOTICES, REMINDERS, Notice, Reminder
 from app.orchestration.assistance import ProtocolStatus
 from app.orchestration.guidance import current_prompt
 from app.orchestration.state import GuidanceState, Phase
@@ -79,6 +79,18 @@ class EventResponse(BaseModel):
     label: str
 
 
+class ReplyResponse(BaseModel):
+    """Answer to a question of the user. It never changes the step."""
+
+    lines: list[str]
+    reworded: bool = Field(
+        description="True: written by the LLM from the quoted sources, and checked. "
+        "False: validated wording, or an exact quote."
+    )
+    reminder: str | None = Field(description="Who to ask when in doubt.")
+    sources: list[QuotedSection]
+
+
 class FactResponse(BaseModel):
     value: str
     status: FactStatus
@@ -96,6 +108,7 @@ class GuidanceResponse(BaseModel):
     changed_from: EmergencyType | None = Field(description="Protocol left because the situation changed.")
     notice: Notice
     user_message: str = Field(description="Predefined application message.")
+    reply: ReplyResponse | None = Field(description="Answer to the question asked in the message.")
     step: StepResponse | None
     prompt: PromptResponse | None
     events: list[EventResponse] = Field(description="Changes of situation that can be reported now.")
@@ -138,6 +151,7 @@ class GuidanceResponse(BaseModel):
             changed_from=EmergencyType(state["changed_from"]) if state["changed_from"] else None,
             notice=notice,
             user_message=NOTICES[notice][lang],
+            reply=_reply(state["reply"], lang) if state["reply"] else None,
             step=_step(state, library, lang) if guided else None,
             prompt=PromptResponse(
                 id=prompt.id,
@@ -170,6 +184,20 @@ class GuidanceResponse(BaseModel):
             ],
             disclaimer=DISCLAIMERS[lang],
         )
+
+
+def _reply(reply: dict[str, Any], lang: ResponseLanguage) -> ReplyResponse:
+    return ReplyResponse(
+        lines=reply["lines"],
+        reworded=reply["reworded"],
+        reminder=REMINDERS[Reminder(reply["reminder"])][lang] if reply["reminder"] else None,
+        sources=[
+            QuotedSection(
+                source=SourceSection(**{k: s[k] for k in SourceSection.model_fields}), lines=s["quotes"]
+            )
+            for s in reply["sources"]
+        ],
+    )
 
 
 def _choices(choices: Any, lang: ResponseLanguage) -> list[ChoiceResponse]:

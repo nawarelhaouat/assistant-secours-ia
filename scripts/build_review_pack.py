@@ -42,6 +42,7 @@ from app.guardrails.guidance import (  # noqa: E402
     CLARIFICATION_TEXTS,
     EVENT_LABELS,
     NOTICES,
+    REMINDERS,
     SIMPLER_CLARIFICATIONS,
 )
 from app.guardrails.report import FIELD_LABELS, NOT_KNOWN, NOT_NORMAL, SIGN_LABELS, VALUE_LABELS  # noqa: E402
@@ -51,6 +52,10 @@ LANGUAGES = {"fr": "Français", "en": "Anglais", "ar": "Arabe", "darija": "Darij
 
 # Decisions taken by the team that no source settles, or that depend on the country.
 OPEN_POINTS = (
+    "Pour répondre à une question (« où je mets mes mains ? »), l'IA peut reformuler les textes de ce dossier, ou un "
+    "passage du PSC, sans rien y ajouter. Un programme refuse la réponse si un nombre, un geste, une partie du corps, un "
+    "objet ou une interdiction ne correspond pas, mais il ne comprend pas le sens. Ces réponses ne sont pas écrites à "
+    "l'avance : elles ne peuvent pas figurer ici. Est-ce acceptable, et sur quel échantillon le vérifier ?",
     "Les fiches viennent des références françaises PSC (ministère de l'Intérieur, juillet 2026). "
     "Conviennent-elles au Maroc, ou faut-il une référence marocaine ?",
     "Numéros affichés par l'assistant : 141 (SAMU) et 15 (Protection civile). Les fiches citées mot pour mot "
@@ -93,6 +98,7 @@ def content() -> dict[str, Any]:
     """Everything that is reviewed, as plain data."""
     texts: dict[str, Mapping[Any, Texts]] = {
         "notices": NOTICES,
+        "reminders": REMINDERS,
         "events": EVENT_LABELS,
         "clarifications": CLARIFICATION_TEXTS,
         "clarifications_simpler": SIMPLER_CLARIFICATIONS,
@@ -244,6 +250,9 @@ def _step(step: Step, protocol: StructuredProtocol) -> str:
             "<p>Si la personne ne répond pas, cette étape est remplacée par "
             f"« {escape(_target_name(step.if_unconscious, category))} ».</p>"
         )
+    if step.explains:
+        names = ", ".join(f"« {escape(_target_name(target, category))} »" for target in step.explains)
+        parts.append(f"<p>Si l'utilisateur pose une question, l'assistant peut aussi montrer : {names}.</p>")
     parts.extend(_rule(rule) for rule in step.rule_sources)
     return f'<div class="step">{"".join(parts)}{_review()}</div>'
 
@@ -326,6 +335,7 @@ Ce dossier contient tout ce que l'assistant peut afficher ou décider :</p>
 {_texts_table("Les mêmes, si la réponse n'est pas comprise", SIMPLER_CLARIFICATIONS.values())}
 {_texts_table("En cas d'étouffement, au lieu de « répond-elle »", (CHOKING_CONSCIOUSNESS, CHOKING_CONSCIOUSNESS_SIMPLER))}
 {_texts_table("Messages de l'assistant", NOTICES.values())}
+{_texts_table("Rappel ajouté sous une réponse à une question", REMINDERS.values())}
 {_texts_table("Boutons « La situation change ? »", EVENT_LABELS.values())}
 {_texts_table("Mots du bilan pour les secours", report)}
 <h2>Conclusion de la relecture</h2>

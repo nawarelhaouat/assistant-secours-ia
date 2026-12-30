@@ -15,12 +15,14 @@ efficacité auprès de vraies personnes. **Rien n'est validé médicalement.**
 | Classification français, arabe, darija | 59 messages du Sprint 1 | **51 / 59 (86 %)**, contre 46 / 59 (78 %) au Sprint 1 |
 | Réponses tapées, phrases jamais vues par les mots-clés | 36 phrases, 4 langues | **29 / 36**, 0 fausse, 7 non comprises |
 | Réponses tapées, phrases qui ont servi à écrire les mots-clés | 88 phrases | 86 / 88, 0 fausse |
+| Questions pendant une étape : bon texte validé choisi (30 décembre) | 38 questions, 4 langues | 37 / 38, sans reformulation |
 | Durée de la première réponse, en guidage | 36 scénarios | médiane 20 s, maximum 32 s |
 
 Le guidage a été mesuré deux fois, avant et après l'ajout des réponses tapées, avec le même résultat.
 
 Détails : [guidage](../../results/sprint-5/guidance-run-2/guidance_report.md),
 [anglais](../../results/sprint-5/classification-en-run-1/evaluation_report.md),
+[questions](../../results/sprint-6/replies-run-1/summary.json),
 [59 cas](../../results/sprint-5/classification-run-2/evaluation_report.md),
 [Sprint 1](../../results/sprint-1/run-1-baseline/evaluation_report.md).
 
@@ -44,7 +46,10 @@ Détails : [guidage](../../results/sprint-5/guidance-run-2/guidance_report.md),
 * 11 arrêts cardiaques sur 11, c'est trop peu pour conclure que l'assistant n'en manquera jamais.
 * Les messages ont été écrits par l'équipe du projet et par l'IA qui l'assiste, pas par de vrais témoins. L'arabe et
   la darija sont à relire par une personne qui les parle.
-* Non mesurés : Groq, la darija dictée au micro, la qualité des gestes réalisés.
+* Les 38 questions ont servi à régler le choix du texte : sur des questions nouvelles, le résultat sera sans doute moins bon.
+* Reformulations du modèle local : 15 acceptées sur 30 lors d'un essai. Certaines, fidèles mot à mot, oubliaient une
+  partie du geste. Elles restent donc désactivées (`OLLAMA_REPLY_LANGUAGES=[]`).
+* Non mesurés : Groq (y compris ses reformulations), la darija dictée au micro, la qualité des gestes réalisés.
 * Les durées ont été relevées sur une machine qui faisait aussi d'autres tâches.
 
 ## Méthode
@@ -55,16 +60,19 @@ Détails : [guidage](../../results/sprint-5/guidance-run-2/guidance_report.md),
 * **Classification.** Un message, une réponse, comparée aux catégories acceptées.
 * **Compréhension.** 39 messages écrits pendant une étape (`understanding.src.tsv`) : intention, signes vitaux, faits et
   réponse. Une erreur dangereuse (signe vital manqué, bon signe ou « c'est fait » inventé) est comptée à part.
+* **Réponses aux questions.** 38 questions posées pendant une étape (`replies.src.tsv`) : le bon texte validé est-il choisi,
+  et, avec `--reword`, combien de reformulations passent les contrôles. Les reformulations acceptées doivent être relues.
 * Une panne compte toujours comme une erreur. Aucun résultat n'est simulé : si l'API n'est pas prête, le script s'arrête.
 
 ## Refaire les mesures
 
-L'API doit tourner sur le port 8000 (mode développement). Compter environ 15 minutes, 3 minutes, 11 minutes, 8 minutes puis 25 minutes.
+L'API doit tourner sur le port 8000 (mode développement). Compter environ 15 minutes, 3 minutes, 11 minutes, 10 minutes, 8 minutes puis 25 minutes.
 
 ```
 python scripts/evaluate_guidance.py --model-label "qwen2.5:7b" --output results/sprint-5/guidance-run-3
 python scripts/evaluate_answers.py --dataset data/evaluation/answers_unseen.src.tsv --output results/sprint-5/answers-unseen-run-2
 python scripts/evaluate_understanding.py --output results/sprint-6/understanding-run-1
+python scripts/evaluate_replies.py --output results/sprint-6/replies-run-1
 python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --dataset data/evaluation/classification_cases_en.json --output results/sprint-5/classification-en-run-2
 python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --output results/sprint-5/classification-run-3
 ```

@@ -18,7 +18,7 @@ Abdessettar Fatima-Ezzahra and EL Haouat Nawar, ENSA · 27 December 2026
 
 The AI First Aid Assistant is a chatbot for people in Morocco who witness a medical emergency. The witness describes the scene in French, Arabic, Darija or English, and the assistant guides them one step at a time until help arrives.
 
-Its central design rule is that **the language model never writes medical advice**. The model only understands messages. Rules written in code choose the next step, and every instruction shown was written in advance from published first aid references.
+Its central design rule is that **the language model never decides what to do**. Rules written in code choose each step, and the text of a step was written in advance from published first aid references. When the witness asks a question, the model may explain these texts in simpler words, but it may not add anything to them. Code checks each of these replies against its source, and shows the original text when a check fails.
 
 This is an academic prototype. No qualified person has reviewed its medical content, it is not deployed online, and it must only be used with simulated situations. In a real emergency in Morocco, call 141 (SAMU) or 15 (Civil Protection).
 
@@ -65,6 +65,7 @@ A witness types or dictates what they see, then follows one instruction at a tim
 | Feature | What it does |
 | --- | --- |
 | Step-by-step guidance | Shows one step, its question and its answer buttons. A typed answer works like a button. |
+| Answers to questions | “Where do I put my hands?” gets the matching part of the references. If they don't cover the question, the assistant says so and refers to 141 or 15. |
 | No repeated questions | Information already written is not asked for again. |
 | Sources | Each step has a closed “Source” section with the exact French text it was written from, the document and the page. |
 | Dictation | Turns speech into text on the project’s own machine. The text is never sent before the user checks it. |
@@ -97,7 +98,7 @@ flowchart TB
     rag -->|search inside the category| qdrant
 ```
 
-Groq, an online model provider, can replace the local model for understanding messages. It is off by default because messages then leave the machine.
+Groq, an online model provider, can replace the local model for understanding messages and explaining the texts. It is off by default because messages then leave the machine.
 
 ### Technologies
 
@@ -151,7 +152,7 @@ A button press skips the model entirely, so the guidance stays usable if the mod
 
 The model fills a fixed form: one emergency category, plus consciousness, breathing, bleeding and reported signs. It must copy the exact words that support each value. A value without a matching quote becomes “unknown”.
 
-The model runs at temperature 0. The prompts are versioned (`classification-v1.0.0`, `answers-v1.1.0`, `understanding-v1.0.0`), and the classification version is returned by the classification API.
+The model runs at temperature 0. The prompts are versioned (`classification-v1.0.0`, `answers-v1.1.0`, `understanding-v1.1.0`, `reply-v1.0.0`), and the classification version is returned by the classification API.
 
 ### Step-by-step guidance
 
@@ -165,12 +166,27 @@ The guidance is a LangGraph workflow. One HTTP request is one run of the graph.
 | `clarify` | Asks the next useful question, or chooses the protocol |
 | `adapt` | Handles a change, such as a person who stops responding |
 | `interpret` | Looks in the message for the answer to the question on screen, or picks the predefined reply to a question, a fear or a missing resource |
+| `respond` | Answers a question from the validated texts, without changing the step |
 | `navigate` | Moves to the next step and skips questions already answered |
 | `retrieve` | Adds the full reference sheet |
 | `fallback` | Stops the guidance and refers to 141 and 15 |
 | `record` | Writes the turn in the journal used by the report |
 
 A question, a fear or an insult never moves the guidance. The session remembers the age group, pregnancy, phone, helper, defibrillator and emergency call, each marked confirmed, reported or assumed, so that they are not asked again. Details: [guidance workflow](architecture/guidance-workflow.md).
+
+### Answering a question
+
+1. The step on screen decides which texts are open: its own, its gestures, and those of closely related steps. A tourniquet, for example, is never explained before the rules have chosen it.
+2. The model that reads the message also points to the text that answers it. If that text mentions nothing the question names and another open text does, code takes the other one.
+3. Where rewording is switched on, a second call writes at most a few short sentences from that text. With Groq, if no open text answers, the same is done from passages of the French citizen first aid reference (PSC), without the lines about medicines or about gestures the step has not opened.
+4. Code refuses the reply if it contains a number, body part, gesture, object or direction that its source does not, if it turns a “never” around, if it says when to stop, names a medicine or a disease, makes a promise, or gives an instruction for adults without saying so. The original lines are then shown instead.
+
+| Setting | Default | Role |
+| --- | --- | --- |
+| `GROQ_REPLY_LANGUAGES` | `["fr","en","ar"]` | Languages in which the Groq model may reword |
+| `OLLAMA_REPLY_LANGUAGES` | `[]` | The same for the local model: off, it shows the original lines |
+
+These checks compare words, not meaning. They do not see that two steps were given in the wrong order, for example.
 
 The main rules, with their source:
 
@@ -449,6 +465,7 @@ The first five rows were measured on 27 December 2026 with `qwen2.5:7b` on a 4-c
 | Classification in English | 20 messages | 19 of 20 (95%) |
 | Classification in French, Arabic and Darija | 59 messages | 51 of 59 (86%) |
 | Typed answers, wording not used to write the keywords | 36 sentences | 29 understood, 7 not understood, 0 misread |
+| Questions during a step: right text chosen (30 December, same questions used to tune it) | 38 questions | 37 of 38 |
 | Search: right sheet found when the category is known (21 December, `bge-m3`) | 41 messages | 41 of 41 |
 
 In the guidance test, the median time to the first answer was 20 seconds.
@@ -472,6 +489,7 @@ The medical review comes first: until a qualified person has approved the conten
 - The instructions, questions and translations have not been medically reviewed. The Arabic and Darija texts also need a review by a fluent speaker.
 - The references are French and European, not Moroccan. The French sheets shown under “Source” still mention French emergency numbers.
 - Dictation in Darija, dictation with real voices, and classification with Groq have not been evaluated.
+- Reworded replies have not been evaluated with Groq either: its free tier allows about 100 requests per day, and a question uses two or three. The automatic checks do not replace reading a sample of these replies.
 - Without a graphics card, an answer to a typed message takes about 20 seconds, and simultaneous requests wait their turn.
 - Sessions are lost when the API restarts, and the API must run as a single process.
 - The licences of the reference PDFs stored in the repository still have to be checked.

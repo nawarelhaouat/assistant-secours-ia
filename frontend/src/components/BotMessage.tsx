@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { lineOf, messageOf, newStepOf, pages } from "../format";
+import { currentStepOf, lineOf, messageOf, newStepOf, pages, sourceDetails } from "../format";
 import { useI18n } from "../i18n";
-import type { GuidanceResponse, SourceSection, Step, TurnInput } from "../types";
+import type { GuidanceResponse, Reply, SourceSection, Step, TurnInput } from "../types";
+import { SparkleIcon } from "./Icons";
 import { ProtocolText } from "./ProtocolText";
 
 interface Props {
@@ -14,12 +15,26 @@ export function BotMessage({ response, onAnswer }: Props) {
   const { t } = useI18n();
   const { prompt } = response;
   const step = newStepOf(response);
+  const current = currentStepOf(response);
   const message = messageOf(response);
   return (
     <div className="bot-content">
       {message && <p dir="auto">{message}</p>}
 
+      {response.reply && <ReplyCard reply={response.reply} />}
+
       {step && <StepCard step={step} />}
+
+      {/* The buttons below are about this step, not about the answer above. */}
+      {onAnswer && current && (
+        <details className="current-step">
+          <summary>
+            <span>{t.answer.currentStep}</span>
+            <strong dir="auto">{current.title}</strong>
+          </summary>
+          <StepCard step={current} />
+        </details>
+      )}
 
       {prompt?.question && (
         <p className="question" dir="auto">
@@ -53,6 +68,26 @@ export function BotMessage({ response, onAnswer }: Props) {
 
       <Sources response={response} />
     </div>
+  );
+}
+
+function ReplyCard({ reply }: { reply: Reply }) {
+  const { t } = useI18n();
+  return (
+    <section className="protocol">
+      <Lines lines={reply.lines} />
+      {reply.reworded && (
+        <p className="by-model">
+          <SparkleIcon size={16} />
+          {t.answer.byModel}
+        </p>
+      )}
+      {reply.reminder && (
+        <p className="reminder" dir="auto">
+          {reply.reminder}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -94,8 +129,7 @@ function Source({ source }: { source: SourceSection }) {
   const { t } = useI18n();
   return (
     <p>
-      <bdi lang="fr">{source.source_title}</bdi>, {t.answer.sheet} {source.section_code},{" "}
-      {pages(t, source.page_start, source.page_end)}
+      <bdi lang="fr">{source.source_title}</bdi>, {sourceDetails(t, source)}
     </p>
   );
 }
@@ -106,13 +140,14 @@ function Sources({ response }: { response: GuidanceResponse }) {
   const [open, setOpen] = useState(false);
   const { protocol, sources, protocol_status: status } = response;
   const step = newStepOf(response);
-  if (!step && !protocol && sources.length === 0) return null;
+  const quotes = response.reply?.sources ?? step?.quotes ?? [];
+  if (!step && !protocol && sources.length === 0 && quotes.length === 0) return null;
   return (
     <details className="sources" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t.answer.source}</summary>
-      {step?.quotes && step.quotes.length > 0 && <p>{t.answer.reworded}</p>}
-      {step?.quotes?.map(({ source, lines }) => (
-        <div key={source.section_code}>
+      {quotes.length > 0 && <p>{response.reply?.reworded ? t.answer.explained : t.answer.reworded}</p>}
+      {quotes.map(({ source, lines }, i) => (
+        <div key={i}>
           <Source source={source} />
           <Lines lines={lines} french />
         </div>

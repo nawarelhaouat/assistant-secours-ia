@@ -9,6 +9,8 @@ from pathlib import Path
 from pydantic import Field, HttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.domain.emergencies.enums import ResponseLanguage
+
 
 class Environment(StrEnum):
     DEVELOPMENT = "development"
@@ -59,6 +61,16 @@ class Settings(BaseSettings):
     groq_reasoning_effort: str = "low"  # accepted values depend on the model; empty = not sent
     groq_inference_timeout_s: float = Field(default=30.0, gt=0)
 
+    # Off switch of the reworded replies, per engine and per language. In a language that is not
+    # listed, a question gets the validated lines word for word. Only list a language once
+    # scripts/evaluate_replies.py shows that the model is reliable in it.
+    groq_reply_languages: list[ResponseLanguage] = [
+        ResponseLanguage.FR,
+        ResponseLanguage.EN,
+        ResponseLanguage.AR,
+    ]
+    ollama_reply_languages: list[ResponseLanguage] = []
+
     # Embeddings (Sprint 2 RAG): BGE-M3 served by the same Ollama instance.
     embedding_model: str = Field(default="bge-m3", min_length=1)
     embedding_dimension: int = Field(default=1024, ge=1)
@@ -99,6 +111,12 @@ class Settings(BaseSettings):
         if self.llm_provider is LLMProvider.GROQ and not self.groq_api_key.get_secret_value().strip():
             raise ValueError("LLM_PROVIDER=groq requires GROQ_API_KEY in .env")
         return self
+
+    @property
+    def reply_languages(self) -> list[ResponseLanguage]:
+        """Languages in which the model in use may explain in its own words."""
+        groq = self.llm_provider is LLMProvider.GROQ
+        return self.groq_reply_languages if groq else self.ollama_reply_languages
 
     @property
     def ollama_url(self) -> str:

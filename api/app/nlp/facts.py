@@ -165,6 +165,20 @@ def facts_in(text: str) -> Facts:
     return found
 
 
+_I_AM_HURT = re.compile(
+    r"\bje me suis (?:br[uû]l|coup|bless|ouvert|entaill|[eé]bouillant)|\bje saigne\b"
+    r"|\bi(?: have|'ve)? (?:just )?(?:burn(?:ed|t)|cut|hurt) (?:myself|my (?:left |right )?"
+    r"(?:hand|finger|thumb|wrist|arm|forearm|leg|knee|foot|head|face|palm))\b|\bi(?:'m| am) bleeding\b"
+    r"|(?<!\w)(?:حرقت|احرقت|جرحت|قطعت) (?:يدي|اصبعي|أصبعي|ذراعي|رجلي|ساقي|راسي|رأسي|نفسي)(?!\w)"
+    r"|(?<!\w)(?:انا انزف|أنا أنزف)(?!\w)"
+)
+
+
+def is_the_victim(text: str) -> bool:
+    """ "I burned my hand": the user is the hurt person."""
+    return bool(_I_AM_HURT.search(normalize_for_matching(text)))
+
+
 def asks_help_for_someone(text: str) -> bool:
     """ "I need help for my mother": too vague to be called out of scope."""
     said = normalize_for_matching(text)
