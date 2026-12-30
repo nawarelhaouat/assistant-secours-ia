@@ -1,4 +1,4 @@
-# AI First Aid Assistant: project documentation
+# 7AI: project documentation
 
 Abdessettar Fatima-Ezzahra and EL Haouat Nawar, ENSA · 27 December 2026
 
@@ -16,7 +16,7 @@ Abdessettar Fatima-Ezzahra and EL Haouat Nawar, ENSA · 27 December 2026
 
 ## 1. Overview
 
-The AI First Aid Assistant is a chatbot for people in Morocco who witness a medical emergency. The witness describes the scene in French, Arabic, Darija or English, and the assistant guides them one step at a time until help arrives.
+7AI is a chatbot for people in Morocco who witness a medical emergency. The witness describes the scene in French, Arabic, Darija or English, and the assistant guides them one step at a time until help arrives. Its name joins « 7ay » (حي, "alive" in Arabic) and "AI" (artificial intelligence).
 
 Its central design rule is that **the language model never decides what to do**. Rules written in code choose each step, and the text of a step was written in advance from published first aid references. When the witness asks a question, the model may explain these texts in simpler words, but it may not add anything to them. Code checks each of these replies against its source, and shows the original text when a check fails.
 

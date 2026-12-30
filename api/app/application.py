@@ -36,7 +36,7 @@ from app.routes import assistance, classification, guidance, health, transcripti
 from app.speech.recognizer import SpeechRecognizer, WhisperRecognizer
 
 DESCRIPTION = """
-Sprint 1 backend of a secure, multilingual first aid assistant (academic prototype, Morocco).
+7AI backend: a secure, multilingual first aid assistant (academic prototype, Morocco).
 
 * The LLM (local via Ollama, or Groq if configured) only classifies the potential emergency
   and extracts observations.

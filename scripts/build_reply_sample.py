@@ -143,11 +143,11 @@ def render(samples: dict[str, list[dict]]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Échantillon de réponses - Assistant Secours IA</title>
+<title>Échantillon de réponses - 7AI</title>
 <style>{STYLE}</style>
 </head>
 <body>
-<h1>Réponses écrites par l'IA : échantillon à relire<br>Assistant Secours IA, prototype académique ENSA</h1>
+<h1>Réponses écrites par l'IA : échantillon à relire<br>7AI, prototype académique ENSA</h1>
 <p class="status">NON VALIDÉ. À relire avec le dossier de validation médicale.</p>
 <p>Quand un témoin pose une question, l'IA peut répondre avec ses mots à partir d'un texte du dossier. Un programme
 compare la réponse au texte et la refuse au moindre écart qu'il sait voir. Il peut en manquer : c'est ce que cette

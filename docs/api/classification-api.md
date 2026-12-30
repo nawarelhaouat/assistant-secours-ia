@@ -18,7 +18,7 @@ and carry an `X-Request-ID` header.
 ### GET /health
 
 ```json
-{"status": "ok", "app_name": "Assistant Secours IA", "version": "0.1.0", "environment": "development"}
+{"status": "ok", "app_name": "7AI", "version": "0.1.0", "environment": "development"}
 ```
 
 ### GET /ready

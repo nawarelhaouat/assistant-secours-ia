@@ -2,7 +2,7 @@
 // The answers themselves (message, questions, notice) come from the API, already in the chosen language.
 
 export const fr = {
-  appName: "Assistant Secours IA",
+  appName: "7AI",
 
   nav: { label: "Navigation principale", conversation: "Conversation", history: "Historique", settings: "Paramètres" },
   theme: { light: "Clair", dark: "Sombre", toLight: "Passer au mode clair", toDark: "Passer au mode sombre" },

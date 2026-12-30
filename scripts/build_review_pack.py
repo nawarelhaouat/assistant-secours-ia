@@ -321,11 +321,11 @@ def render() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dossier de validation médicale - Assistant Secours IA</title>
+<title>Dossier de validation médicale - 7AI</title>
 <style>{STYLE}</style>
 </head>
 <body>
-<h1>Dossier de validation médicale<br>Assistant Secours IA, prototype académique ENSA</h1>
+<h1>Dossier de validation médicale<br>7AI, prototype académique ENSA</h1>
 <p class="status">NON VALIDÉ. Ce dossier sert à préparer la relecture par une personne qualifiée en secourisme
 ou en médecine d'urgence. Il n'a encore été relu par personne.</p>
 <p>Empreinte du contenu : <code>{code}</code>. Elle change dès qu'un texte ou une règle change :

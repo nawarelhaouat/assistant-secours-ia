@@ -1,4 +1,4 @@
-# How to run and use Assistant Secours IA (Sprint 1)
+# How to run and use 7AI (Sprint 1)
 
 A step-by-step guide for team members, reviewers and the professor. It covers installing, starting,
 checking, using and stopping the application, and how to run the tests and the evaluation.
@@ -245,7 +245,7 @@ python scripts/check_services.py --classify
 Output recorded on the reference machine (option B):
 
 ```text
-[OK] API /health - {"status":"ok","app_name":"Assistant Secours IA","version":"0.1.0","environment":"development"}
+[OK] API /health - {"status":"ok","app_name":"7AI","version":"0.1.0","environment":"development"}
 [OK] API /ready - {'status': 'ready', 'checks': {'inference': {'status': 'up', 'required': True, 'model_available': True}, 'vector_store': {'status': 'up', 'required': False, 'model_available': None}}}
 [OK] API -> Ollama
 [OK] Model available

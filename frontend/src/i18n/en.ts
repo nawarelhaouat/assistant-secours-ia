@@ -1,7 +1,7 @@
 import type { Texts } from "./fr";
 
 export const en: Texts = {
-  appName: "First Aid AI Assistant",
+  appName: "7AI",
 
   nav: { label: "Main navigation", conversation: "Conversation", history: "History", settings: "Settings" },
   theme: { light: "Light", dark: "Dark", toLight: "Switch to light mode", toDark: "Switch to dark mode" },

@@ -1,4 +1,4 @@
-# Déployer l'assistant
+# Déployer 7AI
 
 `docker-compose.prod.yml` ajoute au projet le chatbot, servi par [Caddy](https://caddyserver.com/docs/), et met la page
 et l'API derrière une seule adresse. Rien d'autre n'est accessible : ni l'API directement, ni Ollama, ni Qdrant.

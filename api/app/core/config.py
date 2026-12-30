@@ -39,7 +39,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "Assistant Secours IA"
+    app_name: str = "7AI"
     app_env: Environment = Environment.DEVELOPMENT
     api_host: str = "0.0.0.0"  # noqa: S104 - bound inside the container; publication is restricted by Compose
     api_port: int = Field(default=8000, ge=1, le=65535)

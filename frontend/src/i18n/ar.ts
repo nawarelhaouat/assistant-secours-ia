@@ -1,7 +1,7 @@
 import type { Texts } from "./fr";
 
 export const ar: Texts = {
-  appName: "مساعد الإسعافات الذكي",
+  appName: "7AI",
 
   nav: { label: "التنقل الرئيسي", conversation: "المحادثة", history: "السجل", settings: "الإعدادات" },
   theme: { light: "فاتح", dark: "داكن", toLight: "التبديل إلى الوضع الفاتح", toDark: "التبديل إلى الوضع الداكن" },

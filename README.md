@@ -1,6 +1,8 @@
-# AI First Aid Assistant
+# 7AI
 
-A multilingual chatbot that guides the witness of a medical emergency in Morocco, one step at a time,
+**7AI** joins « 7ay » (حي, "alive" in Arabic) and "AI" (artificial intelligence).
+
+It is a multilingual chatbot that guides the witness of a medical emergency in Morocco, one step at a time,
 until help arrives. It works in French, English, Arabic and Darija, with a language model that runs locally.
 
 **The language model never decides what to do.** Rules in code choose each step, and the text of a step was

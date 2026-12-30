@@ -70,7 +70,7 @@ jobs:
       - run: docker compose up -d --no-deps --wait api web
       - name: The page and the API answer on the same address
         run: |
-          curl --fail --silent --show-error http://127.0.0.1:8080/ | grep "Assistant Secours IA"
+          curl --fail --silent --show-error http://127.0.0.1:8080/ | grep "7AI"
           status=$(curl --silent --output answer.json --write-out '%{http_code}' \
             --header 'Content-Type: application/json' \
             --data '{"message": "Il saigne beaucoup du bras"}' http://127.0.0.1:8080/api/guide)

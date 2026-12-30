@@ -1,7 +1,7 @@
 import type { Texts } from "./fr";
 
 export const darija: Texts = {
-  appName: "مساعد الإسعافات الذكي",
+  appName: "7AI",
 
   nav: { label: "القائمة الرئيسية", conversation: "المحادثة", history: "اللي فات", settings: "الإعدادات" },
   theme: { light: "فاتح", dark: "مظلم", toLight: "دوز للوضع الفاتح", toDark: "دوز للوضع المظلم" },
