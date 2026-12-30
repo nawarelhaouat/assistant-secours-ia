@@ -19,15 +19,23 @@ from app.core.exceptions import (
     InferenceTimeoutError,
     InferenceUnavailableError,
 )
+from app.domain.protocols.models import DONE
 from app.domain.protocols.questions import NO, YES
 from app.inference.base import ChatMessage, InferenceClient
 from app.nlp.extraction import is_grounded
-from app.nlp.keywords import VITAL, bleeding_controlled, find_answer, is_limb, leading_yes_no
+from app.nlp.keywords import (
+    VITAL,
+    bleeding_controlled,
+    find_answer,
+    is_limb,
+    leading_yes_no,
+    statements,
+)
 
 logger = logging.getLogger(__name__)
 
 NOT_SAID = "not_said"
-ANSWERS_PROMPT_VERSION = "answers-v1.0.0"
+ANSWERS_PROMPT_VERSION = "answers-v1.1.0"
 
 SYSTEM_PROMPT = """\
 You read messages sent to a first aid chatbot in Morocco (French, English, Arabic, Moroccan Darija in Arabic or Latin letters, often with typos). You are NOT a medical assistant: you only report what the message says.
@@ -46,6 +54,7 @@ EXAMPLES
 "he vomited blood", where does the blood come from? -> {"answer": "orifice", "evidence": "vomited blood"}
 "I am pressing on it", did pressing stop the bleeding? -> {"answer": "not_said", "evidence": null}
 "please hurry", any question -> {"answer": "not_said", "evidence": null}
+"what do I do now", has the user finished the action? -> {"answer": "not_said", "evidence": null}
 Output only the JSON object."""
 
 
@@ -170,7 +179,7 @@ READABLE: dict[str, Readable] = {
     ),
     "done": Readable(
         "Has the user finished the action that was asked?",
-        {"done": "the user says it is done, or asks for the next step"},
+        {"done": "the user states that the action is done (not a question, not a fear, not a plan)"},
     ),
 }
 
@@ -228,6 +237,11 @@ class AnswerReader:
         """
         if question == "bleeding_controlled":
             return _bleeding_controlled(text, earlier)
+        if question == DONE:
+            # The report says that this gesture was performed: a question never does.
+            text = statements(text)
+            if not text:
+                return None
         choice = find_answer(question, text)
         if choice is None and {YES, NO} <= READABLE[question].answers.keys():
             choice = leading_yes_no(text)

@@ -162,10 +162,10 @@ KEYWORDS: dict[str, dict[str, re.Pattern[str]]] = {
     },
     DONE: {
         DONE: _words(
-            r"(?:i )?(?:did|done) (?:it|that)|it'?s done|(?:i )?put it on|it'?s on|(?:and )?(?:now )?what(?:'s)? (?:now|next)|next step",
-            r"c'est (?:fait|bon)|c bon|je l'ai (?:fait|mis|pos[eé])|et maintenant|ensuite",
-            r"درتها|درتو|ومن بعد|والان ماذا|فعلت ذلك",
-            r"derteha|dertha|derto|w daba|mn b3d",
+            r"(?:i )?(?:did|done) (?:it|that)|it'?s done|(?:i )?put it on|it'?s on",
+            r"c'est (?:fait|bon)|c bon|je l'ai (?:fait|mis|pos[eé])",
+            r"درتها|درتو|فعلت ذلك",
+            r"derteha|dertha|derto",
         ),
     },
 }
@@ -188,6 +188,16 @@ _NOT_FINE = _words(
 )
 VITAL = frozenset({"consciousness", "breathing", "breathing_normally"})
 _UNFINISHED = re.compile(r"\?|؟")
+# Asking what comes next is not saying that the step is done.
+_ASKS_NEXT = _words(
+    r"(?:and )?(?:now )?what(?:'s)? (?:now|next)|next step|what (?:do|should|can) i do",
+    r"et maintenant|et apr[eè]s|ensuite|(?:je |on )?fai[st] quoi|(?:je |on )?doi[st] faire quoi|(?:que|quoi) faire"
+    r"|qu'est ce (?:que|qu') (?:je|on) (?:fai[st]|doi[st])|quelle [eé]tape|[eé]tape suivante",
+    r"و?من بعد|والان ماذا|ماذا (?:افعل|الان)|(?:شنو|اش|اشنو) (?:ندير|نديرو|غندير|خصني ندير)",
+    r"w daba|mn b3d|(?:chno|chnou|ach|achno) (?:ndir|ghandir|khasni ndir)",
+)
+# "ok" to an explanation or to a reassurance means "understood".
+_AGREES = _words(r"ok|okay|okey|d'accord|dac|واخا|حسنا|wakha")
 
 _YES = _words(r"yes|yeah|yep|oui|ouais|نعم|اجل|اه|ايه|na3am|iyeh")
 _NO = _words(r"no|nope|non|لا|كلا|lla")
@@ -239,12 +249,24 @@ def bleeding_controlled(text: str) -> bool | None:
     return True if _BLEEDING_STOPPED.search(said) and not _NEGATION.search(said) else None
 
 
+def statements(text: str) -> str:
+    """What ``text`` states: its questions and a bare "ok" are left out."""
+    kept: list[str] = []
+    for clause in _CLAUSES.split(text):
+        said = normalize_for_matching(clause)
+        if asks := _ASKS_NEXT.search(said):
+            clause = said = said[: asks.start()].strip()  # "c'est fait et maintenant ?"
+        if said and not _UNFINISHED.search(clause) and not _AGREES.fullmatch(said):
+            kept.append(clause.strip())
+    return ", ".join(kept)
+
+
 def find_answer(question: str, text: str) -> str | None:
     """The only answer to ``question`` that the words of ``text`` give, or ``None``."""
     patterns = KEYWORDS.get(question, {})
     found: set[str] = set()
-    for clause in _CLAUSES.split(text):
-        if _UNFINISHED.search(clause) and question != DONE:
+    for clause in _CLAUSES.split(statements(text) if question == DONE else text):
+        if _UNFINISHED.search(clause):
             continue
         said = _NOT_ABOUT_THE_PERSON.sub(" ", normalize_for_matching(clause))
         negated = question not in _NEGATION_IS_FINE and _NEGATION.search(said)

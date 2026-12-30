@@ -14,7 +14,8 @@ RUN useradd --create-home --uid 10001 appuser
 COPY pyproject.toml ./
 COPY app ./app
 COPY main.py ./
-RUN pip install --no-cache-dir . && rm -rf build *.egg-info
+RUN pip install --no-cache-dir --timeout 120 --retries 10 . \
+    && rm -rf build *.egg-info
 
 USER appuser
 EXPOSE 8000

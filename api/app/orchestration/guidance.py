@@ -60,6 +60,8 @@ from app.domain.protocols.library import ProtocolLibrary
 from app.domain.protocols.models import DONE, Step
 from app.domain.protocols.questions import CHOICE_LABELS, NO, QUESTIONS, YES, Texts
 from app.guardrails.guidance import (
+    CHOKING_CONSCIOUSNESS,
+    CHOKING_CONSCIOUSNESS_SIMPLER,
     CLARIFICATION_CHOICES,
     CLARIFICATION_TEXTS,
     SIMPLER_CLARIFICATIONS,
@@ -137,7 +139,12 @@ def current_prompt(state: GuidanceState, library: ProtocolLibrary) -> Prompt | N
         name = state["question"] or GENERAL
         choices = {} if name == GENERAL else CLARIFICATION_CHOICES
         prompt_id = f"clarification:{name}"
-        texts = SIMPLER_CLARIFICATIONS if state["missed"] == prompt_id else CLARIFICATION_TEXTS
+        again = state["missed"] == prompt_id
+        if name == _C and EmergencyType.CHOKING in {state["category"], *state["candidates"]}:
+            return Prompt(
+                prompt_id, CHOKING_CONSCIOUSNESS_SIMPLER if again else CHOKING_CONSCIOUSNESS, choices
+            )
+        texts = SIMPLER_CLARIFICATIONS if again else CLARIFICATION_TEXTS
         return Prompt(prompt_id, texts[name], choices)
     if state["phase"] != Phase.GUIDANCE:
         return None
@@ -542,7 +549,11 @@ class GuidanceService:
         changed = protocol != previous
         notice = Notice.NEXT_STEP
         if changed:
-            notice = Notice.ADAPTED if previous else Notice.STARTED
+            notice = Notice.STARTED
+            if previous:
+                # "Done" may lead to the next protocol: the person has not changed.
+                planned = state["answered"] and state["observations"] == state["recorded"]["observations"]
+                notice = Notice.NEXT_STEP if planned else Notice.ADAPTED
         return {
             "phase": Phase.GUIDANCE.value,
             "category": protocol,

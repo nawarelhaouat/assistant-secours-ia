@@ -1,7 +1,8 @@
 """Short typed replies ("oui", "la", "c'est fait") read without the LLM.
 
 Only a whole message that is exactly a known word is accepted: "oui mais il ne
-respire plus" carries new information and goes to the classifier.
+respire plus" carries new information and goes to the classifier. "ok" is not
+"done": it often only means that an explanation was understood.
 """
 
 from __future__ import annotations
@@ -31,16 +32,12 @@ _WORDS: dict[str, tuple[str, ...]] = {
     DONE: (
         "c'est fait",
         "fait",
-        "ok",
-        "d'accord",
         "done",
         "تم",
         "درتها",
-        "واخا",
         "صافي",
         "derteha",
         "dertha",
-        "wakha",
         "safi",
     ),
 }

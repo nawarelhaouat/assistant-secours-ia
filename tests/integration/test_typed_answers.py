@@ -136,6 +136,67 @@ def test_done_in_words(chat):
     assert chat.say("thank you", NOTHING)["notice"] == "keep_going"
 
 
+ARREST_TEXT = "Mon père ne répond plus et ne respire pas"
+ARREST = model_output(
+    emergency_type="cardiac_arrest",
+    consciousness=finding("unconscious", "ne répond plus"),
+    breathing=finding("absent", "ne respire pas"),
+)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "et maintenant ?",
+        "je fais quoi alors ?",
+        "QUELLE ETAPE",
+        "jsp quoi faire je stress",
+        "ok",
+        "d'accord",
+        "شنو ندير دابا",
+    ],
+)
+def test_a_question_or_an_ok_is_not_a_completed_gesture(chat, said):
+    """The report for the emergency services must not say that it was done."""
+    chat.say(ARREST_TEXT, ARREST)
+    chat.answer("no")
+    reads(chat, done=("done", said))  # even if the LLM thinks so
+    body = chat.say(said, NOTHING)
+    assert (chat.step, body["notice"]) == ("cardiac_arrest/alert_alone", "keep_going")
+    report = chat.client.post("/api/guide/report", json={"session_id": body["session_id"]}).json()
+    assert [s["done_at"] for s in report["steps"]] == [None] * len(report["steps"])
+
+
+def test_done_followed_by_a_question_is_done(chat):
+    chat.say(ARREST_TEXT, ARREST)
+    chat.answer("no")
+    chat.say("c'est fait et maintenant ?", NOTHING)
+    assert chat.step == "cardiac_arrest/cpr"
+
+
+def test_reported_conversation_of_the_choking_child(chat):
+    sign = [{"sign": "unable_to_speak_or_cough", "evidence": "il ne peut plus parler ni tousser"}]
+    text = "Mon fils a avalé quelque chose, il ne peut plus parler ni tousser."
+    output = model_output(emergency_type="choking", reported_signs=sign)
+    first = chat.say(text, output, response_language="fr")["prompt"]
+    assert first["question"] == "La personne est-elle éveillée (yeux ouverts, elle bouge) ?"
+    again = chat.say("vite", output, response_language="fr")["prompt"]
+    assert again["question"] == "Touchez son épaule : est-ce qu'elle bouge ou vous regarde ?"
+    chat.answer("yes")
+    assert chat.step == "choking/back_slaps"
+
+
+def test_going_on_to_cpr_is_not_a_change_of_the_person(chat):
+    sign = [{"sign": "unable_to_speak_or_cough", "evidence": "il ne peut plus parler"}]
+    chat.say(
+        "Il s'étouffe, il ne peut plus parler", model_output(emergency_type="choking", reported_signs=sign)
+    )
+    chat.answer("no")
+    assert chat.step == "choking/lost_consciousness"
+    body = chat.answer("done")
+    assert (chat.step, body["notice"]) == ("cardiac_arrest/helper", "next_step")
+
+
 def test_typed_answer_to_a_clarification(chat):
     chat.say("Aidez-moi", NOTHING)
     chat.say("mais il me parle", NOTHING)

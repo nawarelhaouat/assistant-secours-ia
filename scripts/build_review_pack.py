@@ -36,6 +36,8 @@ from app.domain.protocols.library import get_library  # noqa: E402
 from app.domain.protocols.models import DONE, SourceQuote, Step, StructuredProtocol  # noqa: E402
 from app.domain.protocols.questions import CHOICE_LABELS, QUESTIONS, Texts  # noqa: E402
 from app.guardrails.guidance import (  # noqa: E402
+    CHOKING_CONSCIOUSNESS,
+    CHOKING_CONSCIOUSNESS_SIMPLER,
     CLARIFICATION_CHOICES,
     CLARIFICATION_TEXTS,
     EVENT_LABELS,
@@ -65,7 +67,11 @@ OPEN_POINTS = (
     "reposée plus simplement. L'IA seule ne conclut jamais que la personne répond ou respire normalement.",
     "L'assistant ne demande pas l'âge avant la réanimation : les consignes adulte, enfant et nourrisson "
     "sont affichées ensemble.",
-    "Le bilan indique « affiché, non confirmé » tant que l'utilisateur n'a pas appuyé sur « C'est fait ». "
+    "En cas d'étouffement, l'assistant demande si la personne est éveillée, et non si elle répond : une personne "
+    "éveillée qui s'étouffe ne peut pas parler, et un « non » menait à la réanimation sans claques dans le dos. "
+    "Faut-il poser cette question, ou commencer les claques dès que la personne ne peut plus parler ni tousser ?",
+    "Le bilan indique « affiché, non confirmé » tant que l'utilisateur n'a pas appuyé sur « C'est fait » ou écrit "
+    "que c'est fait. Une question (« et maintenant ? ») ou un simple « ok » ne compte pas. "
     "Sa structure suit la fiche PSE 04PR06 (p. 72). Convient-elle à une équipe de secours au Maroc ?",
 )
 
@@ -90,6 +96,7 @@ def content() -> dict[str, Any]:
         "events": EVENT_LABELS,
         "clarifications": CLARIFICATION_TEXTS,
         "clarifications_simpler": SIMPLER_CLARIFICATIONS,
+        "clarifications_choking": {"text": CHOKING_CONSCIOUSNESS, "simpler": CHOKING_CONSCIOUSNESS_SIMPLER},
         "clarification_choices": CLARIFICATION_CHOICES,
         "report_fields": FIELD_LABELS,
         "report_values": {"/".join(k): v for k, v in VALUE_LABELS.items()},
@@ -317,6 +324,7 @@ Ce dossier contient tout ce que l'assistant peut afficher ou décider :</p>
 <h2>Autres textes prédéfinis</h2>
 {_texts_table("Questions de clarification", CLARIFICATION_TEXTS.values())}
 {_texts_table("Les mêmes, si la réponse n'est pas comprise", SIMPLER_CLARIFICATIONS.values())}
+{_texts_table("En cas d'étouffement, au lieu de « répond-elle »", (CHOKING_CONSCIOUSNESS, CHOKING_CONSCIOUSNESS_SIMPLER))}
 {_texts_table("Messages de l'assistant", NOTICES.values())}
 {_texts_table("Boutons « La situation change ? »", EVENT_LABELS.values())}
 {_texts_table("Mots du bilan pour les secours", report)}

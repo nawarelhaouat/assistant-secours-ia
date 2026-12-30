@@ -101,10 +101,10 @@ NOTICES: dict[Notice, Texts] = {
         "darija": "سمح ليا، ما فهمتش مزيان.",
     },
     Notice.KEEP_GOING: {
-        "fr": "Je suis là. Continuez cette étape, et dites-moi si quelque chose change.",
-        "en": "I'm here. Keep going with this step, and tell me if anything changes.",
-        "ar": "أنا معك. واصل هذه الخطوة، وأخبرني إذا تغيّر أي شيء.",
-        "darija": "أنا معاك. كمّل هاد المرحلة، وقول ليا إلا تبدّلات شي حاجة.",
+        "fr": "Je suis là. Voici l'étape en cours. Dites-moi si quelque chose change.",
+        "en": "I'm here. This is the current step. Tell me if anything changes.",
+        "ar": "أنا معك. هذه هي الخطوة الحالية. أخبرني إذا تغيّر أي شيء.",
+        "darija": "أنا معاك. هادي هي المرحلة ديال دابا. قول ليا إلا تبدّلات شي حاجة.",
     },
     Notice.ANALYSIS_FAILED: {
         "fr": f"Je n'ai pas pu lire votre message. Continuez cette étape, ou appelez le {_N['fr']}.",
@@ -196,6 +196,20 @@ SIMPLER_CLARIFICATIONS: dict[str, Texts] = {
         "ar": "هل يسيل الدم من أي مكان؟",
         "darija": "واش كاين الدم خارج من شي بلاصة؟",
     },
+}
+# Someone who chokes cannot answer, even awake: "does the person respond?" would get a "no"
+# that sends an awake person to CPR instead of back slaps.
+CHOKING_CONSCIOUSNESS: Texts = {
+    "fr": "La personne est-elle éveillée (yeux ouverts, elle bouge) ?",
+    "en": "Is the person awake (eyes open, moving)?",
+    "ar": "هل الشخص واعٍ (عيناه مفتوحتان ويتحرك)؟",
+    "darija": "واش الشخص فايق (عينيه محلولين وكيتحرّك)؟",
+}
+CHOKING_CONSCIOUSNESS_SIMPLER: Texts = {
+    "fr": "Touchez son épaule : est-ce qu'elle bouge ou vous regarde ?",
+    "en": "Touch their shoulder: do they move or look at you?",
+    "ar": "المس كتفه: هل يتحرك أو ينظر إليك؟",
+    "darija": "قيس ليه كتفو: واش كيتحرّك ولا كيشوف فيك؟",
 }
 CLARIFICATION_CHOICES: dict[str, Texts] = {c: CHOICE_LABELS[c] for c in (YES, NO, UNKNOWN)}
 

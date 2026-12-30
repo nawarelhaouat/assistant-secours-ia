@@ -69,7 +69,14 @@ Garde-fous :
 * une brûlure n'est jamais supposée légère ;
 * un garrot demande deux informations écrites par l'utilisateur : le sang coule encore, et la plaie est sur un membre.
 
+* une question (« et maintenant ? », « je fais quoi ? ») ou un simple « ok » ne valide jamais une étape : le bilan
+  dirait aux secours qu'un geste a été fait ;
+* en cas d'étouffement, la question est « est-elle éveillée ? » et non « répond-elle ? » : une personne éveillée qui
+  s'étouffe ne peut pas parler.
+
 Si la réponse n'est pas comprise, la question est reposée avec des mots plus simples et les mêmes boutons.
+Un message qui ne change rien affiche de nouveau l'étape en cours. « La situation a changé » n'est annoncé que si l'état
+de la personne a changé, pas quand une étape terminée mène à un autre protocole.
 
 ## Règles principales et leur source
 

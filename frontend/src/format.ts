@@ -41,14 +41,14 @@ export function lineOf(line: string): { level: 0 | 1 | 2; text: string } {
 /** These messages only introduce what follows: the step or the question says enough. */
 const INTRODUCTIONS = new Set<GuidanceResponse["notice"]>(["question", "next_step", "recheck"]);
 
-/** Answers about the step already on screen, just above: it is not written again. */
+/**
+ * Answers followed by the question of the step, still on screen just above: it is not written again.
+ * The others (keep_going, analysis_failed, worsened) speak of "this step": they show it.
+ */
 const SAME_STEP = new Set<GuidanceResponse["notice"]>([
-  "keep_going",
   "not_understood",
   "noted",
-  "analysis_failed",
   "recheck",
-  "worsened",
 ]);
 
 /** Step to write in this answer. */
