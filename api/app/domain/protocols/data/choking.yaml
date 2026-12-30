@@ -60,6 +60,7 @@ steps:
 
   - id: abdominal_compressions
     title: {fr: "Compressions abdominales", en: "Abdominal thrusts", ar: "ضغطات على البطن", darija: "ضغطات على الكرش"}
+    explains: [back_slaps]
     if_unconscious: lost_consciousness
     instructions:
       - "réaliser de 1 à 5 « compressions » en cas d’inefficacité ou d’impossibilité de pratiquer des « claques»"
@@ -83,6 +84,7 @@ steps:
 
   - id: chest_compressions
     title: {fr: "Compressions thoraciques", en: "Chest thrusts", ar: "ضغطات على الصدر", darija: "ضغطات على الصدر"}
+    explains: [back_slaps]
     if_unconscious: lost_consciousness
     instructions:
       - "réaliser de 1 à 5 « compressions » en cas d’inefficacité ou d’impossibilité de pratiquer des « claques»"
@@ -110,6 +112,7 @@ steps:
 
   - id: infant_compressions
     title: {fr: "Compressions thoraciques du nourrisson", en: "Chest thrusts for an infant", ar: "ضغطات على صدر الرضيع", darija: "ضغطات على صدر الرضيع"}
+    explains: [back_slaps]
     if_unconscious: lost_consciousness
     instructions:
       - "réaliser de 1 à 5 « compressions » en cas d’inefficacité ou d’impossibilité de pratiquer des « claques»"
@@ -145,6 +148,7 @@ steps:
 
   - id: lost_consciousness
     title: {fr: "La victime perd connaissance", en: "The person loses consciousness", ar: "المصاب يفقد الوعي", darija: "المصاب غاب على الوعي"}
+    explains: [cardiac_arrest/cpr]
     instructions:
       - "l’accompagner au sol ;"
       - "réaliser une réanimation cardio-pulmonaire."

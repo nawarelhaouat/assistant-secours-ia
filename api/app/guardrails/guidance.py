@@ -38,6 +38,16 @@ class Notice(StrEnum):
     NOTED = "noted"  # new information, but not the answer to the question
     NOT_UNDERSTOOD = "not_understood"  # the question is asked again in plainer words
     KEEP_GOING = "keep_going"  # nothing to answer: the step goes on
+    # Replies to a typed message that is no answer: the step stays, and is shown again.
+    HOW = "how"  # "how do I do it?", "I don't understand"
+    NOW = "now"  # "what do I do now?"
+    REASSURE = "reassure"  # fear, stress, anger
+    NO_PHONE = "no_phone"
+    NO_DEFIBRILLATOR = "no_defibrillator"
+    UNSURE = "unsure"  # "I think he is breathing": not enough to change anything
+    NO_ANSWER = "no_answer"  # a question that the steps do not cover
+    FACT_NOTED = "fact_noted"  # age, someone with the user, services called...
+    STARTED_CALLED = "started_called"  # like STARTED, when the services were already called
     ANALYSIS_FAILED = "analysis_failed"  # during a guidance: the step stays
     COMPLETED = "completed"
     STOPPED_UNCLEAR = "stopped_unclear"
@@ -105,6 +115,60 @@ NOTICES: dict[Notice, Texts] = {
         "en": "I'm here. This is the current step. Tell me if anything changes.",
         "ar": "أنا معك. هذه هي الخطوة الحالية. أخبرني إذا تغيّر أي شيء.",
         "darija": "أنا معاك. هادي هي المرحلة ديال دابا. قول ليا إلا تبدّلات شي حاجة.",
+    },
+    Notice.HOW: {
+        "fr": "Je vous réexplique cette étape. Prenez les gestes un par un, et dites-moi lequel n'est pas clair.",
+        "en": "Let me go through this step again. Take the actions one by one, and tell me which one isn't clear.",
+        "ar": "سأشرح لك هذه الخطوة من جديد. خذ الحركات واحدة واحدة، وأخبرني أيها غير واضح.",
+        "darija": "غادي نعاود نشرح ليك هاد المرحلة. دير الحركات وحدة بوحدة، وقول ليا شنو اللي ما واضحش.",
+    },
+    Notice.NOW: {
+        "fr": "Voici ce qu'il faut faire maintenant.",
+        "en": "Here is what to do now.",
+        "ar": "هذا ما يجب فعله الآن.",
+        "darija": "هادشي اللي خاصك دير دابا.",
+    },
+    Notice.REASSURE: {
+        "fr": "Je comprends, c'est très stressant. Je reste avec vous. Une chose à la fois :",
+        "en": "I understand, this is very stressful. I'm staying with you. One thing at a time:",
+        "ar": "أفهمك، الموقف صعب جداً. أنا باقٍ معك. خطوة واحدة في كل مرة:",
+        "darija": "فاهمك، الموقف صعيب بزاف. أنا باقي معاك. حاجة بحاجة:",
+    },
+    Notice.NO_PHONE: {
+        "fr": f"Pas de téléphone : si quelqu'un est près de vous, demandez-lui d'appeler le {_N['fr']}. Voici l'étape en cours.",
+        "en": f"No phone: if anyone is near you, ask them to call {_N['en']}. Here is the current step.",
+        "ar": f"لا يوجد هاتف: إذا كان أحد قربك، فاطلب منه أن يتصل بالرقم {_N['ar']}. هذه هي الخطوة الحالية.",
+        "darija": f"ما كاينش تيليفون: إلا كان شي واحد حداك، قول ليه يعيّط لـ{_N['darija']}. هادي هي المرحلة ديال دابا.",
+    },
+    Notice.NO_DEFIBRILLATOR: {
+        "fr": "Pas de défibrillateur : on continue sans. Voici l'étape en cours.",
+        "en": "No defibrillator: we carry on without one. Here is the current step.",
+        "ar": "لا يوجد جهاز إزالة الرجفان: نواصل بدونه. هذه هي الخطوة الحالية.",
+        "darija": "ما كاينش جهاز الصدمات: نكمّلو بلا بيه. هادي هي المرحلة ديال دابا.",
+    },
+    Notice.UNSURE: {
+        "fr": "Dans le doute, continuez cette étape. Dites-moi si la personne vous répond ou respire vraiment normalement.",
+        "en": "If in doubt, keep going with this step. Tell me if the person responds or is really breathing normally.",
+        "ar": "عند الشك، واصل هذه الخطوة. أخبرني إذا استجاب الشخص أو كان يتنفس بشكل طبيعي فعلاً.",
+        "darija": "إلا كان عندك الشك، كمّل هاد المرحلة. قول ليا إلا جاوبك الشخص ولا كان كيتنفس مزيان بصح.",
+    },
+    Notice.NO_ANSWER: {
+        "fr": "Je n'ai pas de réponse sûre à cela : demandez au 141 ou au 15. En attendant, voici l'étape en cours.",
+        "en": f"I don't have a reliable answer to that: ask {_N['en']}. Meanwhile, here is the current step.",
+        "ar": f"ليس لدي جواب مؤكد عن هذا: اسأل الرقم {_N['ar']}. في انتظار ذلك، هذه هي الخطوة الحالية.",
+        "darija": f"ما عنديش جواب أكيد على هادشي: سوّل {_N['darija']}. دابا، هادي هي المرحلة اللي حنا فيها.",
+    },
+    Notice.FACT_NOTED: {
+        "fr": "D'accord, c'est noté. Voici l'étape en cours.",
+        "en": "OK, got it. Here is the current step.",
+        "ar": "حسناً، فهمت. هذه هي الخطوة الحالية.",
+        "darija": "واخا، فهمت. هادي هي المرحلة ديال دابا.",
+    },
+    Notice.STARTED_CALLED: {
+        "fr": f"Gardez le {_N['fr']} en ligne, sur haut-parleur. Je vous guide pas à pas.",
+        "en": f"Keep {_N['en']} on the line, on speaker. I'll guide you step by step.",
+        "ar": f"ابقَ على الخط مع الرقم {_N['ar']}، مع تشغيل مكبر الصوت. سأرشدك خطوة بخطوة.",
+        "darija": f"خلّي {_N['darija']} فالخط، والهوت پارلور شاعل. غادي نوجّهك خطوة بخطوة.",
     },
     Notice.ANALYSIS_FAILED: {
         "fr": f"Je n'ai pas pu lire votre message. Continuez cette étape, ou appelez le {_N['fr']}.",

@@ -1,7 +1,7 @@
 # Guidage étape par étape (LangGraph)
 
-`POST /api/guide` guide l'utilisateur une étape à la fois. Le LLM ne fait que classer
-les messages, extraire les observations et reconnaître une réponse prévue. Les règles
+`POST /api/guide` guide l'utilisateur une étape à la fois. Le LLM ne fait que comprendre
+les messages : intention, observations, faits et réponse prévue. Les règles
 choisissent l'étape. Les consignes sont des reformulations écrites à l'avance dans les
 quatre langues, et le texte exact de la fiche reste visible sous « Source ». **Rien n'est validé médicalement.**
 
@@ -22,10 +22,13 @@ Une requête HTTP est une exécution du graphe.
 
 ```mermaid
 graph TD
-    start([requête]) -->|message| understand
+    start([requête]) -->|description| understand
+    start -->|message pendant une étape| read
     start -->|réponse| answer
     start -->|changement| adapt
-    understand --> clarify & adapt & fallback
+    understand --> clarify & fallback
+    read --> adapt
+    read -->|LLM en panne| fin
     answer --> clarify & adapt & navigate
     clarify -->|protocole trouvé| navigate
     clarify -->|situation non prise en charge| fallback
@@ -40,15 +43,61 @@ graph TD
     fallback --> fin
 ```
 
-* `understand` : classe le message avec le LLM.
+* `understand` : classe la description avec le LLM, avant qu'un protocole commence.
+* `read` : lit un message écrit pendant une étape, en un seul appel au LLM (voir plus bas).
 * `clarify` : pose la prochaine question utile ou choisit le protocole.
 * `adapt` : applique un changement de situation.
-* `interpret` : cherche dans le message la réponse à la question affichée.
+* `interpret` : cherche dans le message la réponse à la question affichée, sinon choisit le message prédéfini
+  qui convient (explication, réassurance, matériel manquant…).
 * `navigate` : va à l'étape cible et saute les questions dont la réponse est connue.
 * `retrieve` : ajoute la fiche complète (RAG). Si Qdrant est arrêté, les étapes restent disponibles.
 * `fallback` : arrête le guidage.
 * `record` (non dessiné) : dernier nœud de chaque tour. Il écrit le journal d'où vient le
   [bilan pour les secours](first-aid-report.md), sans rien changer au guidage.
+
+## Comprendre un message pendant une étape
+
+`nlp/understanding.py` fait un seul appel au LLM, qui voit l'étape affichée, la question et les derniers échanges des
+deux côtés. Il renvoie, avec les mots exacts du message pour chaque élément :
+
+| Élément | Valeurs |
+|---|---|
+| Intentions (plusieurs possibles) | nouveau signe, changement, geste terminé, « comment ? », « et maintenant ? », autre question, incompréhension, peur ou colère, matériel manquant, correction, réponse |
+| État de la personne | conscience, respiration, saignement, signes, autre urgence |
+| Faits | âge, grossesse, téléphone, aide sur place, défibrillateur, appel aux secours |
+| Réponse | une des réponses prévues à la question affichée |
+
+Ordre des règles (`adaptation.py`, puis `interpret` et `policy.py`) :
+
+1. changement vital ou autre urgence ;
+2. correction (« non, c'est son nez ») ;
+3. réponse à la question, ou geste terminé ;
+4. fait nouveau qui change l'étape (c'est un bébé, une voisine arrive) ;
+5. sinon l'étape ne bouge pas, et un message prédéfini répond à l'intention.
+
+Une question, une peur ou une insulte ne fait donc jamais avancer ni recommencer le protocole.
+
+Garde-fous de lecture :
+
+* un signe rassurant hésitant (« je crois qu'il respire un peu ») n'est jamais appliqué : l'étape continue ;
+* « il ne répond plus », « il respire mal » sont aussi lus par mots-clés (`keywords.bad_signs`), dans les quatre langues :
+  le LLM local a manqué « c'est fait mais il est tout pâle et il répond plus ». Cela marche aussi quand le LLM est en panne ;
+* « c'est fait » lu par le LLM seul demande deux éléments concordants : l'intention et la réponse. En darija, il ne
+  suffit jamais : le modèle local a lu « راني مخلوع بزاف » (je suis terrifié) comme « c'est fait ».
+
+## Mémoire de la conversation
+
+L'état garde les observations, les réponses, les faits (`facts`) et si l'utilisateur est stressé (`distressed`). Les
+échanges des deux côtés et les gestes faits viennent du journal. Chaque fait porte un statut :
+
+| Statut | Origine | Peut éviter une question ? |
+|---|---|---|
+| `confirmed` | bouton | oui |
+| `reported` | écrit par l'utilisateur, lu par mots-clés | oui |
+| `reported` | cité par le LLM seul | non |
+| `assumed` | déduit (« mon fils » est sans doute un enfant) | non |
+
+Un fait absent est inconnu. Les faits sont dans la réponse de l'API (`facts`).
 
 ## Réponses tapées et informations déjà données
 
@@ -67,14 +116,14 @@ Garde-fous :
 * un état qui s'aggrave passe toujours avant la question ;
 * le LLM seul ne conclut jamais que la personne répond ou respire normalement ;
 * une brûlure n'est jamais supposée légère ;
-* un garrot demande deux informations écrites par l'utilisateur : le sang coule encore, et la plaie est sur un membre.
-
+* un garrot demande deux informations écrites par l'utilisateur : le sang coule encore, et la plaie est sur un membre ;
 * une question (« et maintenant ? », « je fais quoi ? ») ou un simple « ok » ne valide jamais une étape : le bilan
   dirait aux secours qu'un geste a été fait ;
 * en cas d'étouffement, la question est « est-elle éveillée ? » et non « répond-elle ? » : une personne éveillée qui
   s'étouffe ne peut pas parler.
 
 Si la réponse n'est pas comprise, la question est reposée avec des mots plus simples et les mêmes boutons.
+Un appel à l'aide vague (« j'ai besoin d'aide pour ma mère ») mène à une question, jamais à un arrêt.
 Un message qui ne change rien affiche de nouveau l'étape en cours. « La situation a changé » n'est annoncé que si l'état
 de la personne a changé, pas quand une étape terminée mène à un autre protocole.
 
@@ -99,7 +148,8 @@ Ils sont **à relire par un référent**.
 * questions prédéfinies épuisées sans comprendre la situation ;
 * échec de l'analyse avant le début d'un protocole (HTTP 502 ou 503).
 
-Pendant un protocole, un échec du LLM garde l'étape à l'écran et les boutons continuent de fonctionner.
+Pendant un protocole, un échec du LLM garde l'étape à l'écran et les boutons continuent de fonctionner. Un signe vital
+grave écrit en mots simples est quand même suivi.
 
 ## Sessions
 

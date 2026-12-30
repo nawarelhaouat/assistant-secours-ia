@@ -1,0 +1,40 @@
+question	step	language	message	intents	signs	facts	answer
+done	cardiac_arrest/alert_alone	fr	et du coup là je dois continuer à faire quoi	ask_next|ask_how			
+done	cardiac_arrest/alert_alone	fr	t'es nul comme robot sérieux	distress			
+done	cardiac_arrest/alert_alone	fr	mes mains tremblent j'arrive pas à me calmer	distress			
+done	cardiac_arrest/alert_alone	fr	je tiens le téléphone comment pour masser en même temps	ask_how			
+done	cardiac_arrest/alert_alone	fr	sa y est jai eu les pompiers au tel	action_done		emergency_call=called	done
+done	cardiac_arrest/alert_alone	fr	mon portable est mort	missing_resource		phone=unavailable	
+done	cardiac_arrest/alert_with_helper	fr	mon cousin est parti finalement ya plus que moi	change|missing_resource|correction|answer|new_symptom		helper=unavailable	
+done	cardiac_arrest/cpr	fr	jappuie a quelle profondeur	ask_how|ask_other			
+done	cardiac_arrest/cpr	fr	il vient d'ouvrir les yeux et il me parle	change	consciousness=conscious		
+done	cardiac_arrest/cpr	fr	est ce qu'il va s'en sortir	ask_other|distress			
+done	cardiac_arrest/cpr	fr	j'en peux plus je fatigue	distress|ask_other			
+done	cardiac_arrest/cpr	fr	on dirait qu'il a bougé	change			
+breathing_normally	unconsciousness/check_breathing	fr	sa poitrine bouge pas du tout	answer|new_symptom|change	breathing=absent|abnormal		no
+breathing_normally	unconsciousness/check_breathing	fr	il fait des bruits bizarres genre ronflement	answer|new_symptom|change	breathing=abnormal		no
+breathing_normally	unconsciousness/check_breathing	fr	je regarde quoi exactement	ask_how|confused			
+bleeding_controlled	external_bleeding/compress	fr	j'ai que mon t-shirt sous la main	missing_resource|answer|ask_how|ask_other			
+bleeding_controlled	external_bleeding/compress	fr	elle vient de s'écrouler elle bouge plus	change|new_symptom	consciousness=unconscious		
+done	external_bleeding/pressure_dressing	fr	bandage mis, elle est froide et transpire	action_done			done
+done	external_bleeding/tourniquet	fr	un garrot c'est quoi	ask_how|confused|ask_other			
+burn_cause	burn/cause	fr	c'est la casserole de pâtes qui s'est renversée	answer			heat
+burn_cause	burn/cause	fr	je me suis trompé c'est pas mon frère c'est ma soeur	correction			
+compression_type	choking/choose_compressions	fr	il a eu 3 mois hier	answer|correction		age_group=infant	infant
+airway_cleared	choking/back_slaps	fr	rien n'est sorti il devient bleu	answer|new_symptom|change			no
+airway_cleared	choking/back_slaps	fr	je tape où	ask_how			
+done	cardiac_arrest/alert_alone	en	how hard am i supposed to push	ask_how|ask_other			
+done	cardiac_arrest/alert_alone	en	there's no signal here	missing_resource		phone=unavailable	
+done	cardiac_arrest/alert_alone	en	shut up you stupid bot	distress			
+done	cardiac_arrest/alert_alone	en	they picked up, line is open	action_done|answer		emergency_call=called	done
+breathing_normally	unconsciousness/check_breathing	en	his chest isn't moving	answer|change|new_symptom	breathing=absent|abnormal		no
+bleeding_controlled	external_bleeding/compress	en	wait it's not her arm it's her leg	correction			
+done	cardiac_arrest/alert_alone	ar	لا أعرف كيف أضغط على صدره	ask_how|confused			
+done	cardiac_arrest/alert_alone	ar	أنا مرعوب	distress			
+done	cardiac_arrest/alert_alone	ar	تم الاتصال بالإسعاف	action_done		emergency_call=called	done
+breathing_normally	unconsciousness/check_breathing	ar	صدره لا يتحرك	answer|change|new_symptom	breathing=absent|abnormal		no
+done	cardiac_arrest/alert_alone	darija	فين نحط يدي	ask_how			
+done	cardiac_arrest/alert_alone	darija	راني مخلوع بزاف	distress			
+done	cardiac_arrest/alert_alone	darija	sefi hdert m3a l pompiyat	action_done		emergency_call=called	done
+done	cardiac_arrest/alert_alone	darija	tilifoun tafi	missing_resource		phone=unavailable	
+breathing_normally	unconsciousness/check_breathing	darija	sdro ma kayt7erekch	answer|change|new_symptom	breathing=absent|abnormal		no

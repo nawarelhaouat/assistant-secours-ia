@@ -45,6 +45,7 @@ steps:
 
   - id: call
     title: {fr: "Demander un avis médical", en: "Get medical advice", ar: "طلب رأي طبي", darija: "طلب رأي الطبيب"}
+    explains: [observe]
     if_unconscious: unconsciousness/check_breathing
     instructions:
       - "en présence de signes qui doivent alerter le secouriste, ou de doute, demander un avis médical :"
@@ -54,6 +55,7 @@ steps:
 
   - id: watch
     title: {fr: "Protéger et surveiller", en: "Protect and keep watching", ar: "الحماية والمراقبة", darija: "حميه وبقا حاضيه"}
+    explains: [observe]
     if_unconscious: unconsciousness/check_breathing
     instructions:
       - "protéger la victime de la chaleur, du froid ou des intempéries ;"

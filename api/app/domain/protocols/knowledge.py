@@ -1,0 +1,105 @@
+"""Validated texts that may answer a question asked at a given step (no I/O, no LLM).
+
+A topic is a step or one of its techniques: the words of ``texts/*.yaml``, with the
+quotes they were written from. The step on screen decides which topics are open, so
+the LLM can never explain a gesture that the rules have not chosen.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+
+from app.domain.emergencies.enums import ResponseLanguage
+from app.domain.protocols.library import ProtocolLibrary
+from app.domain.protocols.models import Step
+
+ADULT, CHILD, INFANT = "adult", "child", "infant"
+# "Adulte ou enfant : ..." only concerns these victims.
+_LABEL = re.compile(r"^(?P<label>[^:.،]{3,40}?) ?: ?")
+_AGES = {
+    ADULT: re.compile(r"\b(?:adulte|adult)\b|البالغ|بالغ|الكبير", re.IGNORECASE),
+    CHILD: re.compile(r"\b(?:enfant|child)\b|الطفل|طفل|الدري|دري", re.IGNORECASE),
+    INFANT: re.compile(r"\b(?:b[ée]b[ée]|baby|infant)\b|الرضيع|رضيع|التربية|تربية|البيبي", re.IGNORECASE),
+}
+
+
+@dataclass(frozen=True)
+class Line:
+    text: str
+    ages: frozenset[str] = frozenset()  # empty: for everybody
+
+
+@dataclass(frozen=True)
+class Topic:
+    """One validated text, or one passage of a reference document."""
+
+    title: str
+    lines: tuple[Line, ...]
+    source_title: str
+    section_code: str
+    section_title: str
+    page_start: int
+    page_end: int
+    quotes: tuple[str, ...]  # exact words of the source, in French
+
+
+def ages_of(line: str) -> frozenset[str]:
+    label = _LABEL.match(line)
+    if label is None:
+        return frozenset()
+    return frozenset(age for age, words in _AGES.items() if words.search(label["label"]))
+
+
+def _lines(texts: Sequence[str]) -> tuple[Line, ...]:
+    return tuple(Line(t, ages_of(t)) for t in texts)
+
+
+def topics_for(library: ProtocolLibrary, protocol: str, step_id: str, lang: ResponseLanguage) -> list[Topic]:
+    """Topics open at this step: its own text first, then what it may explain."""
+    targets = [(protocol, step_id)]
+    targets += [library.resolve(t, protocol) for t in library.step(protocol, step_id).explains]
+    return [topic for name, step in targets for topic in _topics(library, name, library.step(name, step), lang)]
+
+
+def _topics(library: ProtocolLibrary, protocol: str, step: Step, lang: ResponseLanguage) -> list[Topic]:
+    fiche = library.get(protocol)
+    if fiche is None or not step.text:
+        return []
+    topics = [
+        Topic(
+            title=step.title[lang],
+            lines=_lines(step.text[lang]),
+            source_title=fiche.source_title,
+            section_code=fiche.section_code,
+            section_title=fiche.section_title,
+            page_start=fiche.page_start,
+            page_end=fiche.page_end,
+            quotes=step.instructions,
+        )
+    ]
+    topics += [
+        Topic(
+            title=t.title[lang],
+            lines=_lines(t.text[lang]),
+            source_title=fiche.source_title,
+            section_code=t.section_code,
+            section_title=t.section_title,
+            page_start=t.page_start,
+            page_end=t.page_end,
+            quotes=t.instructions,
+        )
+        for t in step.techniques
+    ]
+    return topics
+
+
+def for_age(topics: Sequence[Topic], age: str | None) -> list[Topic]:
+    """Without the lines that concern another age, when the age is sure."""
+    if age is None:
+        return list(topics)
+    kept = [
+        replace(t, lines=tuple(line for line in t.lines if not line.ages or age in line.ages)) for t in topics
+    ]
+    return [t for t in kept if t.lines]

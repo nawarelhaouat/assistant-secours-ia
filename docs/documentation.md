@@ -151,7 +151,7 @@ A button press skips the model entirely, so the guidance stays usable if the mod
 
 The model fills a fixed form: one emergency category, plus consciousness, breathing, bleeding and reported signs. It must copy the exact words that support each value. A value without a matching quote becomes “unknown”.
 
-The model runs at temperature 0. The prompts are versioned (`classification-v1.0.0`, `answers-v1.0.0`), and the classification version is returned by the classification API.
+The model runs at temperature 0. The prompts are versioned (`classification-v1.0.0`, `answers-v1.1.0`, `understanding-v1.0.0`), and the classification version is returned by the classification API.
 
 ### Step-by-step guidance
 
@@ -159,15 +159,18 @@ The guidance is a LangGraph workflow. One HTTP request is one run of the graph.
 
 | Node | Role |
 | --- | --- |
-| `understand` | Classifies a typed message |
+| `understand` | Classifies the description, before a protocol starts |
+| `read` | Reads a message typed during a step: intentions, state of the person, facts and answer, in one model call |
 | `answer` | Records the answer to the current question |
 | `clarify` | Asks the next useful question, or chooses the protocol |
 | `adapt` | Handles a change, such as a person who stops responding |
-| `interpret` | Looks in the message for the answer to the question on screen |
+| `interpret` | Looks in the message for the answer to the question on screen, or picks the predefined reply to a question, a fear or a missing resource |
 | `navigate` | Moves to the next step and skips questions already answered |
 | `retrieve` | Adds the full reference sheet |
 | `fallback` | Stops the guidance and refers to 141 and 15 |
 | `record` | Writes the turn in the journal used by the report |
+
+A question, a fear or an insult never moves the guidance. The session remembers the age group, pregnancy, phone, helper, defibrillator and emergency call, each marked confirmed, reported or assumed, so that they are not asked again. Details: [guidance workflow](architecture/guidance-workflow.md).
 
 The main rules, with their source:
 

@@ -65,6 +65,9 @@ class Step(_Strict):
     next: dict[Name, Target] = Field(default_factory=dict)
     # Followed instead of showing this step when the person is known to be unresponsive.
     if_unconscious: Target | None = None
+    # Other steps whose texts may answer a question asked here. Never a gesture that the rules
+    # have not chosen yet: a question about tourniquets must not teach one too early.
+    explains: tuple[Target, ...] = ()
     rule_sources: tuple[SourceQuote, ...] = ()
 
     @property

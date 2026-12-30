@@ -3,7 +3,8 @@
 One HTTP request is one run of the graph; the checkpointer restores the state
 of the session before it and saves it after::
 
-    START --(message)--> understand --> clarify | adapt | fallback
+    START --(description)-> understand --> clarify | fallback
+          --(message)--> read       --> adapt | END (a message typed during the guidance)
           --(answer)---> answer     --> clarify | adapt | navigate
           --(event)----> adapt      --> interpret | navigate
     interpret --> answer (the message answers the question) | navigate | END
@@ -13,10 +14,13 @@ of the session before it and saves it after::
 Every path goes through ``record`` before END: it writes the turn in the
 journal, from which the first aid report is built.
 
-The LLM is only called for a typed message: ``understand`` classifies it and
-extracts observations, then ``AnswerReader`` finds which fixed answer of a
-question it gives, when plain keywords do not. Every branch is a rule in code, every text is predefined
-or quoted from a reference document.
+The LLM is only called for a typed message. Before a protocol starts,
+``understand`` classifies the description, and ``AnswerReader`` finds which fixed
+answer a reply gives when plain keywords do not. Once a step is on screen,
+``read`` gets everything from one call (``nlp/understanding.py``): what the message
+is for, what it says about the person and the place, and its answer to the question.
+Every branch is a rule in code, every text is predefined or quoted from a reference
+document. A question or a fear never moves the guidance.
 """
 
 from __future__ import annotations
@@ -30,7 +34,13 @@ from dataclasses import asdict, dataclass
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 
-from app.core.exceptions import InputRejectedError
+from app.core.exceptions import (
+    InferenceError,
+    InferenceTimeoutError,
+    InputRejectedError,
+    InvalidModelOutputError,
+)
+from app.domain.conversation import CALLED, FactName, Facts, Intent, merge_facts, settled
 from app.domain.emergencies.enums import (
     SUPPORTED_EMERGENCIES,
     Breathing,
@@ -69,8 +79,9 @@ from app.guardrails.guidance import (
     fallback_notice,
 )
 from app.guardrails.input_validation import prepare_input
-from app.nlp.answers import AnswerReader
+from app.nlp.answers import AnswerReader, answer_in_words
 from app.nlp.extraction import is_grounded
+from app.nlp.facts import asks_help_for_someone, facts_in, intents_in
 from app.nlp.keywords import (
     bleeding_controlled,
     find_answer,
@@ -80,8 +91,17 @@ from app.nlp.keywords import (
 )
 from app.nlp.replies import read_reply
 from app.nlp.service import ClassificationService
+from app.nlp.understanding import MessageReader, read_without_llm
 from app.orchestration.assistance import ProtocolStatus, fetch_protocol
-from app.orchestration.journal import MAX_ENTRIES, empty_record, turn_entries
+from app.orchestration.journal import MAX_ENTRIES, conversation, empty_record, turn_entries
+from app.orchestration.policy import (
+    answer_from_facts,
+    correct_answers,
+    facts_from_answer,
+    move_for_facts,
+    reply_to,
+    rules_out,
+)
 from app.orchestration.sessions import SessionStore
 from app.orchestration.state import (
     GuidanceState,
@@ -164,6 +184,14 @@ def current_prompt(state: GuidanceState, library: ProtocolLibrary) -> Prompt | N
     return Prompt(prompt_id, text, question.choices)
 
 
+def _failure_reason(exc: Exception) -> FallbackReason:
+    if isinstance(exc, InferenceTimeoutError):
+        return FallbackReason.INFERENCE_TIMEOUT
+    if isinstance(exc, InvalidModelOutputError):
+        return FallbackReason.INVALID_MODEL_OUTPUT
+    return FallbackReason.INFERENCE_UNAVAILABLE
+
+
 class GuidanceService:
     def __init__(
         self,
@@ -173,6 +201,7 @@ class GuidanceService:
         sessions: SessionStore,
         *,
         reader: AnswerReader,
+        messages: MessageReader,
         max_message_length: int,
         retrieval_timeout_s: float = 10.0,
         clock: Callable[[], float] = time.time,
@@ -182,6 +211,7 @@ class GuidanceService:
         self.library = library
         self._sessions = sessions
         self._reader = reader
+        self._messages = messages
         self._max_length = max_message_length
         self._retrieval_timeout_s = retrieval_timeout_s
         self._clock = clock
@@ -190,6 +220,7 @@ class GuidanceService:
     def _build(self):  # type: ignore[no-untyped-def]
         graph = StateGraph(GuidanceState)
         graph.add_node("understand", self._understand)
+        graph.add_node("read", self._read)
         graph.add_node("answer", self._answer)
         graph.add_node("clarify", self._clarify)
         graph.add_node("adapt", self._adapt)
@@ -198,9 +229,10 @@ class GuidanceService:
         graph.add_node("retrieve", self._retrieve)
         graph.add_node("fallback", self._fallback)
         graph.add_node("record", self._record)
-        graph.add_conditional_edges(START, self._first_node, ["understand", "answer", "adapt"])
+        graph.add_conditional_edges(START, self._first_node, ["understand", "read", "answer", "adapt"])
         for node, targets in {
-            "understand": ["clarify", "adapt", "fallback", END],
+            "understand": ["clarify", "fallback", END],
+            "read": ["adapt", END],
             "answer": ["clarify", "adapt", "navigate", END],
             "clarify": ["navigate", "fallback", END],
             "adapt": ["interpret", "navigate", END],
@@ -291,51 +323,101 @@ class GuidanceService:
     def _first_node(state: GuidanceState) -> str:
         if state["event"]:
             return "adapt"
-        return "answer" if state["choice"] else "understand"
+        if state["choice"]:
+            return "answer"
+        return "read" if state["phase"] == Phase.GUIDANCE else "understand"
+
+    async def _read(self, state: GuidanceState) -> GuidanceState:
+        """A message typed while a step is on screen: one LLM call, checked against its words."""
+        text = state["text"] or ""
+        language = RequestLanguage(state["message_language"])
+        step = self._current_step(state)
+        base: GuidanceState = {
+            "description": f"{state['description']}\n{text}".strip()[-self._max_length :],
+        }
+        try:
+            reading = await self._messages.read(
+                text,
+                language,
+                question=state["recheck"] or step.question or DONE,
+                step=[step.title["en"], *step.text.get("en", ())],
+                conversation=conversation(state, self._step_title),
+            )
+        except (InferenceError, InvalidModelOutputError) as exc:
+            logger.warning("message_reading_failed", extra={"reason": type(exc).__name__})
+            plain = read_without_llm(text, language)
+            base |= {**self._merge_facts(state, plain.facts), "language": plain.language.value}
+            reported = {f.value: plain.observations.value_of(f) for f in ObservationField}
+            if any(v not in {"unknown", state["observations"][k]} for k, v in reported.items()):
+                # "He stopped breathing" in plain words is followed even without the LLM.
+                return {**base, "reported": reported, "noted": True, "route": "adapt"}
+            # Anything else could hide what keywords miss: nothing moves.
+            return {
+                **base,
+                "fallback_reason": _failure_reason(exc).value,
+                "notice": Notice.ANALYSIS_FAILED.value,
+                "route": END,
+            }
+        found = reading.observations
+        signs = [s.sign.value for s in found.reported_signs]
+        return {
+            **base,
+            **self._merge_facts(state, reading.facts),
+            "language": reading.language.value,
+            "warnings": [w.value for w in reading.warnings],
+            "signs": list(dict.fromkeys([*state["signs"], *signs])),
+            "distressed": state["distressed"] or Intent.DISTRESS in reading.intents,
+            "intents": sorted(reading.intents),
+            "doubtful": sorted(reading.doubtful),
+            "read_answer": reading.answer,
+            "reported": {f.value: found.value_of(f) for f in ObservationField},
+            "reported_signs": signs,
+            "reported_category": reading.category.value,
+            "noted": says_something(text)
+            or bool(signs)
+            or any(found.value_of(f) != "unknown" for f in ObservationField),
+            "route": "adapt",
+        }
+
+    @staticmethod
+    def _merge_facts(state: GuidanceState, new: Facts) -> GuidanceState:
+        known = state["facts"]
+        facts = merge_facts(known, new)
+        fresh = [n for n in facts if n not in known or facts[n]["value"] != known[n]["value"]]
+        return {
+            "facts": facts,
+            "fresh_facts": fresh,
+            "answers": correct_answers(state["answers"], facts) if fresh else state["answers"],
+        }
 
     async def _understand(self, state: GuidanceState) -> GuidanceState:
-        """Classify the message (LLM) and merge what it says into the state."""
+        """Classify the description (LLM) and merge what it says into the state."""
         text = state["text"] or ""
         phase = state["phase"]
         if phase in {Phase.COMPLETED, Phase.STOPPED}:
             state = {**state, **new_situation()}
-        guided = phase == Phase.GUIDANCE
         description = f"{state['description']}\n{text}".strip()[-self._max_length :]
         # While clarifying, an answer only makes sense with the description before it.
-        outcome = await self._classification.classify(
-            text if guided else description, RequestLanguage(state["message_language"])
-        )
+        outcome = await self._classification.classify(description, RequestLanguage(state["message_language"]))
         base: GuidanceState = {
             "description": description,
             "language": outcome.language.value,
             "warnings": [w.value for w in outcome.warnings],
+            "facts": merge_facts(state["facts"], facts_in(text)),
+            "distressed": state["distressed"] or Intent.DISTRESS in intents_in(text),
+            "intents": sorted(intents_in(text)),
         }
         if phase in {Phase.COMPLETED, Phase.STOPPED}:
             base["case"], base["recorded"] = state["case"] + 1, empty_record()
         if outcome.status is ClassificationStatus.TECHNICAL_FAILURE:
             reason = outcome.fallback_reason or FallbackReason.INFERENCE_UNAVAILABLE
             base["fallback_reason"] = reason.value
-            if guided:
-                return {**base, "notice": Notice.ANALYSIS_FAILED.value, "route": END}
             if phase == Phase.CLARIFICATION:  # the question stays, its buttons need no LLM
                 return {**base, "notice": fallback_notice(reason).value, "route": END}
             return {**base, "route": "fallback"}
 
         found = outcome.observations
         signs = list(dict.fromkeys([*state["signs"], *(s.sign.value for s in found.reported_signs)]))
-        if guided:
-            return {
-                **base,
-                "signs": signs,
-                "reported": {f.value: found.value_of(f) for f in ObservationField},
-                "reported_signs": [s.sign.value for s in found.reported_signs],
-                "reported_category": outcome.emergency_type.value,
-                "noted": says_something(text)
-                or bool(found.reported_signs)
-                or any(found.value_of(f) != "unknown" for f in ObservationField),
-                "route": "adapt",
-            }
-
         observations = dict(state["observations"])
         for field in ObservationField:
             value = found.value_of(field)
@@ -362,6 +444,9 @@ class GuidanceService:
                 asked = [*asked, question]
             else:  # asked again once, in plainer words
                 missed = prompt_id
+        category = outcome.emergency_type
+        if category is EmergencyType.OUT_OF_SCOPE and asks_help_for_someone(description):
+            category = EmergencyType.UNDETERMINED  # "I need help for my mother": ask what happens
         return {
             **new_situation(),
             **base,
@@ -369,7 +454,7 @@ class GuidanceService:
             "noted": says_something(text)
             or any(is_grounded(found.evidence.get(f), text) for f in ObservationField)
             or signs != state["signs"],
-            "category": outcome.emergency_type.value,
+            "category": category.value,
             "candidates": [c.value for c in outcome.candidate_types],
             "contradictory": outcome.fallback_reason is FallbackReason.CONTRADICTORY_INFORMATION,
             "observations": observations,
@@ -404,6 +489,12 @@ class GuidanceService:
                 "choice": choice,
             },
             "target": self._target(step.next[choice], state["protocol"] or ""),
+            "facts": merge_facts(
+                state["facts"],
+                facts_from_answer(
+                    f"{state['protocol']}/{step.id}", step.question, choice, tapped=not state["text"]
+                ),
+            ),
             "route": "navigate",
         }
         if step.question:
@@ -430,6 +521,8 @@ class GuidanceService:
             notice = Notice.CONTRADICTION if confirming else Notice.QUESTION
             if again:
                 notice = Notice.NOTED if state["noted"] else Notice.NOT_UNDERSTOOD
+            if Intent.DISTRESS in state["intents"] and not confirming and not state["noted"]:
+                notice = Notice.REASSURE
             return {
                 "phase": Phase.CLARIFICATION.value,
                 "question": decision.question,
@@ -485,7 +578,7 @@ class GuidanceService:
             return {**update, "route": "interpret"}
         return {**update, "notice": Notice.KEEP_GOING.value, "route": END}
 
-    async def _interpret(self, state: GuidanceState) -> GuidanceState:
+    def _interpret(self, state: GuidanceState) -> GuidanceState:
         """The message does not change the protocol: does it answer the question on screen?"""
         text = state["text"] or ""
         protocol = state["protocol"] or ""
@@ -508,21 +601,24 @@ class GuidanceService:
             return {"notice": Notice.WORSENED.value, "route": END}
 
         prompt = current_prompt(state, self.library)
-        if prompt is None:
-            return {"notice": Notice.KEEP_GOING.value, "route": END}
-        if state["recheck"]:
-            choice = self._reported_choice(state) or await self._reader.answer(state["recheck"], text)
-        else:
-            question = self._current_step(state).question
-            choice = self._reported_choice(state) or await self._reader.answer(
-                question or DONE, text, state["description"].removesuffix(text).strip()
+        if prompt is not None:
+            earlier = state["description"].removesuffix(text).strip()
+            choice = (
+                self._reported_choice(state)
+                or answer_in_words(state["recheck"] or step.question or DONE, text, earlier)
+                or state["read_answer"]
             )
-        if choice in prompt.choices:
-            return {"choice": choice, "missed": None, "route": "answer"}
-        if prompt.text is None:
-            return {"notice": Notice.KEEP_GOING.value, "route": END}
+            if choice in prompt.choices:
+                return {"choice": choice, "missed": None, "route": "answer"}
+
+        moved = move_for_facts(f"{protocol}/{step.id}", state["answers"], state["facts"])
+        if moved and state["fresh_facts"]:
+            return {"target": moved, "route": "navigate"}
+        reply = reply_to(state["intents"], state["doubtful"], state["facts"], state["fresh_facts"])
+        if prompt is None or prompt.text is None:
+            return {"notice": (reply or Notice.KEEP_GOING).value, "route": END}
         notice = Notice.NOTED if state["noted"] else Notice.NOT_UNDERSTOOD
-        return {"missed": prompt.id, "notice": notice.value, "route": END}
+        return {"missed": prompt.id, "notice": (reply or notice).value, "route": END}
 
     def _navigate(self, state: GuidanceState) -> GuidanceState:
         """Go to the target step, skipping questions whose answer is already known."""
@@ -547,9 +643,11 @@ class GuidanceService:
 
         previous = state["protocol"]
         changed = protocol != previous
-        notice = Notice.NEXT_STEP
+        # The step follows what was just said (a baby, someone arriving), not a finished action.
+        notice = Notice.FACT_NOTED if state["fresh_facts"] and not state["choice"] else Notice.NEXT_STEP
         if changed:
-            notice = Notice.STARTED
+            called = settled(state["facts"], FactName.EMERGENCY_CALL) == CALLED
+            notice = Notice.STARTED_CALLED if called else Notice.STARTED
             if previous:
                 # "Done" may lead to the next protocol: the person has not changed.
                 planned = state["answered"] and state["observations"] == state["recorded"]["observations"]
@@ -610,6 +708,10 @@ class GuidanceService:
 
     # ------------------------------------------------------------------ helpers
 
+    def _step_title(self, step: str) -> str:
+        protocol, _, step_id = step.partition("/")
+        return self.library.step(protocol, step_id).title["en"]
+
     def _current_step(self, state: GuidanceState) -> Step:
         return self.library.step(state["protocol"] or "", state["step"] or "")
 
@@ -648,7 +750,11 @@ class GuidanceService:
             return answers[name]
         if name not in _KNOWN_EARLY:
             return None
+        if known := answer_from_facts(name, state["facts"]):
+            return known
         found = find_answer(name, self._early_text(name, protocol, state))
+        if rules_out(name, found, state["facts"]):
+            return None
         if name == "compression_type" and found == "adult_or_child":
             return found  # the keywords only know it from the age of a child
         return found if found in _KNOWN_EARLY[name] else None

@@ -44,11 +44,13 @@ steps:
 
   - id: cause
     title: {fr: "Chercher la cause", en: "Find the cause", ar: "البحث عن السبب", darija: "قلّب على السبب"}
+    explains: [check_breathing]
     question: trauma_or_unknown_cause
     next: {"yes": keep_on_back, "no": recovery_position, unknown: keep_on_back}
 
   - id: recovery_position
     title: {fr: "Position latérale de sécurité (PLS)", en: "Recovery position", ar: "وضعية الأمان الجانبية", darija: "وضعية الأمان على الجنب (PLS)"}
+    explains: [check_breathing]
     instructions:
       - "la placer en position stable sur le côté : en position latérale de sécurité (PLS) ;"
       - "faire alerter ou alerter les secours ;"
@@ -78,6 +80,7 @@ steps:
 
   - id: keep_on_back
     title: {fr: "Laisser la victime sur le dos", en: "Leave the person on their back", ar: "ترك المصاب على ظهره", darija: "خلّي المصاب على ظهرو"}
+    explains: [check_breathing]
     instructions:
       - "laisser la victime sur le dos ;"
       - "faire alerter ou alerter les secours, respecter leurs consignes ;"
@@ -86,6 +89,7 @@ steps:
 
   - id: watch_breathing
     title: {fr: "Surveiller la respiration", en: "Keep watching the breathing", ar: "مراقبة التنفس باستمرار", darija: "بقا حاضي التنفس"}
+    explains: [check_breathing]
     instructions:
       - "surveiller en permanence la respiration de la victime, jusqu’à l’arrivée des secours. Pour cela :"
       - "o regarder si le ventre et la poitrine se soulèvent ;"

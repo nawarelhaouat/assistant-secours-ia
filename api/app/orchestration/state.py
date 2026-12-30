@@ -9,6 +9,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Any, TypedDict
 
+from app.domain.conversation import Facts
 from app.domain.emergencies.enums import (
     Breathing,
     Consciousness,
@@ -39,6 +40,8 @@ class GuidanceState(TypedDict, total=False):
     contradictory: bool
     observations: dict[str, str]  # ObservationField -> value
     signs: list[str]
+    facts: Facts  # victim, resources, emergency call: absent means unknown (see conversation.py)
+    distressed: bool  # the user showed fear, stress or anger
     asked: list[str]  # observation fields already asked, "general" included
     question: str | None  # field being asked in the clarification phase, or "general"
     protocol: str | None
@@ -63,6 +66,10 @@ class GuidanceState(TypedDict, total=False):
     reported_signs: list[str]
     reported_category: str | None
     noted: bool  # the message says something about the person
+    intents: list[str]  # what the message is for (Intent)
+    doubtful: list[str]  # good signs the user is not sure of, never applied
+    fresh_facts: list[str]  # facts that this message brought or changed
+    read_answer: str | None  # answer to the question on screen, read by the LLM
     target: str | None  # protocol step to go to
     notice: str | None
     fallback_reason: str | None
@@ -88,6 +95,8 @@ def new_situation() -> GuidanceState:
         "contradictory": False,
         "observations": dict(UNKNOWN_OBSERVATIONS),
         "signs": [],
+        "facts": {},
+        "distressed": False,
         "asked": [],
         "question": None,
         "protocol": None,
@@ -123,6 +132,10 @@ def new_turn(
         "reported_signs": [],
         "reported_category": None,
         "noted": False,
+        "intents": [],
+        "doubtful": [],
+        "fresh_facts": [],
+        "read_answer": None,
         "target": None,
         "notice": None,
         "fallback_reason": None,

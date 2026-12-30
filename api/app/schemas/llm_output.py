@@ -64,18 +64,18 @@ class ModelClassificationOutput(_StrictModel):
     location: str | None = Field(max_length=200)
 
 
-def _inline_refs(node: Any, defs: dict[str, Any]) -> Any:
+def inline_refs(node: Any, defs: dict[str, Any]) -> Any:
     if isinstance(node, dict):
         if "$ref" in node:
             name = node["$ref"].split("/")[-1]
-            return _inline_refs(defs[name], defs)
-        return {k: _inline_refs(v, defs) for k, v in node.items() if k not in {"$defs", "title"}}
+            return inline_refs(defs[name], defs)
+        return {k: inline_refs(v, defs) for k, v in node.items() if k not in {"$defs", "title"}}
     if isinstance(node, list):
-        return [_inline_refs(item, defs) for item in node]
+        return [inline_refs(item, defs) for item in node]
     return node
 
 
 def model_output_json_schema() -> dict[str, Any]:
     """JSON schema passed to Ollama's ``format`` parameter (refs inlined for grammar support)."""
     schema = ModelClassificationOutput.model_json_schema()
-    return _inline_refs(schema, schema.get("$defs", {}))
+    return inline_refs(schema, schema.get("$defs", {}))

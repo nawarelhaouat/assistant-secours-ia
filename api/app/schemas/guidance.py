@@ -6,6 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.domain.conversation import FactName, FactStatus
 from app.domain.emergencies.enums import (
     DetectedLanguage,
     EmergencyType,
@@ -78,6 +79,11 @@ class EventResponse(BaseModel):
     label: str
 
 
+class FactResponse(BaseModel):
+    value: str
+    status: FactStatus
+
+
 class GuidanceResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -94,6 +100,9 @@ class GuidanceResponse(BaseModel):
     prompt: PromptResponse | None
     events: list[EventResponse] = Field(description="Changes of situation that can be reported now.")
     observations: dict[str, str]
+    facts: dict[FactName, FactResponse] = Field(
+        description="What is known about the victim and the place. A missing fact is unknown."
+    )
     fallback_reason: FallbackReason | None
     warnings: list[ValidationWarning]
     protocol_status: ProtocolStatus
@@ -144,6 +153,10 @@ class GuidanceResponse(BaseModel):
             if guided
             else [],
             observations=state["observations"],
+            facts={
+                FactName(name): FactResponse(value=f["value"], status=FactStatus(f["status"]))
+                for name, f in state["facts"].items()
+            },
             fallback_reason=(FallbackReason(state["fallback_reason"]) if state["fallback_reason"] else None),
             warnings=[ValidationWarning(w) for w in state["warnings"]],
             protocol_status=ProtocolStatus(state["protocol_status"]),

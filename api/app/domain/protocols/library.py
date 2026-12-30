@@ -71,7 +71,7 @@ class ProtocolLibrary:
             errors.append(f"choices {sorted(step.next)} instead of {sorted(expected)}")
         if not step.instructions and not step.question:
             errors.append("neither instruction nor question")
-        targets = [*step.next.values(), *([step.if_unconscious] if step.if_unconscious else [])]
+        targets = [*step.next.values(), *step.explains, *([step.if_unconscious] if step.if_unconscious else [])]
         errors.extend(f"unknown target {t}" for t in targets if self.resolve(t, protocol) not in self._steps)
         return errors
 

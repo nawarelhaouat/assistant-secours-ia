@@ -15,9 +15,12 @@ from app.domain.protocols.questions import NO, YES
 from app.nlp.extraction import normalize_for_matching
 
 
-def _words(*patterns: str) -> re.Pattern[str]:
+def words(*patterns: str) -> re.Pattern[str]:
     """Whole words, in text already normalised (lower case, no punctuation, bare alef)."""
     return re.compile(r"(?<!\w)(?:" + "|".join(patterns) + r")(?!\w)")
+
+
+_words = words
 
 
 # Arabic nouns take prefixes (و ب ل ك ال) and possessive endings.
@@ -187,9 +190,9 @@ _NOT_FINE = _words(
     r"ne|n'\w+|plus|peine|difficilement|longer|was|were|until|stopped|barely|hardly|almost|nearly|before|earlier|avant|[eé]tait|presque|كان|كانت|بصعوبة|ما|مش|ma ka\w+|توقف|بقاش|حبس"
 )
 VITAL = frozenset({"consciousness", "breathing", "breathing_normally"})
-_UNFINISHED = re.compile(r"\?|؟")
+UNFINISHED = _UNFINISHED = re.compile(r"\?|؟")
 # Asking what comes next is not saying that the step is done.
-_ASKS_NEXT = _words(
+ASKS_NEXT = _words(
     r"(?:and )?(?:now )?what(?:'s)? (?:now|next)|next step|what (?:do|should|can) i do",
     r"et maintenant|et apr[eè]s|ensuite|(?:je |on )?fai[st] quoi|(?:je |on )?doi[st] faire quoi|(?:que|quoi) faire"
     r"|qu'est ce (?:que|qu') (?:je|on) (?:fai[st]|doi[st])|quelle [eé]tape|[eé]tape suivante",
@@ -202,7 +205,7 @@ _AGREES = _words(r"ok|okay|okey|d'accord|dac|واخا|حسنا|wakha")
 _YES = _words(r"yes|yeah|yep|oui|ouais|نعم|اجل|اه|ايه|na3am|iyeh")
 _NO = _words(r"no|nope|non|لا|كلا|lla")
 _DOUBT = _words(
-    r"idea|sure|know|sais|s[uû]re?|id[eé]e|اعرف|ادري|متاكد|عرفت|\w*عرفتش|3reft|3reftch|3raft|but|mais|لكن|ولكن|walakin"
+    r"idea|sure|know|sais|s[uû]re?|id[eé]e|اعرف|ادري|متاكد|عرفت|\w*عرفتش|3reft|3reftch|3raft|but|mais|لكن|ولكن|walakin|crois|pense|peu|peut|think|maybe|bit|شوية|chwiya"
 )
 _MAX_WORDS_AFTER = 2
 
@@ -249,12 +252,103 @@ def bleeding_controlled(text: str) -> bool | None:
     return True if _BLEEDING_STOPPED.search(said) and not _NEGATION.search(said) else None
 
 
+# "I think he is breathing": a good sign that the user is not sure of is not a good sign.
+_HEDGED = _words(
+    r"je crois|je pense|j'ai l'impression|on dirait|il (?:me )?semble|peut [eê]tre|pas s[uû]re?|s[uû]rement|jsp|je sais pas",
+    r"i think|maybe|perhaps|seems?|looks like|not sure|i guess|probably|might",
+    r"ربما|اعتقد|اظن|يمكن|يبدو|كنظن|كيبان|yemken|yimken|kan?den|kayban|bant",
+)
+_WEAK = _words(
+    r"un peu|un petit peu|faiblement|[aà] peine|doucement|a (?:bit|little)|slightly|weakly|قليلا|شوية|chwiya|chouia"
+)
+
+
+# Bad signs in plain words: a safety net under the LLM, which can miss the second half of
+# "it's done but he doesn't answer any more". Only the cautious direction is read this way.
+_UNRESPONSIVE = _words(
+    r"(?:no longer|not|\w+n't|never|stopped) (?:respond\w*|answer\w*|react\w*|wak\w+)(?: up)?|unresponsive|unconscious|passed out|faint(?:ed|s)|won'?t wake up",
+    r"r[eé]pon(?:d|ds|dent) (?:plus|pas|m[eê]me pas|toujours pas|pu)|r[eé]agi[ts]? (?:plus|pas)|(?:se )?r[eé]veille (?:plus|pas)|inconsciente?|[eé]vanouie?|perdu connaissance|tomb[eé]e? dans les pommes",
+    r"(?:لا|لم|لم يعد) (?:ي|ت)(?:ستجيب|ستجب|جيب|جب|رد)|فقد(?:ت)? الوعي|فاقد(?:ة)? (?:ل)?(?:ل)?وعي|مغمى عليه|مغمى عليها",
+    r"ما ?(?:بقاش |بقاتش )?(?:كي|كت|ت?ي|ت)(?:جاوب|رد)(?:ش|و?ش)?|سخف|سخفات|غاب",
+    r"ma ?(?:b9ash |ba9ich |b9atch )?ka[yt]\w?ja[wo]?\w*b(?:ch|sh)?|skhef|skhaf|skhfat|m(?:a )?kay?fi9ch",
+)
+_NOT_BREATHING = _words(
+    r"(?:no longer|not|\w+n't|stopped) breath\w*|can'?t breathe|barely breath\w*|gasping",
+    r"respir(?:e|ent) (?:plus|pas|mal|bizarrement|difficilement|[aà] peine|pu)|arr[eê]t[eé] de respirer|du mal [aà] respirer",
+    r"(?:لا|لم يعد) [يت]تنفس|توقف(?:ت)? عن التنفس|[يت]تنفس بصعوبة",
+    r"ما ?(?:بقاش |بقاتش )?(?:كي|كت|ت?ي|ت)?تنفس(?:ش)?|حبس(?:ات)? (?:عليه |عليها )?النفس",
+    r"ma ?(?:b9ash |ba9ich |b9atch )?ka[yt]\w?tn[ea]?f+[ei]?s(?:ch|sh)?",
+)
+_CHEST_STILL = _words(
+    r"(?:chest|belly) (?:\w+ )?(?:not|\w+n't|no longer|stopped) (?:mov\w+|ris\w+)",
+    r"(?:poitrine|ventre|torse) (?:ne )?(?:bouge|se soul[eè]ve|monte) (?:plus|pas)",
+    r"صدر(?:ه|ها|و)? (?:لا|لم يعد) [يت]تحرك|(?:صدرو|صدرها|كرشو|كرشها) ما ?(?:بقاش )?(?:كي|كت)تحرك(?:ش)?",
+    r"(?:sd[re]*r?[oa]?h?a?|kerch?[oa]|krch[oa]) ma ?(?:b9ash )?ka[yt]\w?t?7e?r+e?kch",
+)
+# "the ambulance doesn't answer", "if he stops breathing": not about the person now.
+_NOT_NOW = _words(
+    r"si|s'il|s'ils|s'elle|quand|if|when|in case|au cas o[uù]|اذا|الا|لو|ila|mli",
+    r"samu|pompiers?|secours|ambulance|urgences?|num[eé]ro|t[eé]l[eé]phone|15|141|personne ne|phone|line|nobody|no one|الاسعاف|تيليفون|هاتف",
+)
+_NOT_LOST = _words(
+    r"(?:pas|jamais|not|never|\w+n't|ليس|ليست|لم|ماشي) (?:\w+ )?(?:inconsciente?|perdu connaissance|[eé]vanouie?|unconscious|passed out|faint(?:ed)?|يفقد|تفقد|فاقد\w*|مغمى)",
+)
+_ABOUT_THE_USER = _words(
+    r"je (?:ne |n')?(?:(?:peux|arrive) (?:plus|pas) (?:[aà] )?)?respire\w*|i (?:can'?t|cannot|can barely) breathe|i'?m (?:not|barely) breathing"
+)
+_BREATHES = _words(r"respire|breath(?:es|ing)|[يت]تنفس|كيتنفس|كتتنفس|ka[yt]tn[ea]?f+[ei]?s")
+
+
+def bad_signs(text: str) -> dict[str, str]:
+    """Vital distress stated in plain words: observation field -> value."""
+    found: dict[str, str] = {}
+    for clause in _CLAUSES.split(text):
+        said = normalize_for_matching(clause)
+        if _UNFINISHED.search(clause) or _NOT_NOW.search(said) or _ABOUT_THE_USER.search(said):
+            continue
+        if _UNRESPONSIVE.search(said) and not _NOT_LOST.search(said):
+            found["consciousness"] = "unconscious"
+        if _NOT_BREATHING.search(said) or _CHEST_STILL.search(said):
+            found["breathing"] = "abnormal"
+    return found
+
+
+def unsure_signs(text: str) -> frozenset[str]:
+    """Good signs that the user is not sure of: "I think he is breathing a little"."""
+    found: set[str] = set()
+    for clause in _CLAUSES.split(text):
+        said = normalize_for_matching(clause)
+        hedged = _HEDGED.search(said)
+        if _NEGATION.search(said) and not hedged:
+            continue
+        if _BREATHES.search(said) and (hedged or _WEAK.search(said)) and not _NOT_BREATHING.search(said):
+            found.add("breathing")
+        if hedged and _TALKS.search(said) and not _UNRESPONSIVE.search(said):
+            found.add("consciousness")
+    return frozenset(found)
+
+
+def split_clauses(text: str) -> list[str]:
+    return _CLAUSES.split(text)
+
+
+def is_doubtful(evidence: str, text: str, *, breathing: bool) -> bool:
+    """Is this good sign asked, hedged or weak in ``text``? ``evidence``: exact words about it."""
+    needle = normalize_for_matching(evidence)
+    clauses = [c for c in _CLAUSES.split(text) if needle and needle in normalize_for_matching(c)] or [text]
+    for clause in clauses:
+        said = normalize_for_matching(clause)
+        if _UNFINISHED.search(clause) or _HEDGED.search(said) or (breathing and _WEAK.search(said)):
+            return True
+    return False
+
+
 def statements(text: str) -> str:
     """What ``text`` states: its questions and a bare "ok" are left out."""
     kept: list[str] = []
     for clause in _CLAUSES.split(text):
         said = normalize_for_matching(clause)
-        if asks := _ASKS_NEXT.search(said):
+        if asks := ASKS_NEXT.search(said):
             clause = said = said[: asks.start()].strip()  # "c'est fait et maintenant ?"
         if said and not _UNFINISHED.search(clause) and not _AGREES.fullmatch(said):
             kept.append(clause.strip())
@@ -270,7 +364,8 @@ def find_answer(question: str, text: str) -> str | None:
             continue
         said = _NOT_ABOUT_THE_PERSON.sub(" ", normalize_for_matching(clause))
         negated = question not in _NEGATION_IS_FINE and _NEGATION.search(said)
-        if question in VITAL and (negated or _NOT_FINE.search(said)):
+        unsure = _HEDGED.search(said) or (question != "consciousness" and _WEAK.search(said))
+        if question in VITAL and (negated or unsure or _NOT_FINE.search(said)):
             if any(pattern.search(said) for pattern in patterns.values()):
                 return None  # "he was talking", "she doesn't answer": no good sign elsewhere counts
             continue

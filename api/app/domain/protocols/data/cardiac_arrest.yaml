@@ -9,17 +9,20 @@ entry: helper
 steps:
   - id: helper
     title: {fr: "Alerter les secours", en: "Call for help", ar: "طلب النجدة", darija: "عيّط للإسعاف"}
+    explains: [cpr]
     question: helper_present
     next: {"yes": alert_with_helper, "no": alert_alone}
 
   - id: alert_with_helper
     title: {fr: "Faire alerter et demander un défibrillateur", en: "Have someone call and fetch a defibrillator", ar: "اطلب من شخص الاتصال وإحضار مزيل الرجفان", darija: "قول لشي واحد يعيّط ويجيب جهاز الصدمات (DAE)"}
+    explains: [cpr]
     instructions:
       - "si un tiers est présent, lui demander d’alerter les secours, et de ramener et installer un DAE"
     next: {done: cpr}
 
   - id: alert_alone
     title: {fr: "Alerter seul, sans retarder la réanimation", en: "Call alone, without delaying CPR", ar: "الاتصال بمفردك دون تأخير الإنعاش", darija: "عيّط بوحدك بلا ما تعطّل الإنعاش"}
+    explains: [cpr]
     instructions:
       - "si aucun tiers n’est présent :"
       - "o alerter les secours :"

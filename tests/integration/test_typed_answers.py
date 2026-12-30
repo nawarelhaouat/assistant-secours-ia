@@ -130,7 +130,7 @@ def test_done_in_words(chat):
     chat.answer("yes")
     assert chat.step == "external_bleeding/pressure_dressing"
     body = chat.say("I'm scared", NOTHING)
-    assert (chat.step, body["notice"]) == ("external_bleeding/pressure_dressing", "keep_going")
+    assert (chat.step, body["notice"]) == ("external_bleeding/pressure_dressing", "reassure")
     chat.say("ok I did it, what now?", NOTHING)
     assert chat.step == "external_bleeding/watch"
     assert chat.say("thank you", NOTHING)["notice"] == "keep_going"
@@ -145,24 +145,24 @@ ARREST = model_output(
 
 
 @pytest.mark.parametrize(
-    "said",
+    ("said", "notice"),
     [
-        "et maintenant ?",
-        "je fais quoi alors ?",
-        "QUELLE ETAPE",
-        "jsp quoi faire je stress",
-        "ok",
-        "d'accord",
-        "شنو ندير دابا",
+        ("et maintenant ?", "now"),
+        ("je fais quoi alors ?", "now"),
+        ("QUELLE ETAPE", "how"),
+        ("jsp quoi faire je stress", "reassure"),
+        ("ok", "keep_going"),
+        ("d'accord", "keep_going"),
+        ("شنو ندير دابا", "now"),
     ],
 )
-def test_a_question_or_an_ok_is_not_a_completed_gesture(chat, said):
+def test_a_question_or_an_ok_is_not_a_completed_gesture(chat, said, notice):
     """The report for the emergency services must not say that it was done."""
     chat.say(ARREST_TEXT, ARREST)
     chat.answer("no")
     reads(chat, done=("done", said))  # even if the LLM thinks so
     body = chat.say(said, NOTHING)
-    assert (chat.step, body["notice"]) == ("cardiac_arrest/alert_alone", "keep_going")
+    assert (chat.step, body["notice"]) == ("cardiac_arrest/alert_alone", notice)
     report = chat.client.post("/api/guide/report", json={"session_id": body["session_id"]}).json()
     assert [s["done_at"] for s in report["steps"]] == [None] * len(report["steps"])
 

@@ -12,6 +12,7 @@ the API and deleted with the session.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
@@ -47,6 +48,23 @@ def empty_record() -> dict[str, Any]:
         "signs": [],
         "step_count": 0,
     }
+
+
+def conversation(state: GuidanceState, title: Callable[[str], str], last: int = 8) -> list[str]:
+    """Last exchanges of the current case, both sides, oldest first: context for the LLM."""
+    lines: list[str] = []
+    for entry in state["journal"]:
+        if entry["case"] != state["case"]:
+            continue
+        if entry["kind"] == Kind.MESSAGE:
+            lines.append(f"user: {entry['text']}")
+        elif entry["kind"] == Kind.ANSWER:
+            lines.append(f"user answered {entry['question'] or 'the step'}: {entry['choice']}")
+        elif entry["kind"] == Kind.EVENT:
+            lines.append(f"user reported: {entry['event']}")
+        elif entry["kind"] == Kind.STEP:
+            lines.append(f"assistant showed: {title(entry['step'])}")
+    return lines[-last:]
 
 
 def turn_entries(state: GuidanceState, now: float) -> tuple[list[dict[str, Any]], dict[str, Any]]:

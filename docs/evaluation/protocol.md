@@ -53,15 +53,18 @@ Détails : [guidage](../../results/sprint-5/guidance-run-2/guidance_report.md),
   puis répond aux questions sur la conscience, la respiration et le saignement à partir de cet état. Le protocole
   affiché à la fin est comparé au protocole attendu.
 * **Classification.** Un message, une réponse, comparée aux catégories acceptées.
+* **Compréhension.** 39 messages écrits pendant une étape (`understanding.src.tsv`) : intention, signes vitaux, faits et
+  réponse. Une erreur dangereuse (signe vital manqué, bon signe ou « c'est fait » inventé) est comptée à part.
 * Une panne compte toujours comme une erreur. Aucun résultat n'est simulé : si l'API n'est pas prête, le script s'arrête.
 
 ## Refaire les mesures
 
-L'API doit tourner sur le port 8000 (mode développement). Compter environ 15 minutes, 3 minutes, 8 minutes puis 25 minutes.
+L'API doit tourner sur le port 8000 (mode développement). Compter environ 15 minutes, 3 minutes, 11 minutes, 8 minutes puis 25 minutes.
 
 ```
 python scripts/evaluate_guidance.py --model-label "qwen2.5:7b" --output results/sprint-5/guidance-run-3
 python scripts/evaluate_answers.py --dataset data/evaluation/answers_unseen.src.tsv --output results/sprint-5/answers-unseen-run-2
+python scripts/evaluate_understanding.py --output results/sprint-6/understanding-run-1
 python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --dataset data/evaluation/classification_cases_en.json --output results/sprint-5/classification-en-run-2
 python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --output results/sprint-5/classification-run-3
 ```

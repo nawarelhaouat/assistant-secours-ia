@@ -37,6 +37,7 @@ steps:
 
   - id: pressure_dressing
     title: {fr: "Pansement compressif", en: "Pressure dressing", ar: "ضمادة ضاغطة", darija: "فاصمة ضاغطة"}
+    explains: [compress]
     instructions:
       - "o un pansement compressif si l’hémorragie est contrôlée manuellement et pour se libérer ;"
     techniques:
@@ -55,6 +56,7 @@ steps:
 
   - id: tourniquet
     title: {fr: "Garrot", en: "Tourniquet", ar: "العاصبة (الغارو)", darija: "الگارو"}
+    explains: [compress]
     instructions:
       - "o un garrot si la compression d’une hémorragie d’un membre est inefficace ou impossible."
     techniques:
@@ -79,6 +81,7 @@ steps:
 
   - id: keep_pressing
     title: {fr: "Maintenir la compression", en: "Keep pressing", ar: "الاستمرار في الضغط", darija: "بقا ضاغط"}
+    explains: [compress]
     instructions:
       - "maintenir la compression (par la victime ou le secouriste) ;"
       - "en cas d’aggravation, alerter de nouveau les secours et pratiquer les gestes qui s’imposent."

@@ -25,6 +25,7 @@ from app.inference.base import ChatMessage, InferenceClient
 from app.nlp.extraction import is_grounded
 from app.nlp.keywords import (
     VITAL,
+    bad_signs,
     bleeding_controlled,
     find_answer,
     is_limb,
@@ -226,6 +227,31 @@ def build_messages(names: Sequence[str], message: str, earlier: str = "") -> lis
     ]
 
 
+def answer_in_words(question: str, text: str, earlier: str = "") -> str | None:
+    """Answer given by plain keywords. ``earlier``: what the user wrote before."""
+    if question == "bleeding_controlled":
+        return _bleeding_controlled(text, earlier)
+    if question in VITAL and question.removesuffix("_normally") in bad_signs(text):
+        return NO
+    choice = find_answer(question, text)
+    if choice is None and {YES, NO} <= READABLE[question].answers.keys():
+        choice = leading_yes_no(text)
+    return choice
+
+
+def llm_may_answer(question: str, text: str) -> bool:
+    """False when only keywords are trusted, or when the text states nothing."""
+    if question == "bleeding_controlled":
+        return False
+    # The report says that this gesture was performed: a question never does.
+    return question != DONE or bool(statements(text))
+
+
+def accept_llm_answer(question: str, answer: str | None) -> str | None:
+    """The LLM alone never concludes that the person responds or breathes normally."""
+    return None if question in VITAL and answer != NO else answer
+
+
 class AnswerReader:
     def __init__(self, inference: InferenceClient) -> None:
         self._inference = inference
@@ -235,21 +261,11 @@ class AnswerReader:
 
         ``earlier``: what the user wrote before, to understand the message.
         """
-        if question == "bleeding_controlled":
-            return _bleeding_controlled(text, earlier)
-        if question == DONE:
-            # The report says that this gesture was performed: a question never does.
-            text = statements(text)
-            if not text:
-                return None
-        choice = find_answer(question, text)
-        if choice is None and {YES, NO} <= READABLE[question].answers.keys():
-            choice = leading_yes_no(text)
-        if choice is None:
-            choice = (await self.read([question], text, earlier)).get(question)
-            # The LLM alone never concludes that the person responds or breathes normally.
-            if question in VITAL and choice != NO:
-                return None
+        choice = answer_in_words(question, text, earlier)
+        if choice is None and llm_may_answer(question, text):
+            text = statements(text) if question == DONE else text
+            found = (await self.read([question], text, earlier)).get(question)
+            choice = accept_llm_answer(question, found)
         return choice
 
     async def read(self, names: Sequence[str], message: str, earlier: str = "") -> dict[str, str]:

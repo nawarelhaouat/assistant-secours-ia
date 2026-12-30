@@ -54,6 +54,8 @@ class FakeInferenceClient:
         self.error = error
         self.health = health or InferenceHealth(reachable=True, model_available=True)
         self.answers: dict[str, tuple[str, str]] = {}  # question -> (answer, words of the message)
+        self.intents: list[tuple[str, str]] = []  # (intent, words of the message)
+        self.facts: list[tuple[str, str, str]] = []  # (fact, value, words of the message)
         self.calls: list[Sequence[ChatMessage]] = []
 
     async def generate_structured(
@@ -62,12 +64,45 @@ class FakeInferenceClient:
         self.calls.append(messages)
         if self.error is not None:
             raise self.error
+        if "intents" in json_schema["properties"]:  # message typed during a guidance
+            assert self.content is not None
+            content = self._reading(json_schema)
+            return InferenceResult(content=content, model=self.model_name, latency_ms=12.0)
         if "emergency_type" not in json_schema["properties"]:  # reading of an answer
             said = {name: self.answers.get(name, ("not_said", None)) for name in json_schema["properties"]}
             content = json.dumps({name: {"answer": a, "evidence": e} for name, (a, e) in said.items()})
             return InferenceResult(content=content, model=self.model_name, latency_ms=12.0)
         assert self.content is not None
         return InferenceResult(content=self.content, model=self.model_name, latency_ms=12.0)
+
+    def _reading(self, json_schema: dict[str, Any]) -> str:
+        """``content`` (a classification) in the format of ``nlp/understanding.py``."""
+        assert self.content is not None
+        try:
+            said = json.loads(self.content)
+            category = said["emergency_type"]
+        except (ValueError, KeyError, TypeError):
+            return self.content
+        reading = {
+            k: v
+            for k, v in said.items()
+            if k
+            not in {
+                "language",
+                "emergency_type",
+                "candidate_types",
+                "incident_description",
+                "victim_count",
+                "location",
+            }
+        }
+        allowed = json_schema["properties"]["answer"]["properties"]["answer"]["enum"]
+        answer, words = next((a for a in self.answers.values() if a[0] in allowed), ("not_said", None))
+        reading["other_emergency"] = "none" if category in {"undetermined", "out_of_scope"} else category
+        reading["intents"] = [{"intent": i, "evidence": e} for i, e in self.intents]
+        reading["facts"] = [{"name": n, "value": v, "evidence": e} for n, v, e in self.facts]
+        reading["answer"] = {"answer": answer, "evidence": words}
+        return json.dumps(reading, ensure_ascii=False)
 
     async def check_health(self) -> InferenceHealth:
         return self.health

@@ -22,6 +22,7 @@ steps:
 
   - id: severity
     title: {fr: "Évaluer la gravité", en: "Assess the severity", ar: "تقييم الخطورة", darija: "شوف واش الحرقة خطيرة"}
+    explains: [cool]
     instructions:
       - "brûlure grave, dès lors que l’on est en présence :"
       - "o d’une ou plusieurs cloques dont la surface totale est supérieure à celle de la moitié de la paume de la main de la victime ;"
@@ -36,6 +37,7 @@ steps:
 
   - id: severe
     title: {fr: "Brûlure grave : alerter et refroidir", en: "Severe burn: call and keep cooling", ar: "حرق خطير: الاتصال ومواصلة التبريد", darija: "حرقة خطيرة: عيّط وبقا كتبرّد"}
+    explains: [cool]
     instructions:
       - "dès le début de l’arrosage, faire alerter ou alerter les secours et appliquer les consignes ;"
       - "poursuivre le refroidissement, selon les consignes données ;"
@@ -44,6 +46,7 @@ steps:
 
   - id: severe_watch
     title: {fr: "Installer et surveiller", en: "Make comfortable and keep watching", ar: "وضع مريح ومراقبة", darija: "ريّحو وبقا حاضيه"}
+    explains: [cool]
     if_unconscious: unconsciousness/check_breathing
     instructions:
       - "après refroidissement, installer la victime en position d'attente, confortablement et sans délai :"
@@ -56,6 +59,7 @@ steps:
 
   - id: simple
     title: {fr: "Brûlure simple", en: "Minor burn", ar: "حرق بسيط", darija: "حرقة خفيفة"}
+    explains: [cool]
     if_unconscious: unconsciousness/check_breathing
     instructions:
       - "poursuivre le refroidissement jusqu'à disparition de la douleur ;"
@@ -68,6 +72,7 @@ steps:
 
   - id: electrical
     title: {fr: "Brûlure électrique", en: "Electrical burn", ar: "حرق كهربائي", darija: "حرقة ديال الضو"}
+    explains: [cool]
     instructions:
       - "appliquer la conduite à tenir face à une brûlure thermique grave, en adaptant comme suit :"
       - "o ne jamais toucher la victime avant la suppression du risque électrique ;"

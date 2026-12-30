@@ -181,7 +181,7 @@ def test_message_can_answer_the_question_on_screen(chat):
 def test_message_without_news_keeps_the_step(chat):
     chat.say(BURN_TEXT, BURN)
     body = chat.say("j'ai peur", model_output())
-    assert (chat.step, body["notice"]) == ("burn/cause", "not_understood")
+    assert (chat.step, body["notice"]) == ("burn/cause", "reassure")
     assert body["observations"]["consciousness"] == "conscious"
 
 
