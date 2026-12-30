@@ -217,13 +217,19 @@ QUESTIONS: dict[str, Question] = {
             "darija": "واش الدم كيحبس ملي كتضغط؟",
         },
         simpler={
-            "fr": "Est-ce que le sang coule encore ? Si oui, la blessure est-elle sur un bras ou une jambe, ou ailleurs ?",
-            "en": "Is it still bleeding? If so, is the wound on an arm or a leg, or somewhere else?",
-            "ar": "هل ما زال الدم يسيل؟ إن كان كذلك، هل الجرح في الذراع أو الساق، أم في مكان آخر؟",
-            "darija": "واش الدم باقي كيسيل؟ إلا آه، واش الجرح فالذراع ولا الرجل، ولا فبلاصة أخرى؟",
+            "fr": "Quand vous appuyez fort, est-ce que le sang s'arrête ? Sinon, la blessure est-elle sur un bras ou une jambe, ou ailleurs ?",
+            "en": "When you press hard, does the blood stop? If not, is the wound on an arm or a leg, or somewhere else?",
+            "ar": "عندما تضغط بقوة، هل يتوقف الدم؟ وإن لم يتوقف، هل الجرح في الذراع أو الساق، أم في مكان آخر؟",
+            "darija": "ملي كتضغط مزيان، واش الدم كيحبس؟ إلا لا، واش الجرح فالذراع ولا الرجل، ولا فبلاصة أخرى؟",
         },
         choices={
-            YES: CHOICE_LABELS[YES],
+            # Never a bare "yes": it could be heard as "yes, it still bleeds".
+            YES: {
+                "fr": "Oui, il s'arrête",
+                "en": "Yes, it stops",
+                "ar": "نعم، يتوقف",
+                "darija": "آه، كيحبس",
+            },
             "no_limb": {
                 "fr": "Non, c'est un bras ou une jambe",
                 "en": "No, it's an arm or a leg",

@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { lineOf, messageOf, newStepOf } from "./format";
-import type { InterfaceLanguage } from "./i18n";
+import { currentStepOf, lineOf, messageOf, newStepOf } from "./format";
+import { type InterfaceLanguage, TEXTS } from "./i18n";
 import type { GuidanceResponse } from "./types";
 
 // Reads the answers aloud with the voices installed on the device. The online voices of the

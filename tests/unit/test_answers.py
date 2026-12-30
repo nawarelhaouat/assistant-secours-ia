@@ -115,3 +115,12 @@ def test_limb_correction_and_help():
     assert find_correction("bleeding_site", "it's his nose") is None
     assert says_help_arrived("the ambulance has arrived")
     assert not says_help_arrived("when the ambulance is here")
+
+
+def test_yes_always_means_that_the_bleeding_stops():
+    """The reworded question once asked "is it still bleeding?" above a "Yes" that meant "it stopped"."""
+    question = QUESTIONS["bleeding_controlled"]
+    stops = {"fr": "s'arrête", "en": "stop", "ar": "يتوقف", "darija": "كيحبس"}
+    for lang, word in stops.items():
+        for text in (question.text[lang], question.simpler[lang], question.choices["yes"][lang]):
+            assert word in text.split("?")[0].split("؟")[0], text

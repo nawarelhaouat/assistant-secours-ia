@@ -230,3 +230,13 @@ def test_no_bandage_in_arabic_gets_the_cloth(exact):
     body = exact.say("ليس عندي ضمادة", response_language="ar")
     assert body["notice"] == "answer"
     assert "قماش" in body["reply"]["lines"][0]
+
+
+def test_a_question_of_the_user_does_not_reword_ours(exact):
+    exact.say(BLEEDING_TEXT, BLEEDING)
+    exact.answer("wound")
+    before = exact.body["prompt"]["question"]
+    body = ask(exact, "j'ai pas de compresses", intents=("missing_resource",))
+    assert body["prompt"]["question"] == before
+    body = ask(exact, "je comprends rien", intents=("confused",))
+    assert body["prompt"]["question"] != before  # said more simply

@@ -103,6 +103,9 @@ absents de la source, si elle inverse un « jamais », dit quand arrêter, nomme
 quelque chose, ou donne une consigne d'adulte sans le dire quand l'âge est inconnu. Les lignes validées sont alors
 affichées mot pour mot. Un geste est toujours affiché en entier.
 
+À l'écran, l'étape en cours est rappelée sous la réponse : « C'est fait » porte sur elle, pas sur le geste expliqué. Une
+reformulation est signalée comme écrite par l'IA. Poser une question ne fait pas reformuler celle de l'étape.
+
 Sans réponse dans les textes : « Je n'ai pas de réponse sûre », avec le 141 et le 15.
 
 `GROQ_REPLY_LANGUAGES` et `OLLAMA_REPLY_LANGUAGES` sont l'interrupteur : une liste vide n'autorise que les textes

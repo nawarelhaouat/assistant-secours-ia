@@ -29,7 +29,7 @@ export function BotMessage({ response, onAnswer }: Props) {
       {onAnswer && current && (
         <details className="current-step">
           <summary>
-            <span>{t.answer.currentStep}</span>
+            <span>{t.answer.currentStep}</span>{" "}
             <strong dir="auto">{current.title}</strong>
           </summary>
           <StepCard step={current} />

@@ -660,6 +660,9 @@ class GuidanceService:
         route = "respond" if asks else END
         if prompt is None or prompt.text is None:
             return {"notice": (reply or Notice.KEEP_GOING).value, "route": route}
+        if asks and Intent.CONFUSED not in state["intents"]:
+            # The user asked something: nothing says that they did not understand our question.
+            return {"notice": reply.value, "route": route}
         notice = Notice.NOTED if state["noted"] else Notice.NOT_UNDERSTOOD
         return {"missed": prompt.id, "notice": (reply or notice).value, "route": route}
 

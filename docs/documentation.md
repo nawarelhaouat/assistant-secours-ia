@@ -186,6 +186,8 @@ A question, a fear or an insult never moves the guidance. The session remembers 
 | `GROQ_REPLY_LANGUAGES` | `["fr","en","ar"]` | Languages in which the Groq model may reword |
 | `OLLAMA_REPLY_LANGUAGES` | `[]` | The same for the local model: off, it shows the original lines |
 
+In the chat, an answer is followed by the step still to be done, so that “Done” is never about the gesture that was just explained. A reworded answer is marked as written by AI, with its original text under “Source”.
+
 These checks compare words, not meaning. They do not see that two steps were given in the wrong order, for example.
 
 The main rules, with their source:

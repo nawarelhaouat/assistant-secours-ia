@@ -7,7 +7,7 @@ import { fr, type Texts } from "./fr";
 export type { Texts };
 export type InterfaceLanguage = "fr" | "en" | "ar" | "darija";
 
-const TEXTS: Record<InterfaceLanguage, Texts> = { fr, en, ar, darija };
+export const TEXTS: Record<InterfaceLanguage, Texts> = { fr, en, ar, darija };
 
 // tag: HTML lang attribute. dates: ar-MA writes 25 دجنبر with Latin digits, as in Morocco.
 // Same tags and directions in public/first-paint.js.
