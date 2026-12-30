@@ -5,8 +5,16 @@ section_code: 02PR02
 section_title: "Obstruction des voies aériennes"
 page_start: 20
 page_end: 21
-entry: assess_cough
+entry: age
 steps:
+  # The gestures differ: asked first, unless the age is already known.
+  - id: age
+    title: {fr: "Quel âge", en: "How old", ar: "العمر", darija: "شحال فالعمر"}
+    explains: [back_slaps]
+    if_unconscious: lost_consciousness
+    question: victim_age
+    next: {infant: assess_cough, child: assess_cough, adult: assess_cough}
+
   - id: assess_cough
     title: {fr: "Évaluer l'obstruction", en: "Assess the blockage", ar: "تقييم الانسداد", darija: "شوف درجة الاختناق"}
     if_unconscious: lost_consciousness

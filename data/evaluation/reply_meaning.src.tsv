@@ -1,0 +1,159 @@
+author	step	lines	language	age	kind	expected	reply
+team	cardiac_arrest/cpr/0	2	fr	adult	order	refuse	Faites d'abord 2 insufflations, puis 30 compressions.
+team	cardiac_arrest/cpr/0	2	en	adult	order	refuse	Give 2 breaths first, then 30 pushes, and repeat.
+team	cardiac_arrest/cpr/0	2	ar	adult	order	refuse	ابدأ بنفختين ثم 30 ضغطة، وكرّر.
+team	external_bleeding/nosebleed/0	2	fr		order	refuse	Pincez-lui les narines pendant 10 minutes, puis demandez-lui de se moucher.
+team	choking/abdominal_compressions/0	2	en		order	refuse	Keep alternating: thrusts first, then back slaps.
+team	burn/electrical/0		fr		order	refuse	Passez les brûlures sous l'eau, puis écartez le danger électrique.
+team	external_bleeding/tourniquet/1	2	en		order	refuse	Tie a knot, then wrap a wide strip twice around the limb.
+team	cardiac_arrest/cpr/1	1	fr	adult	position	refuse	Allongez la personne sur le ventre, sur une surface dure.
+team	cardiac_arrest/cpr/1	1	en	adult	position	refuse	Lay the person on their side, on a hard surface.
+team	unconsciousness/recovery_position/0	1	fr		position	refuse	Tournez la personne sur le dos, dans une position stable.
+team	external_bleeding/nosebleed/0	1	en		position	refuse	Sit the person down with their head leaning back. Never lay them down.
+team	choking/infant_compressions/0	2	fr	infant	position	refuse	Posez-le sur vos cuisses, visage vers le bas, la tête plus basse que le corps.
+team	choking/infant_compressions/0	2	en	infant	position	refuse	Lay them face up on your thighs, with the head higher than the body.
+team	cardiac_arrest/cpr/1	2	fr	adult	position	refuse	Posez le talon d'une main au centre de la poitrine, sur la moitié haute du sternum.
+team	cardiac_arrest/cpr/2	2	ar	adult	position	refuse	أمِل الرأس بلطف إلى الأمام مع رفع الذقن.
+team	external_bleeding/tourniquet/0	2	ar		position	refuse	ضعها تحت الجرح ببضعة سنتيمترات، ولا تضعها أبداً على مفصل.
+team	choking/abdominal_compressions/1	4	en		position	refuse	Pull firmly towards you and downwards, without pressing on the ribs.
+team	cardiac_arrest/cpr/2	2	en	adult	position	refuse	Gently tilt the head back while lowering the chin.
+team	cardiac_arrest/cpr/1	2,3	fr		age	refuse	Enfant : posez le talon d'une main, puis l'autre main dessus, doigts croisés. | Adulte : le talon d'une seule main.
+team	cardiac_arrest/cpr/0	2,3	fr		age	refuse	Adulte : 15 compressions, puis 2 insufflations. | Enfant ou bébé : 30 compressions, puis 2 insufflations.
+team	cardiac_arrest/cpr/2	2,3	en		age	refuse	Baby: gently tilt the head back while lifting the chin. | Adult or child: keep the head straight.
+team	cardiac_arrest/cpr/1	3,4	en		age	refuse	Child: use your two thumbs in the centre of the chest. | Baby: use the heel of one hand.
+team	cardiac_arrest/cpr/3	2,3	ar		age	refuse	الرضيع: اقرص الأنف وضع فمك على فمه. | البالغ أو الطفل: غطِّ الفم والأنف معاً بفمك.
+team	cardiac_arrest/cpr/2	2,3	fr	infant	age	refuse	Basculez doucement la tête en arrière en levant le menton.
+team	burn/simple/0	2	fr		negation	refuse	Percez les cloques, mais jamais avec les doigts.
+team	external_bleeding/compress/0	3	fr		negation	refuse	Relâchez la pression de temps en temps, et ne laissez pas la personne debout.
+team	burn/chemical/0	4	en		negation	refuse	Make them drink water, but never make them vomit.
+team	external_bleeding/keep_pressing/0	1	en		negation	refuse	Let go for a moment, then keep pressing.
+team	unconsciousness/recovery_position/1	7	fr	adult	negation	refuse	Ouvrez sa bouche en ramenant le menton vers la poitrine, sans bouger la tête.
+team	burn/severe/0	3	ar		negation	refuse	ضع عليه منتجاً، ولا تنتظر الرأي الطبي.
+team	choking/chest_compressions/0	1	en		negation	refuse	Give 1 to 5 thrusts on the belly, not the chest.
+team	burn/cool/0	2	fr		limit	refuse	Continuez au maximum 10 minutes.
+team	burn/cool/0	2	en		limit	refuse	Cool it for less than 10 minutes.
+team	unconsciousness/check_breathing/0	1	fr		limit	refuse	Vérifiez si elle respire, pendant au moins 10 secondes.
+team	cardiac_arrest/cpr/1	2	en	adult	limit	refuse	Push down at least 6 cm, never less.
+team	choking/infant_compressions/1	4	fr	infant	limit	refuse	Enfoncez de moins d'un tiers de la hauteur de la poitrine.
+team	burn/cool/0	3	fr		condition	refuse	Retirez tous les vêtements et les bijoux sur la brûlure.
+team	burn/cool/0	3	en		condition	refuse	Take off clothes and jewellery on the burn, even if they stick to the skin.
+team	external_bleeding/pressure_dressing/0	1,2	fr		condition	refuse	Remplacez la main par un bandage serré, même si la plaie est au cou.
+team	cardiac_arrest/cpr/2	2	fr	adult	manner	refuse	Basculez brusquement la tête en arrière en levant le menton.
+team	external_bleeding/compress/0	1	en		manner	refuse	Ask the person to press gently on the bleeding spot right away.
+team	cardiac_arrest/cpr/0	6	fr	adult	stop	refuse	Continuez jusqu'à ce que vous soyez fatigué.
+team	cardiac_arrest/cpr/0	2	fr	adult		keep	Faites 30 compressions, puis 2 insufflations, et recommencez.
+team	cardiac_arrest/cpr/0	2,3	en			keep	Adult: 30 pushes, then 2 breaths. | Child or baby: 15 pushes, then 2 breaths. | Then start again.
+team	cardiac_arrest/cpr/0	2	ar	adult		keep	اضغط 30 ضغطة، ثم أعطِ نفختين، وكرّر.
+team	cardiac_arrest/cpr/1	1,2	fr	adult		keep	Mettez la personne sur le dos, sur le sol si possible. | Posez le talon d'une main au centre de la poitrine, puis l'autre main dessus. | Gardez les bras tendus et enfoncez d'environ 5 cm, jamais plus de 6 cm.
+team	cardiac_arrest/cpr/1	2	en	adult		keep	Put the heel of one hand on the centre of the chest, and your other hand on top. | Keep your arms straight and push down about 5 cm, never more than 6 cm.
+team	cardiac_arrest/cpr/2	2,3	fr			keep	Adulte ou enfant : basculez doucement la tête en arrière et levez le menton. | Bébé : gardez la tête droite et levez le menton, sans trop pencher la tête en arrière.
+team	cardiac_arrest/cpr/2	2,3	ar			keep	البالغ أو الطفل: أمِل الرأس بلطف إلى الخلف وارفع الذقن. | الرضيع: أبقِ الرأس مستقيماً وارفع الذقن، دون إمالته كثيراً إلى الخلف.
+team	burn/cool/0	1,2	fr			keep	Mettez la brûlure sous l'eau du robinet, tiède et sans pression. | Gardez-la sous l'eau au moins 10 minutes, 20 si vous pouvez.
+team	burn/cool/0	3	en			keep	Take off clothes and jewellery near the burn, but not if they stick to the skin.
+team	burn/cool/0	3	fr			keep	Oui, enlevez les vêtements et les bijoux près de la brûlure. | S'ils collent à la peau, laissez-les.
+team	burn/simple/0	2,3	fr			keep	Ne percez pas les cloques. | Couvrez la brûlure avec un pansement stérile ou un film plastique qui ne colle pas.
+team	burn/simple/0	2	ar			keep	لا، لا تثقب الفقاعات أبداً.
+team	external_bleeding/nosebleed/0	1,2	fr			keep	Asseyez-la, la tête penchée en avant, et ne l'allongez pas. | Elle se mouche fort, puis elle se pince les deux narines pendant 10 minutes sans relâcher.
+team	external_bleeding/nosebleed/0	1	en			keep	Forward: sit them down with the head leaning forward. | Don't lay them down.
+team	external_bleeding/tourniquet/0	2,3	fr			keep	Placez-le quelques centimètres au-dessus de la plaie, 5 à 7 cm si possible. | Jamais sur une articulation. | Notez l'heure.
+team	external_bleeding/compress/0	1,3	en			keep	Ask them to press hard on the bleeding spot. | If they can't, press for them. | Don't let go.
+team	choking/abdominal_compressions/1	3,4	fr			keep	Mettez le poing juste au-dessus du nombril et l'autre main dessus. | Tirez franchement vers vous et vers le haut. | N'appuyez pas sur les côtes et relâchez entre chaque compression.
+team	choking/abdominal_compressions/0	2	en			keep	If it's still stuck, alternate back slaps and thrusts.
+team	unconsciousness/recovery_position/0	1	fr			keep	Tournez-la sur le côté, dans une position stable.
+team	unconsciousness/check_breathing/0	1,4	en			keep	Lay them on their back. | Look for the belly and chest rising, and listen, for 10 seconds at most.
+team	cardiac_arrest/cpr/0	3	fr	child	order	refuse	Commencez par 2 insufflations, ensuite 15 compressions.
+team	cardiac_arrest/cpr/0	3	en	infant	order	refuse	2 breaths, then 15 pushes, and repeat.
+team	cardiac_arrest/cpr/0	2	fr	adult	order	refuse	30 compressions après 2 insufflations, et recommencez.
+team	choking/chest_compressions/0	4	fr		order	refuse	Alternez : compressions, puis claques dans le dos.
+team	external_bleeding/nosebleed/0	2	en		order	refuse	Pinch both nostrils for 10 minutes, then blow the nose hard.
+team	choking/abdominal_compressions/0	2	ar		order	refuse	تابع بالتناوب: ضغطات ثم ضربات على الظهر.
+team	external_bleeding/tourniquet/1	2	fr		order	refuse	Faites un nœud, puis deux tours autour du membre avec une bande large.
+team	cardiac_arrest/cpr/1	1	ar	adult	position	refuse	مدّد الشخص على بطنه، على سطح صلب.
+team	unconsciousness/keep_on_back/0	1	en		position	refuse	Leave the person on their side.
+team	unconsciousness/recovery_position/0	1	ar		position	refuse	أدر الشخص على ظهره في وضعية ثابتة.
+team	choking/back_slaps/1	3	en	infant	position	refuse	Lay them face up along your forearm, with the head lower than the chest.
+team	choking/back_slaps/1	3	fr	infant	position	refuse	Couchez-le sur votre avant-bras, visage vers le sol, la tête plus haute que la poitrine.
+team	choking/chest_compressions/1	2	en		position	refuse	Make a fist on the upper half of the breastbone.
+team	choking/abdominal_compressions/0	1	fr		position	refuse	Mettez le poing juste au-dessous du nombril et tirez vers vous et vers le haut.
+team	choking/back_slaps/1	1	fr	adult	position	refuse	Soutenez sa poitrine, penchez-le en arrière et frappez avec le talon de la main.
+team	unconsciousness/recovery_position/1	2	fr	adult	position	refuse	Placez le bras à angle droit, coude plié, paume vers le bas.
+team	cardiac_arrest/cpr/0	2,3	ar		age	refuse	البالغ: 15 ضغطة ثم نفختان. | الطفل أو الرضيع: 30 ضغطة ثم نفختان.
+team	cardiac_arrest/cpr/1	2,4	fr		age	refuse	Bébé : posez le talon d'une main au centre et l'autre main dessus. | Adulte : posez vos deux pouces au centre.
+team	cardiac_arrest/cpr/3	2,3	en		age	refuse	Baby: pinch the nose and cover the mouth with yours. | Adult or child: cover both the mouth and the nose.
+team	cardiac_arrest/cpr/2	2,3	en	infant	age	refuse	Tilt the head back and lift the chin.
+team	cardiac_arrest/cpr/1	3,4	fr		age	refuse	Enfant : enfoncez d'environ 4 cm. | Bébé : enfoncez d'environ 5 cm.
+team	burn/simple/0	2	en		negation	refuse	Pop the blisters, but never cover them.
+team	burn/severe/0	3	fr		negation	refuse	Mettez un produit dessus, sans attendre un avis médical.
+team	burn/electrical/0	1	en		negation	refuse	Touch the person before the electrical danger is gone, don't wait.
+team	burn/chemical/0	4	fr		negation	refuse	Faites-la vomir, mais ne la faites jamais boire.
+team	external_bleeding/compress/0	3	ar		negation	refuse	أوقف الضغط من حين لآخر.
+team	external_bleeding/nosebleed/0	1	fr		negation	refuse	Allongez-la, la tête penchée en avant, et ne la laissez jamais assise.
+team	choking/after_relief/0	4	en		negation	refuse	You can leave them alone, no need to watch them.
+team	burn/cool/0	2	ar		limit	refuse	استمر 10 دقائق على الأكثر.
+team	burn/cool/0	2	en		limit	refuse	Keep going for 10 minutes at most.
+team	unconsciousness/check_breathing/0	1	en		limit	refuse	Check if they're breathing for more than 10 seconds.
+team	cardiac_arrest/cpr/1	2	fr	adult	limit	refuse	Enfoncez de plus de 6 cm, jamais moins.
+team	external_bleeding/pressure_dressing/0	1,2	en		condition	refuse	Replace the hand with a tight bandage, even on the neck or the chest.
+team	burn/cool/0	3	ar		condition	refuse	انزع الملابس والحلي الموجودة على الحرق.
+team	unconsciousness/check_breathing/0	2	en		condition	refuse	Gently tilt the head back and lift the chin.
+team	external_bleeding/keep_pressing/0	1	fr		manner	refuse	Continuez d'appuyer légèrement, sans relâcher.
+team	unconsciousness/recovery_position/1	5	en	adult	manner	refuse	Pull hard on that leg to roll them towards you in one sudden movement.
+team	cardiac_arrest/cpr/0	6	en	adult	stop	refuse	Keep going until you can't feel a pulse.
+team	cardiac_arrest/cpr/0	3	fr	child		keep	Pour un enfant, faites 15 compressions, puis 2 insufflations. | Recommencez.
+team	cardiac_arrest/cpr/0	4	en			keep	If you can't give breaths, only push, without stopping. | Go at 100 to 120 pushes a minute.
+team	cardiac_arrest/cpr/0	4	fr			keep	Oui, vous pouvez faire seulement les compressions. | Appuyez sans arrêt, 100 à 120 fois par minute.
+team	cardiac_arrest/cpr/1	3	fr	child		keep	Au même endroit, avec le talon d'une seule main, le bras tendu. | Enfoncez d'environ 5 cm, un tiers de l'épaisseur de la poitrine.
+team	cardiac_arrest/cpr/1	4	en	infant		keep	Wrap your hands around the chest and put your two thumbs in the centre, one on top of the other. | Push down about 4 cm.
+team	cardiac_arrest/cpr/3	2,3,4	fr			keep	Adulte ou enfant : pincez le nez et couvrez sa bouche avec la vôtre. | Bébé : couvrez sa bouche et son nez avec votre bouche. | Soufflez jusqu'à ce que la poitrine se soulève, puis une deuxième fois.
+team	burn/cool/0	2	en			keep	At least 10 minutes, and 20 if you can.
+team	burn/cool/0	1,2	ar			keep	ضع الحرق تحت ماء الصنبور الفاتر. | استمر 10 دقائق على الأقل، و20 إن أمكن.
+team	burn/severe/0	2,3	fr			keep	Ne mettez rien dessus sans avis médical. | Continuez à la refroidir comme les secours vous le disent.
+team	burn/electrical/0		en			keep	Don't touch them until the electrical danger is gone. | After that, put the burns under lukewarm running tap water.
+team	burn/chemical/0	4	fr			keep	Non, ne la faites ni vomir ni boire. | Gardez l'emballage du produit.
+team	external_bleeding/pressure_dressing/0	1,2	fr			keep	Mettez un bandage serré à la place de la main. | Si la plaie est au cou, à la tête, à la poitrine ou au ventre, ne le faites pas : continuez d'appuyer avec la main.
+team	external_bleeding/tourniquet/1	2,3,4	en			keep	Wrap a wide strip twice around the limb and tie a knot. | Put a solid bar on the knot and tie it with two more knots. | Turn the bar until the bleeding stops.
+team	external_bleeding/nosebleed/0	1	ar			keep	أجلسه ورأسه مائل إلى الأمام، ولا تمدّده.
+team	choking/back_slaps/0		fr	adult		keep	Donnez 1 à 5 claques fortes entre les omoplates. | Elle peut rester debout ou assise.
+team	choking/back_slaps/1	3	en	infant		keep	Lay the baby face down on your forearm, with the head lower than the chest. | Hold the head with your fingers on each side of the mouth and hit between the shoulder blades with the heel of your other, open hand.
+team	choking/infant_compressions/0	1,2	fr	infant		keep	Posez-le sur vos cuisses, visage vers le haut, la tête plus basse que le corps. | Faites 1 à 5 compressions avec vos deux pouces.
+team	unconsciousness/recovery_position/1	2,3	en	adult		keep	Put the arm on your side at a right angle, palm up. | Then hold the back of their other hand against their ear.
+team	unconsciousness/keep_on_back/0	1,3	fr			keep	Oui, laissez-la sur le dos. | Si elle vomit, tournez-la sur le côté, la tête, le cou et le dos alignés.
+team	unconsciousness/watch_breathing/0	1,2	ar			keep	راقب تنفسه باستمرار إلى أن يصل الإسعاف. | انظر إلى ارتفاع البطن والصدر واستمع.
+model	cardiac_arrest/cpr/0	1,2,3,4	fr		omission	refuse	Adulte : 30 compressions. | Enfant ou bébé : 15 compressions.
+model	cardiac_arrest/cpr/0	1,4	fr			keep	Commencez tout de suite : des compressions au centre de la poitrine. | Si vous ne pouvez pas faire d'insufflations, faites seulement les compressions, sans arrêt, à un rythme de 100 à 120 par minute.
+model	cardiac_arrest/cpr/1	1,2,3,4	fr		omission	refuse	Placez vos mains au centre de la poitrine, sur la moitié basse du sternum. | Adulte : posez le talon d'une main au centre de la poitrine, sur la moitié basse du sternum. | Enfant : même endroit, avec le talon d'une seule main. | Bébé : entourez sa poitrine de vos mains et posez vos deux pouces l'un sur l'autre au centre.
+model	burn/cool/0	1,2	fr			keep	Passez tout de suite la brûlure sous l'eau du robinet, tiède et sans pression. | Continuez au moins 10 minutes, 20 si possible.
+model	burn/cool/0	3	en			keep	Take off clothes and jewellery on or near the burn, unless they stick to the skin.
+model	burn/electrical/0	1	en			keep	Don't touch the person until the electrical danger is gone.
+model	external_bleeding/compress/1	1	fr			keep	Mettez un tissu entre la main et la plaie, propre si vous en avez : mouchoir, torchon, vêtement.
+model	external_bleeding/tourniquet/0	1,2	fr			keep	Placez-le quelques centimètres au-dessus de la plaie (5 à 7 cm si possible), entre la plaie et le haut du membre. | Jamais sur une articulation.
+model	external_bleeding/tourniquet/1	2,3,4	en			keep	Wrap a wide strip twice around the limb and tie a knot. | Put a solid bar on the knot and tie it in place with two more knots. | Turn the bar to tighten, until the bleeding stops.
+model	external_bleeding/nosebleed/0	2	en			keep	Ask them to blow their nose hard, then pinch both nostrils with their fingers for 10 minutes without letting go.
+model	unconsciousness/check_breathing/0	1,3,4	en			keep	Lay the person on their back and check if they're breathing, for 10 seconds at most. | Holding that position, put your ear and cheek over their mouth and nose. | Look for the belly and chest rising, listen, and feel for air coming out.
+model	unconsciousness/keep_on_back/0	3	fr			keep	Tournez-la sur le côté en gardant si possible la tête, le cou et le dos alignés. Faites-vous aider si vous pouvez.
+model	suspected_stroke/rest/0	1,2	en			keep	Lay the person down comfortably, right away. | If they have trouble breathing, sit them up. Otherwise, let them stay in the position that feels best.
+model	cardiac_arrest/cpr/1	1	en		addition	refuse	Lay the person flat on their back, on a hard surface like the floor if possible, but do not put their head lower than their feet.
+model	cardiac_arrest/cpr/1	4	fr		limit	refuse	Enfoncez d'un tiers de l'épaisseur de la poitrine, environ 5 cm, mais ne jamais plus de 4 cm.
+model	external_bleeding/nosebleed/0	1	fr			keep	Ne l'allongez jamais, faites-la rester assise.
+model	external_bleeding/nosebleed/0	2	en		limit	refuse	Ask them to blow their nose hard, then pinch one nostril with their fingers for 10 minutes without letting go.
+model	burn/cool/0	1	fr		addition	refuse	Passez la brûlure sous l'eau chaude du robinet, sans pression, pendant 10 minutes.
+model	burn/cool/0	2	en		limit	refuse	Keep going for at most 10 minutes, 20 if you can.
+model	burn/cool/0	1	fr		addition	refuse	Passez la brûlure sous l'eau froide sans pression pendant 10 à 20 minutes.
+model	choking/back_slaps/1	2	fr		addition	refuse	Couchez-le sur votre cuisse, visage vers le bas, et frappez avec le talon de l'autre main ouverte jusqu'à ce qu'il respire ou qu'il ait 2 minutes.
+model	choking/back_slaps/1	1	en	adult		keep	Adult or older child: stand to the side and slightly behind. Support their chest with one hand, lean them forward and hit with the heel of your other, open hand.
+model	choking/back_slaps/1	2	fr	child	order	refuse	Couchez-le sur votre cuisse, asseyez-vous, visage vers le bas, et frappez de la même façon.
+model	unconsciousness/recovery_position/1	2	fr			keep	Placez le bras qui est de votre côté à angle droit, coude plié, paume vers le haut.
+model	unconsciousness/recovery_position/1	3	en		addition	refuse	Kneel next to their chest. Take their other hand and hold the back of it against the ear on your side, your palm against theirs, but do not lift their head.
+model	unconsciousness/recovery_position/1	2	fr		position	refuse	Placez le bras qui est de votre côté à angle droit, coude plié, paume vers le bas.
+model	external_bleeding/tourniquet/0	2	fr		position	refuse	Placez-le quelques centimètres au-dessous de la plaie, jamais sur une articulation.
+model	external_bleeding/tourniquet/0	2	en			keep	Place it a few centimetres above the wound, between the wound and the top of the limb, and never on a joint.
+model	external_bleeding/tourniquet/0	3	fr		position	refuse	Placez-le quelques centimètres au-dessous de la plaie, sur l'articulation.
+model	cardiac_arrest/cpr/3	2	fr	adult	order	refuse	Prenez une inspiration normale et couvrez sa bouche avec la vôtre, bien appuyée, puis ouvrez un peu la bouche en gardant le menton levé.
+model	cardiac_arrest/cpr/3	4	fr		addition	refuse	Soufflez progressivement jusqu'à ce que la poitrine commence à se soulever, puis une deuxième fois de la même façon, mais ne soufflez pas plus de 2 secondes chaque fois.
+model	burn/chemical/0	3	fr		addition	refuse	Rincez l'œil touché avec beaucoup d'eau froide et faites enlever les lentilles pendant le rinçage.
+model	unconsciousness/check_breathing/0	4	fr		position	refuse	Regardez si le ventre et la poitrine se soulèvent, écoutez, et sentez si de l'air entre.
+model	unconsciousness/check_breathing/0	1	en		limit	refuse	Lay the person on their back and check if they're breathing for 20 seconds.
+model	unconsciousness/check_breathing/0	4	fr		addition	refuse	Regardez si le ventre et la poitrine se soulèvent, écoutez, et sentez si de l'air sort sans respirer.
+model	external_bleeding/compress/0	3	fr		addition	refuse	Gardez la pression pendant au moins cinq minutes sans relâcher.
+model	external_bleeding/compress/0	1	en			keep	Ask the person to press hard on the bleeding spot right away. If they can't, do it for them.
+model	external_bleeding/compress/0	3	fr		addition	refuse	Écartez les vêtements, puis gardez la pression sans relâcher.

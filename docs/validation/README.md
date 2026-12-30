@@ -6,6 +6,13 @@
 ou décider : consignes affichées à côté du texte de la fiche, questions, enchaînements, messages dans les quatre langues, et les choix de l'équipe à
 trancher en premier. Chaque bloc a ses cases à cocher, et la dernière page est à signer.
 
+[`echantillon-reponses.html`](echantillon-reponses.html) montre des réponses écrites par l'IA à côté du texte validé. Elles ne
+peuvent pas être listées à l'avance : cet échantillon sert à décider si l'IA peut répondre avec ses mots, et dans quelles langues.
+Il vient pour l'instant du modèle local. Avant la relecture, le compléter avec le modèle utilisé en ligne :
+`python scripts/build_reply_sample.py --provider env --pause 12` (à relancer le lendemain si la limite gratuite est atteinte).
+
+Si la relecture est mauvaise, `GROQ_REPLY_LANGUAGES=[]` dans `.env` fait revenir aux textes validés, sans changer le code.
+
 ## Faire relire
 
 1. Trouver une personne qualifiée : médecin urgentiste, SAMU, Protection civile ou formateur en premiers secours.

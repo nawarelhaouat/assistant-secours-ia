@@ -47,7 +47,9 @@ def read_reply(text: str, choices: Mapping[str, Texts]) -> str | None:
     """Choice named by ``text`` among those offered, or ``None``."""
     said = normalize_for_matching(text)
     for choice, labels in choices.items():
-        if said in {normalize_for_matching(label) for label in labels.values()}:
+        # "Non (enceinte, obèse ou alitée)" is also chosen by a plain "non".
+        wordings = {x for label in labels.values() for x in (label, label.split("(")[0])}
+        if said in {normalize_for_matching(x) for x in wordings}:
             return choice
     for choice, words in _WORDS.items():
         if choice in choices and said in {normalize_for_matching(w) for w in words}:

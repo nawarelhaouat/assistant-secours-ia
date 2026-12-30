@@ -49,6 +49,12 @@ class Technique(_Strict):
     instructions: tuple[str, ...] = Field(min_length=1)
     title: dict[ResponseLanguage, str]
     text: Wording
+    self_title: dict[ResponseLanguage, str] = Field(default_factory=dict)
+    self_text: Wording = Field(default_factory=dict)  # said to the hurt person, when they are the user
+
+    def words(self, *, to_victim: bool) -> tuple[dict[ResponseLanguage, str], Wording]:
+        """Title and text to show."""
+        return (self.self_title, self.self_text) if to_victim and self.self_text else (self.title, self.text)
 
 
 class Step(_Strict):
@@ -59,6 +65,7 @@ class Step(_Strict):
     # Bullets keep the marks of the source: "o " and "§ " are its sub-levels.
     instructions: tuple[str, ...] = ()
     text: Wording = Field(default_factory=dict)  # the same instructions, as the user reads them
+    self_text: Wording = Field(default_factory=dict)  # the same, when the user is the hurt person
     techniques: tuple[Technique, ...] = ()
     question: Name | None = None
     # choice -> next step. Empty for a final step ("keep watching until help arrives").
@@ -73,6 +80,9 @@ class Step(_Strict):
     @property
     def is_final(self) -> bool:
         return not self.next
+
+    def words(self, *, to_victim: bool) -> Wording:
+        return self.self_text if to_victim and self.self_text else self.text
 
 
 class StructuredProtocol(_Strict):

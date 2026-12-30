@@ -114,6 +114,25 @@ KEYWORDS: dict[str, dict[str, re.Pattern[str]]] = {
             r"ta7(?:at)? mn|ti7a|kssida|ksida|aksidan",
         ),
     },
+    # An age in years is read by ``facts_in``: "17 ans" and "18 ans" are not the same answer.
+    "victim_age": {
+        "infant": _words(
+            r"baby|babies|infant|newborn|b[eé]b[eé]|nourrisson|nouveau n[eé]e?",
+            _BABY_AGE,
+            _ar("رضيع", "رضيعت", "مولود", "بيبي") + r"|تربية|التربية",
+            r"bibi|bebe|radi3|terbiya",
+        ),
+        "child": _words(
+            r"child|kid|toddler|(?:little|small) (?:boy|girl)|enfant|gamine?|gar[cç]onnet|fillette|petite? (?:gar[cç]on|fille)",
+            _ar("طفل", "طفلة", "دري", "درية"),
+            r"derri|deri|drari",
+        ),
+        "adult": _words(
+            r"adult|grown ?up|man|woman|teenager|adulte|homme|(?<!ma )femme|dame|monsieur|ado(?:lescente?)?|grande personne",
+            _ar("بالغ", "رجل", "امراة", "كبير", "كبيرة", "راجل", "مراة"),
+            r"kbir|kbira|rajel|mra",
+        ),
+    },
     "compression_type": {
         "infant": _words(
             r"baby|babies|infant|newborn|b[eé]b[eé]|nourrisson|nouveau n[eé]e?",
@@ -254,7 +273,7 @@ def bleeding_controlled(text: str) -> bool | None:
 
 # "I think he is breathing": a good sign that the user is not sure of is not a good sign.
 _HEDGED = _words(
-    r"je crois|je pense|j'ai l'impression|on dirait|il (?:me )?semble|peut [eê]tre|pas s[uû]re?|s[uû]rement|jsp|je sais pas",
+    r"je crois|je pense|j'ai l'impression|on dirait|il (?:me )?semble|peut [eê]tre|pas s[uû]re?|s[uû]rement|(?:jsp|je sais pas)(?! (?:trop |plus )?(?:quoi|comment|que) f)",
     r"i think|maybe|perhaps|seems?|looks like|not sure|i guess|probably|might",
     r"ربما|اعتقد|اظن|يمكن|يبدو|كنظن|كيبان|yemken|yimken|kan?den|kayban|bant",
 )
@@ -311,6 +330,28 @@ def bad_signs(text: str) -> dict[str, str]:
         if _NOT_BREATHING.search(said) or _CHEST_STILL.search(said):
             found["breathing"] = "abnormal"
     return found
+
+
+_BLEEDS = _words(
+    r"saign\w*|h[eé]morragies?|(?:du |de |le |mon |son )?sang (?:partout|qui|coule|gicle|sort)|perd\w* (?:beaucoup de |du |trop de )?sang|pisse le sang",
+    r"bleed\w*|bled|blood (?:everywhere|is|coming|gushing|pouring|won't)|(?:losing|lots of) blood",
+    r"\S*(?:نزيف|ينزف|تنزف|انزف|كننزف)|\S*(?:سيل|خارج)\S* (?:مني |منو |منها |ليا )?(?:ال)?دم|(?:ال)?دم (?:\w+ )?\S*(?:سيل|خارج)\S*",
+    r"(?:kay|kat|kan)?nzef|dem (?:\w+ )?(?:kaysil|khar[jg]\w*)|kaysil \w*d+em",
+)
+_NO_BLEEDING = _words(
+    r"(?:saigne\w*|sang|h[eé]morragie) (?:pas|plus|jamais)|(?:pas|plus|aucun|sans) (?:de |d'|du )?(?:saignement|sang|h[eé]morragie)|(?:s'est|est) arr[eê]t[eé]\w*|arr[eê]t[eé]\w* de saigner|saignait",
+    r"(?:not|n't|no|never|without|stopped) (?:\w+ )?(?:bleed\w*|blood)|bleeding (?:has |is )?(?:stopped|gone)|bled",
+    r"(?:لا|لم|ليس|بلا|ما) (?:\S+ )?\S*(?:نزيف|ينزف|تنزف|دم)|توقف|حبس",
+)
+
+
+def says_bleeding(text: str) -> bool:
+    """A bleeding stated in plain words: "I can't stop my bleeding"."""
+    return any(
+        _BLEEDS.search(said) and not _NO_BLEEDING.search(said) and not _UNFINISHED.search(clause)
+        for clause in _CLAUSES.split(text)
+        if (said := normalize_for_matching(clause))
+    )
 
 
 def unsure_signs(text: str) -> frozenset[str]:

@@ -49,6 +49,8 @@ class SituationEvent(StrEnum):
     BLEEDING = "bleeding"
     RESPONSIVE = "responsive"
     BREATHING_NORMALLY = "breathing_normally"
+    BLEEDING_AGAIN = "bleeding_again"  # once it had stopped
+    FEELS_WORSE = "feels_worse"  # said by the hurt person: they cannot report that they passed out
     HELP_ARRIVED = "help_arrived"
 
 
@@ -89,12 +91,29 @@ class Change:
     changed: frozenset[str] = field(default_factory=frozenset)
 
 
-def available_events(protocol: str) -> tuple[SituationEvent, ...]:
-    return (*_EVENTS[protocol], SituationEvent.HELP_ARRIVED)
+# Steps where the bleeding had stopped.
+_BLEEDING_STOPPED = frozenset({"pressure_dressing", "watch"})
+
+
+def available_events(
+    protocol: str, step: str | None = None, *, to_victim: bool = False
+) -> tuple[SituationEvent, ...]:
+    """Only what can happen now, to this person."""
+    again = protocol == _BLEEDING and (step is None or step in _BLEEDING_STOPPED)
+    return (
+        *((SituationEvent.BLEEDING_AGAIN,) if again else ()),
+        *((SituationEvent.FEELS_WORSE,) if to_victim else _EVENTS[protocol]),
+        SituationEvent.HELP_ARRIVED,
+    )
 
 
 def adapt_to_event(protocol: str, observations: Mapping[str, str], event: SituationEvent) -> Change:
     """A tap always counts as news, even if the message had already said it."""
+    if event is SituationEvent.BLEEDING_AGAIN:
+        # PSC 02FT02: a bandage that is not enough is completed by pressing by hand again.
+        return Change(dict(observations), target=f"{_BLEEDING}/keep_pressing")
+    if event is SituationEvent.FEELS_WORSE:
+        return Change(dict(observations), worsened=True)
     reported = _REPORTED[event]
     before = {k: "unknown" if k in reported else v for k, v in observations.items()}
     return adapt_to_report(protocol, before, reported)

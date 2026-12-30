@@ -68,7 +68,7 @@ function partsOf(response: GuidanceResponse, language: InterfaceLanguage): Part[
   const { prompt } = response;
   const step = newStepOf(response);
   const message = messageOf(response);
-  const parts: Part[] = message ? [{ text: message, language }] : [];
+  const parts: Part[] = [response.lead, message].flatMap((text) => (text ? [{ text, language }] : []));
   if (response.reply) {
     const { lines, reminder } = response.reply;
     parts.push(...lines.map((line) => ({ text: lineOf(line).text, language })));

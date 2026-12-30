@@ -7,6 +7,7 @@ can afford to be strict.
 * numbers, with what they count ("30 compressions"), must be in the source;
 * medical concepts (body parts, gestures, objects, substances) must be in the source;
 * what the source forbids stays forbidden, what it asks for is not forbidden;
+* order, position, limits and manner are those of the source (``reply_meaning.py``);
 * no medicine, diagnosis, promise, or decision to stop;
 * when the age is not known, instructions for one age name it.
 """
@@ -18,6 +19,16 @@ from collections.abc import Iterable, Sequence
 
 from app.domain.emergencies.enums import ResponseLanguage
 from app.domain.protocols.knowledge import Line, ages_in
+from app.guardrails.reply_meaning import (
+    ends_in,
+    exception_in,
+    half_said,
+    limits_in,
+    manners_in,
+    opposable_in,
+    positions_in,
+    wrong_order,
+)
 from app.nlp.extraction import normalize_for_matching
 
 MAX_SENTENCES = 6
@@ -26,7 +37,8 @@ MAX_CHARS = 700
 
 def _p(*patterns: str) -> re.Pattern[str]:
     # Arabic nouns take prefixes (و, ب, ل, ال...) and suffixes: only their start is free.
-    return re.compile(r"(?<!\w)(?:" + "|".join(patterns) + r")(?!\w)", re.IGNORECASE)
+    # The normalised text has no "ى": it is written "ي".
+    return re.compile(r"(?<!\w)(?:" + "|".join(patterns).replace("ى", "ي") + r")(?!\w)", re.IGNORECASE)
 
 
 def _ar(*stems: str) -> str:
@@ -71,13 +83,13 @@ CONCEPTS: dict[str, re.Pattern[str]] = {
     "glove": _p(r"gants?", r"gloves?", _ar("قفاز", "گوان", "ليگات")),
     "cloth": _p(r"tissus?|torchons?|mouchoirs?|linges?|compresses?|t ?shirts?|ceintures?", r"cloths?|towels?|tissues?|fabric|t ?shirts?|belts?|gauze", _ar("قماش", "منديل", "حزام")),
     "clothes": _p(r"v[eê]tements?|habits?", r"cloth(?:es|ing)", _ar("ملابس", "ثياب", "حوايج")),
-    "lay": _p(r"allong\w*|couch\w*", r"lay|lie|lying|flat", _ar("مدد", "استلق", "نعس")),
+    "lay": _p(r"allong\w*|couch\w*", r"lay|lie|lying|flat", _ar("مدد", "تمدد", "يمدد", "استلق", "نعس")),
     "sit": _p(r"assis\w*|asse\w+", r"sit|sitting|seated", _ar("اجلس", "جالس", "گلس")),
     "stand": _p(r"debout", r"stand\w*|upright", _ar("واقف")),
     "turn": _p(r"tourne\w*|retourn\w*|sur le c[oô]t[eé]|lat[eé]rale", r"turn\w*|roll\w*|on (?:their|his|her|the) side", _ar("اقلب", "يقلب", "تقلب", "جنب", "لف")),
     "tilt": _p(r"bascul\w*|pench\w*|inclin\w*", r"tilt\w*|lean\w*", _ar("امل", "ميل", "اماله", "امالة")),
     "forward": _p(r"en avant|vers l'avant", r"forwards?", r"للامام|الى الامام|لقدام|القدام"),
-    "backward": _p(r"en arri[eè]re|vers l'arri[eè]re", r"backwards?|tilt\w* (?:the |their |his |her )?head back|head back", r"للخلف|الى الخلف|للوراء|الى الوراء|لور|اللور"),
+    "backward": _p(r"en arri[eè]re|vers l'arri[eè]re", r"backwards?|(?:tilt|lean)\w* (?:(?:the|their|his|her) head )?back|head (?:\w+ )?back", r"للخلف|الى الخلف|للوراء|الى الوراء|لور|اللور"),
     "push": _p(r"massages?|compressions?|appu(?:ie|y)\w*|enfonc\w*|pression|comprim\w*", r"massage|compressions?|push\w*|press\w*|thrusts?|squeeze", _ar("تدليك", "ضغط", "اضغط", "تضغط")),
     "above": _p(r"au dessus|au-dessus", r"above|over", r"فوق"),
     "below": _p(r"au dessous|au-dessous|en dessous|sous", r"below|under|underneath|beneath", r"تحت|اسفل"),
@@ -112,20 +124,27 @@ FORBIDDEN: dict[str, re.Pattern[str]] = {
     "other_help": _p(r"https?\w*|www|samu 15|docteur je suis|je suis (?:m[eé]decin|docteur)|i am a doctor"),
 }
 
+_CONDITIONAL = _p(r"si|s'\w+|sauf", r"if|unless|except", r"[وف]?اذا|ان")
 _DIRECTIONS = frozenset({"above", "below", "forward", "backward"})
 
 _STOP = _p(r"arr[eê]te\w*|cesse\w*|stopp\w*", r"stop\w*|cease", _ar("توقف", "اوقف", "حبس", "تحبس", "توقفوا"))
 # A negation of the action, not of the situation ("if you have no gloves").
 _NEGATION = re.compile(
-    r"(?<!\w)(?:ne|n'\w+|jamais|pas|[eé]vite\w*|never|not|\w+n't|avoid|لا|لم|تجنب|ما ?\w+ش|ماشي)(?!\w)"
+    r"(?<!\w)(?:ne|n'\w+|jamais|pas|[eé]vite\w*|never|not|\w+n't|avoid|[وف]لا(?= ت)|عمرك|لا|لم|تجنب|ما ?\w+ش|ماشي)(?!\w)"
 )
 # A prohibition, not a remark ("if you cannot", "so as not to"). "ابدا" is left out: without its
 # marks, "never" is written like "start".
 _STRONG = re.compile(
-    r"(?<!\w)(?:jamais|never|don't|do not|ne (?!pouvez|voyez|savez|etes)\w+ez pas|n'(?!avez|etes)\w+ez pas"
-    r"|(?<!حتى )لا ت\w+|(?<!حتى )(?<!باش )ما ت\w+ش|عمرك ما)(?!\w)"
+    r"(?<!\w)(?:jamais|never|(?<!you )don't|(?<!you )do not|ne (?!pouvez|voyez|savez|etes)\w+ez pas|n'(?!avez|etes)\w+ez pas"
+    r"|(?<!حتي )لا ت\w+|(?<!حتي )(?<!باش )ما ت\w+ش|عمرك ما)(?!\w)"
 )
-_CLAUSE = re.compile(r"[.;:!?؟\n،,]| mais | but | لكن | ولكن ")
+_WITHOUT = re.compile(r"(?<!\w)(?:sans|without|دون|بدون|بلا)(?!\w)")
+# "Without" and "if" start a clause of their own: "press without letting go" asks to press.
+_CLAUSE = re.compile(
+    r"[.;:!?؟\n،,]| mais | but | لكن | ولكن | et (?=\w+ez\b)|(?<=\s)(?=(?:sans|without|دون|بدون|بلا|si|if|إذا)\s)",
+    re.IGNORECASE,
+)
+_NONSTOP = _p(r"sans (?:arr[eê]t|(?:s'|vous )arr[eê]ter)", r"without stopping|non ?stop", r"دون توقف")
 
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 _NUMBER_WORDS = {
@@ -212,11 +231,12 @@ def _polarity(texts: Iterable[str]) -> tuple[set[str], set[str]]:
     for text in texts:
         for clause in _CLAUSE.split(text):
             said = _clean(clause)
-            (negative if _NEGATION.search(said) else positive).update(concepts_in(clause))
+            found = concepts_in(clause) | opposable_in(clause)
+            (negative if _NEGATION.search(said) or _WITHOUT.search(said) else positive).update(found)
     return negative, positive
 
 
-def _wrong_language(text: str, language: ResponseLanguage) -> bool:
+def wrong_language(text: str, language: ResponseLanguage) -> bool:
     arabic = len(re.findall(r"[\u0600-\u06ff]", text))
     latin = len(re.findall(r"[A-Za-zÀ-ÿ]", text))
     if language in {ResponseLanguage.AR, ResponseLanguage.DARIJA}:
@@ -233,56 +253,107 @@ def reply_error(
     cited: Sequence[Line],
     language: ResponseLanguage,
     *,
-    age_known: bool,
+    age: str | None = None,
 ) -> str | None:
-    """Why the reply must not be shown, or ``None``. ``cited``: validated lines it relies on."""
+    """Why the reply must not be shown, or ``None``.
+
+    ``cited``: validated lines it relies on. ``age``: age of the victim, when it is known.
+    """
     reply = " ".join(sentences).strip()
     if not reply or not cited:
         return "empty"
     if len(sentences) > MAX_SENTENCES or len(reply) > MAX_CHARS:
         return "too_long"
-    if _wrong_language(reply, language):
+    if wrong_language(reply, language):
         return "language"
     if found := forbidden_in(reply):
         return found
     source = [line.text for line in cited]
-    if _drops_a_warning(reply, source):
+    same_language = not wrong_language(" ".join(source), language)
+    if _drops_a_warning(sentences, source):
         return "dropped_warning"
-    source_no, source_yes = _polarity(source)
-    reply_no, reply_yes = _polarity(sentences)
-    if reply_no & (source_yes - source_no) or reply_yes & (source_no - source_yes):
-        return "polarity"
+    if _drops_an_exception(reply, source, same_language):
+        return "dropped_exception"
 
     # "Adult: 30 compressions. Child: 15": what follows an age is about that age.
     ages: frozenset[str] = frozenset()
+    groups: dict[str | None, list[str]] = {}
     for sentence in sentences:
         ages = ages_in(sentence) or ages
-        for age in ages or [None]:
-            lines = [line for line in cited if not line.ages or age is None or age in line.ages]
-            if error := _sentence_error(sentence, lines, language):
+        for concerned in ages or [age]:
+            groups.setdefault(concerned, []).append(sentence)
+    for concerned, said in groups.items():
+        lines = [x for x in cited if not x.ages or concerned is None or concerned in x.ages]
+        texts = [line.text for line in lines]
+        source_no, source_yes = _polarity(texts)
+        reply_no, reply_yes = _polarity(said)
+        if reply_no & (source_yes - source_no) or reply_yes & (source_no - source_yes):
+            return "polarity"
+        for sentence in said:
+            if error := _sentence_error(sentence, lines, same_language):
                 return error
-    if not age_known:
-        concerned = frozenset().union(*(line.ages for line in cited))
-        if not concerned <= ages_in(reply):
-            return "age"
-    return None
+        if wrong_order(said, texts, CONCEPTS):
+            return "order"
+        if half_said(" ".join(said), texts):
+            return "incomplete"
+    return "age" if _forgets_an_age(reply, cited, age) else None
 
 
-def _drops_a_warning(reply: str, source: Iterable[str]) -> bool:
-    if _NEGATION.search(_clean(reply)):
-        return False
-    units = {unit for _, unit in _numbers(reply)}
-    for text in source:
-        for clause in _CLAUSE.split(text):
-            if _STRONG.search(_clean(clause)):
-                limits = {unit for _, unit in _numbers(clause)}
-                # "Never more than 6 cm" only matters to a reply that gives a depth.
-                if not limits or limits & units:
-                    return True
+def _forgets_an_age(reply: str, cited: Iterable[Line], age: str | None) -> bool:
+    named = ages_in(reply)
+    for line in cited:
+        # "Tilt the head back (for a baby, keep it straight)"
+        aside = frozenset().union(*(ages_in(part) for part in re.findall(r"\(([^)]*)\)", line.text)))
+        if age is None and not (line.ages | aside) <= named:
+            return True
+        if age in aside and age not in named:
+            return True
     return False
 
 
-def _sentence_error(sentence: str, lines: Sequence[Line], language: ResponseLanguage) -> str | None:
+def _drops_a_warning(sentences: Sequence[str], source: Iterable[str]) -> bool:
+    """A "never" of the source must still be said, about the same thing."""
+    refused: set[str] = set()
+    for clause in (c for s in sentences for c in _CLAUSE.split(s)):
+        said = _clean(clause)
+        if _NEGATION.search(said) or _WITHOUT.search(said):
+            refused |= concepts_in(clause) | opposable_in(clause) | {""}
+    reply = " ".join(sentences)
+    units = {unit for _, unit in _numbers(reply)}
+    for clause in (c for text in source for c in _CLAUSE.split(text)):
+        if not _STRONG.search(_clean(clause)):
+            continue
+        limits = {unit for _, unit in _numbers(clause)}
+        if limits:
+            # "Never more than 6 cm" only matters to a reply that gives a depth.
+            if limits & units and not limits_in(clause) <= limits_in(reply):
+                return True
+        elif not refused & ((concepts_in(clause) | opposable_in(clause)) or {""}):
+            return True
+    return False
+
+
+def _drops_an_exception(reply: str, source: Iterable[str], same_language: bool) -> bool:
+    """ "Unless they stick to the skin" must still be said."""
+    source = list(source)
+    said, named = _stems(reply), concepts_in(reply)
+    for text in source:
+        if (found := exception_in(text)) is None:
+            continue
+        instruction, exception = found
+        others = " ".join(other for other in source if other is not text)
+        # Only when the reply uses this instruction, not another of the cited lines.
+        if same_language:
+            if said & (_stems(instruction) - _stems(others)) and not said & _stems(exception):
+                return True
+            continue
+        used = named & (concepts_in(instruction) - concepts_in(others))
+        if used and not _CONDITIONAL.search(_clean(reply)):
+            return True
+    return False
+
+
+def _sentence_error(sentence: str, lines: Sequence[Line], same_language: bool) -> str | None:
     source = [line.text for line in lines]
     said = _clean(sentence)
     pairs = {pair for text in source for pair in _numbers(text)}
@@ -292,27 +363,44 @@ def _sentence_error(sentence: str, lines: Sequence[Line], language: ResponseLang
         units = {u for v, u in pairs if v == value}
         if not units or value in _FOREIGN_NUMBERS:
             return "number"
-        if unit and unit not in units and units != {None}:
+        rate = unit == "push" and value >= 100 and units <= {"minute", None}  # "100 to 120 a minute"
+        if unit and unit not in units and units != {None} and not rate:
             return "number_unit"
 
     per_line = [_source_concepts(text) for text in source]
     if concepts_in(sentence) - _DIRECTIONS - frozenset().union(*per_line):
         return "new_concept"
+    if manners_in(sentence) - frozenset().union(*(manners_in(text) for text in source)):
+        return "manner"
+    clauses = [concepts_in(clause) for text in source for clause in _CLAUSE.split(text)]
+    placed = [known | positions_in(text) for known, text in zip(per_line, source, strict=True)]
     # "Head back" and "body forward" must not become "head forward".
     for clause in _CLAUSE.split(sentence):
-        found = concepts_in(clause)
-        if found & _DIRECTIONS and not any(found <= known for known in per_line):
+        found, where = concepts_in(clause), positions_in(clause)
+        if (where or found & _DIRECTIONS) and not any(found | where <= known for known in placed):
+            return "direction"
+        # Which way to lean: said about the same move, not elsewhere in the line.
+        leaning = found & (_DIRECTIONS | {"tilt"})
+        if "tilt" in found and not any(leaning <= known for known in clauses):
             return "direction"
     # When to stop is a decision: only what one line says about it.
-    if _STOP.search(said):
-        stops = [known for text, known in zip(source, per_line, strict=True) if _STOP.search(_clean(text))]
+    if _STOP.search(_NONSTOP.sub(" ", said)):
+        stops = [
+            known
+            for text, known in zip(source, per_line, strict=True)
+            if _STOP.search(_NONSTOP.sub(" ", _clean(text)))
+        ]
         found = concepts_in(sentence)
         if not any(found <= known and (found or not known) for known in stops):
             return "stop"
-    if not _wrong_language(" ".join(source), language):
+    if same_language:
         stems, known_stems = _stems(sentence), _stems(" ".join(source))
         if len(stems) > 2 and len(stems & known_stems) < _MIN_SUPPORT * len(stems):
             return "unsupported"
+        for end in ends_in(sentence):  # "until": as good as "when to stop"
+            stems = _stems(end)
+            if 2 * len(stems & known_stems) < len(stems):
+                return "stop"
     return None
 
 

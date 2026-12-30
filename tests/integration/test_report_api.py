@@ -142,9 +142,9 @@ def test_a_new_situation_does_not_erase_the_previous_report(chat):
     chat.say(BLEEDING_TEXT)
     chat.post(event="help_arrived")
     first = chat.body["case"]
-    chat.say("merci beaucoup", model_output(emergency_type="out_of_scope"))
+    chat.say("j'ai un examen demain", model_output(emergency_type="out_of_scope"))
     assert chat.body["case"] == first + 1
-    assert [m["text"] for m in report(chat)["messages"]] == ["merci beaucoup"]
+    assert [m["text"] for m in report(chat)["messages"]] == ["j'ai un examen demain"]
     old = report(chat, case=first)
     assert [m["text"] for m in old["messages"]] == [BLEEDING_TEXT]
     assert old["observations"][2]["value"] == "present"

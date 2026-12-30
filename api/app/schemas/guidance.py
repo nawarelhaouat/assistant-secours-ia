@@ -15,13 +15,16 @@ from app.domain.emergencies.enums import (
     ValidationWarning,
 )
 from app.domain.protocols.adaptation import SituationEvent, available_events
+from app.domain.protocols.knowledge import for_age
 from app.domain.protocols.library import ProtocolLibrary
 from app.domain.protocols.questions import Texts
+from app.guardrails.conversation_texts import SELF_EVENT_LABELS
 from app.guardrails.fallback import content_language
 from app.guardrails.guidance import EVENT_LABELS, NOTICES, REMINDERS, Notice, Reminder
 from app.orchestration.assistance import ProtocolStatus
 from app.orchestration.guidance import current_prompt
-from app.orchestration.state import GuidanceState, Phase
+from app.orchestration.policy import known_age
+from app.orchestration.state import GuidanceState, Phase, user_is_victim
 from app.schemas.responses import (
     DISCLAIMERS,
     PROTOCOL_NOTICES,
@@ -54,6 +57,7 @@ class SourceSection(BaseModel):
 class TechniqueResponse(BaseModel):
     title: str
     instructions: list[str]
+    open: bool = Field(description="True: this gesture depends on the age, it is shown unfolded.")
 
 
 class QuotedSection(BaseModel):
@@ -72,6 +76,13 @@ class StepResponse(BaseModel):
     source: SourceSection
     quotes: list[QuotedSection] = Field(description="What the instructions were written from.")
     is_final: bool
+    show: bool = Field(
+        description="False: this step is already on screen, and nothing asks to read it again."
+    )
+
+
+# The step is written again although it has not changed: the user asks for it, or must go back to it.
+_SHOWN_AGAIN = frozenset({Notice.HOW, Notice.NOW, Notice.WORSENED})
 
 
 class EventResponse(BaseModel):
@@ -108,6 +119,10 @@ class GuidanceResponse(BaseModel):
     changed_from: EmergencyType | None = Field(description="Protocol left because the situation changed.")
     notice: Notice
     user_message: str = Field(description="Predefined application message.")
+    lead: str | None = Field(
+        description="First words, a reaction to what the user wrote: by the LLM (checked) or by the team. "
+        "Never the advice."
+    )
     reply: ReplyResponse | None = Field(description="Answer to the question asked in the message.")
     step: StepResponse | None
     prompt: PromptResponse | None
@@ -141,6 +156,7 @@ class GuidanceResponse(BaseModel):
         guided = state["phase"] == Phase.GUIDANCE
         prompt = current_prompt(state, library)
         fiche = state["fiche"]
+        to_victim = user_is_victim(state)
         return cls(
             request_id=request_id,
             session_id=session_id,
@@ -151,6 +167,7 @@ class GuidanceResponse(BaseModel):
             changed_from=EmergencyType(state["changed_from"]) if state["changed_from"] else None,
             notice=notice,
             user_message=NOTICES[notice][lang],
+            lead=state["lead"],
             reply=_reply(state["reply"], lang) if state["reply"] else None,
             step=_step(state, library, lang) if guided else None,
             prompt=PromptResponse(
@@ -161,8 +178,10 @@ class GuidanceResponse(BaseModel):
             if prompt
             else None,
             events=[
-                EventResponse(id=e, label=EVENT_LABELS[e][lang])
-                for e in available_events(state["protocol"] or "")
+                EventResponse(
+                    id=e, label=((SELF_EVENT_LABELS.get(e) if to_victim else None) or EVENT_LABELS[e])[lang]
+                )
+                for e in available_events(state["protocol"] or "", state["step"], to_victim=to_victim)
             ]
             if guided
             else [],
@@ -210,6 +229,7 @@ def _step(state: GuidanceState, library: ProtocolLibrary, lang: ResponseLanguage
     assert protocol is not None  # noqa: S101 - guidance phase always has a protocol
     step = library.step(protocol.category.value, state["step"] or "")
     title = protocol.source_title
+    to_victim = user_is_victim(state)
     source = SourceSection(
         source_title=title,
         section_code=protocol.section_code,
@@ -217,14 +237,20 @@ def _step(state: GuidanceState, library: ProtocolLibrary, lang: ResponseLanguage
         page_start=protocol.page_start,
         page_end=protocol.page_end,
     )
+    age = known_age(state["facts"])
+    instructions, _ = for_age(step.words(to_victim=to_victim).get(lang, ()), age)
+    techniques: list[TechniqueResponse] = []
+    for technique in step.techniques:
+        name, texts = technique.words(to_victim=to_victim)
+        lines, depends = for_age(texts[lang], age)
+        first = depends and not any(t.open for t in techniques)
+        techniques.append(TechniqueResponse(title=name[lang], instructions=lines, open=first))
     return StepResponse(
         id=f"{protocol.category.value}/{step.id}",
         number=state["step_count"],
         title=step.title[lang],
-        instructions=list(step.text.get(lang, ())),
-        techniques=[
-            TechniqueResponse(title=t.title[lang], instructions=list(t.text[lang])) for t in step.techniques
-        ],
+        instructions=instructions,
+        techniques=techniques,
         source=source,
         quotes=[
             QuotedSection(source=source, lines=list(step.instructions)),
@@ -241,6 +267,10 @@ def _step(state: GuidanceState, library: ProtocolLibrary, lang: ResponseLanguage
         if step.instructions
         else [],
         is_final=step.is_final,
+        show=state["target"] is not None
+        or state["victim_news"]
+        or FactName.AGE_GROUP in state["fresh_facts"]  # the text is no longer the same
+        or state["notice"] in _SHOWN_AGAIN,
     )
 
 

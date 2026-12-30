@@ -133,7 +133,7 @@ def test_done_in_words(chat):
     assert (chat.step, body["notice"]) == ("external_bleeding/pressure_dressing", "reassure")
     chat.say("ok I did it, what now?", NOTHING)
     assert chat.step == "external_bleeding/watch"
-    assert chat.say("thank you", NOTHING)["notice"] == "keep_going"
+    assert chat.say("thank you", NOTHING)["notice"] == "thanks"
 
 
 ARREST_TEXT = "Mon père ne répond plus et ne respire pas"
@@ -183,7 +183,7 @@ def test_reported_conversation_of_the_choking_child(chat):
     again = chat.say("vite", output, response_language="fr")["prompt"]
     assert again["question"] == "Touchez son épaule : est-ce qu'elle bouge ou vous regarde ?"
     chat.answer("yes")
-    assert chat.step == "choking/back_slaps"
+    assert chat.step == "choking/age"
 
 
 def test_going_on_to_cpr_is_not_a_change_of_the_person(chat):
@@ -347,5 +347,5 @@ def test_a_tourniquet_needs_a_known_limb(chat):
 def test_keywords_still_work_without_the_llm(chat):
     chat.say("My friend is bleeding a lot from his arm, he is conscious", ARM)
     chat.client.fake.error = InferenceTimeoutError("slow")
-    body = chat.say("hello?")
+    body = chat.say("what is that thing?")
     assert (chat.step, body["notice"]) == ("external_bleeding/compress", "analysis_failed")

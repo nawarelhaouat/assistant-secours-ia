@@ -1,0 +1,82 @@
+# The same steps when the user is the one who feels unwell: "you", never "the person".
+# Written by the team from the quotes of data/suspected_stroke.yaml. NOT YET REVIEWED by a qualified person.
+rest:
+  fr:
+    - "Allongez-vous confortablement, tout de suite."
+    - "Si vous respirez mal, asseyez-vous. Sinon, prenez la position où vous vous sentez le mieux."
+  en:
+    - "Lie down comfortably, right away."
+    - "If you have trouble breathing, sit up. Otherwise, get into the position that feels best."
+  ar:
+    - "استلقِ بشكل مريح فوراً."
+    - "إذا كنت تتنفس بصعوبة، فاجلس. وإلا فاتخذ الوضعية التي تريحك أكثر."
+  darija:
+    - "تكّا مرتاح، دابا."
+    - "إلا كنتي كتتنفس بصعوبة، گلس. إلا لا، دير الوضعية اللي كترتاح فيها."
+observe:
+  fr:
+    - "Avez-vous un de ces signes, même s'il n'a duré qu'un instant ?"
+    - "- un bras faible ou paralysé, ou le visage déformé ;"
+    - "- du mal à parler ou à comprendre ;"
+    - "- la vue perdue d'un œil ou des deux ;"
+    - "- un mal de tête très fort et inhabituel ;"
+    - "- une perte d'équilibre, du mal à marcher ou une chute sans raison ;"
+    - "- une douleur à la poitrine ou très forte au ventre, du mal à respirer, de la fièvre (plus de 37,8 °C), beaucoup de sueur ou une fatigue intense."
+    - "Préparez aussi ce que les secours vont vous demander : votre âge, depuis combien de temps ça dure, si c'est déjà arrivé, votre santé en ce moment et vos médicaments."
+  en:
+    - "Do you have any of these signs, even if it only lasted a moment?"
+    - "- a weak or paralysed arm, or a face that looks twisted;"
+    - "- trouble speaking or understanding;"
+    - "- loss of sight in one or both eyes;"
+    - "- a very bad, unusual headache;"
+    - "- loss of balance, trouble walking or an unexplained fall;"
+    - "- chest pain or severe belly pain, trouble breathing, fever (over 37.8 °C), heavy sweating or extreme tiredness."
+    - "Also have ready what the emergency team will ask you: your age, how long it has lasted, if it has happened before, your current health and your medicines."
+  ar:
+    - "هل لديك إحدى هذه العلامات، حتى لو استمرت لحظة فقط؟"
+    - "- ضعف أو شلل في الذراع، أو تشوه في الوجه؛"
+    - "- صعوبة في الكلام أو الفهم؛"
+    - "- فقدان البصر في عين واحدة أو في العينين؛"
+    - "- صداع شديد جداً وغير معتاد؛"
+    - "- فقدان التوازن أو صعوبة في المشي أو سقوط بلا سبب؛"
+    - "- ألم في الصدر أو ألم شديد في البطن، أو صعوبة في التنفس، أو حمى (أكثر من 37,8 °C)، أو تعرق كثير أو تعب شديد."
+    - "حضّر أيضاً ما سيسألك عنه الإسعاف: عمرك، ومنذ متى بدأ ذلك، وهل حدث من قبل، وحالتك الصحية حالياً وأدويتك."
+  darija:
+    - "واش عندك شي وحدة من هاد العلامات، واخا دامت غير شوية؟"
+    - "- ذراع عيان ولا مشلول، ولا الوجه معوّج؛"
+    - "- صعوبة فالهضرة ولا فالفهامة؛"
+    - "- ما بقيتيش كتشوف بعين وحدة ولا بجوج؛"
+    - "- حريق ديال الراس قوي بزاف وماشي عادي؛"
+    - "- فقدان التوازن، صعوبة فالمشي ولا طيحة بلا سبب؛"
+    - "- حريق فالصدر ولا حريق قوي فالكرش، صعوبة فالتنفس، سخانة (كثر من 37,8 °C)، عرق بزاف ولا عيا كبير."
+    - "وجّد حتى شنو غادي يسوّلك الإسعاف: العمر ديالك، من إمتى بدا هادشي، واش وقع ليك من قبل، صحتك دابا والدوا اللي كتاخد."
+call:
+  fr:
+    - "Si vous avez un de ces signes, ou un doute, appelez le 141 ou le 15."
+    - "Dites-leur exactement ce que vous ressentez, et suivez leurs consignes."
+  en:
+    - "If you have any of these signs, or you're not sure, call 141 or 15."
+    - "Tell them exactly what you feel, and do what they tell you."
+  ar:
+    - "إذا كانت لديك إحدى هذه العلامات، أو كان لديك شك، فاتصل بالرقم 141 أو 15."
+    - "أخبرهم بالضبط بما تشعر به، واتبع تعليماتهم."
+  darija:
+    - "إلا كانت عندك شي وحدة من هاد العلامات، ولا عندك الشك، عيّط لـ141 ولا 15."
+    - "قول ليهم بالضبط شنو كتحس، ودير اللي يقولو ليك."
+watch:
+  fr:
+    - "Restez au repos, à l'abri de la chaleur, du froid et de la pluie."
+    - "Si vous pouvez, ne restez pas seul : demandez à quelqu'un de venir près de vous."
+    - "Si vous vous sentez plus mal, rappelez le 141 ou le 15."
+  en:
+    - "Rest, away from heat, cold and rain."
+    - "If you can, don't stay alone: ask someone to come and be with you."
+    - "If you feel worse, call 141 or 15 again."
+  ar:
+    - "ابقَ مرتاحاً، بعيداً عن الحر والبرد والمطر."
+    - "إن أمكن، لا تبقَ وحدك: اطلب من أحد أن يأتي إلى جانبك."
+    - "إذا ساءت حالتك، فاتصل مجدداً بالرقم 141 أو 15."
+  darija:
+    - "بقا مرتاح، بعيد على السخونية والبرد والشتا."
+    - "إلا قدرتي، ما تبقاش بوحدك: قول لشي واحد يجي حداك."
+    - "إلا تزاد عليك الحال، عاود عيّط لـ141 ولا 15."

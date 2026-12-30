@@ -16,34 +16,34 @@ encourage_cough:
 back_slaps:
   fr:
     - "Donnez 1 à 5 claques fortes dans le dos, entre les omoplates."
-    - "Laissez la personne comme elle est, debout ou assise."
+    - "Adulte ou grand enfant : laissez la personne comme elle est, debout ou assise."
   en:
     - "Give 1 to 5 firm slaps on the back, between the shoulder blades."
-    - "Leave the person as they are, standing or sitting."
+    - "Adult or older child: leave the person as they are, standing or sitting."
   ar:
     - "أعطِ من 1 إلى 5 ضربات قوية على الظهر، بين لوحي الكتف."
-    - "اترك الشخص كما هو، واقفاً أو جالساً."
+    - "البالغ أو الطفل الكبير: اترك الشخص كما هو، واقفاً أو جالساً."
   darija:
     - "عطيه من 1 حتى 5 ضربات قويين فالظهر، بين الكتاف."
-    - "خلّي الشخص كيف ما هو، واقف ولا گالس."
+    - "الكبير ولا الدري الكبير: خلّي الشخص كيف ما هو، واقف ولا گالس."
   how:
     - title: {fr: "Donner les claques", en: "How to give the slaps", ar: "كيف تعطي الضربات", darija: "كيفاش تعطي الضربات"}
       fr:
         - "Adulte ou grand enfant : mettez-vous sur le côté, un peu en arrière. Soutenez sa poitrine d'une main, penchez-le en avant et frappez avec le talon de l'autre main ouverte."
-        - "Petit enfant : asseyez-vous, couchez-le sur votre cuisse, visage vers le bas, et frappez de la même façon."
-        - "Bébé : couchez-le à califourchon sur votre avant-bras, visage vers le sol, la tête plus basse que la poitrine. Tenez sa tête avec vos doigts de chaque côté de la bouche et frappez de la même façon."
+        - "Petit enfant : asseyez-vous, couchez-le sur votre cuisse, visage vers le bas, et frappez entre les omoplates avec le talon de la main ouverte."
+        - "Bébé : couchez-le à califourchon sur votre avant-bras, visage vers le sol, la tête plus basse que la poitrine. Tenez sa tête avec vos doigts de chaque côté de la bouche et frappez entre les omoplates avec le talon de l'autre main ouverte."
       en:
         - "Adult or older child: stand to the side and slightly behind. Support their chest with one hand, lean them forward and hit with the heel of your other, open hand."
-        - "Small child: sit down, lay them face down across your thigh and hit the same way."
-        - "Baby: lay them face down along your forearm, legs either side, with the head lower than the chest. Hold the head with your fingers on each side of the mouth and hit the same way."
+        - "Small child: sit down, lay them face down across your thigh and hit between the shoulder blades with the heel of your open hand."
+        - "Baby: lay them face down along your forearm, legs either side, with the head lower than the chest. Hold the head with your fingers on each side of the mouth and hit between the shoulder blades with the heel of your other, open hand."
       ar:
         - "البالغ أو الطفل الكبير: قف على جانبه وإلى الخلف قليلاً. اسند صدره بيد وأمِله إلى الأمام واضرب بكعب يدك الأخرى المفتوحة."
-        - "الطفل الصغير: اجلس وضعه على فخذك ووجهه إلى الأسفل واضرب بالطريقة نفسها."
-        - "الرضيع: ضعه على ساعدك وساقاه على الجانبين ووجهه نحو الأرض، ورأسه أخفض من صدره. ثبّت رأسه بأصابعك على جانبي الفم واضرب بالطريقة نفسها."
+        - "الطفل الصغير: اجلس وضعه على فخذك ووجهه إلى الأسفل واضرب بين لوحي الكتف بكعب يدك المفتوحة."
+        - "الرضيع: ضعه على ساعدك وساقاه على الجانبين ووجهه نحو الأرض، ورأسه أخفض من صدره. ثبّت رأسه بأصابعك على جانبي الفم واضرب بين لوحي الكتف بكعب يدك الأخرى المفتوحة."
       darija:
         - "الكبير ولا الدري الكبير: وقف على الجنب وشوية اللور. شد ليه صدرو بيد، ميّلو للقدام وضرب بالگدم ديال اليد الأخرى وهي محلولة."
-        - "الدري الصغير: گلس ونعّسو على فخدك، وجهو لتحت، وضرب بنفس الطريقة."
-        - "التربية: نعّسها على ذراعك، رجليها من الجناب ووجهها للأرض، والراس هابط على الصدر. شد الراس بصباعك من جوج جناب ديال الفم وضرب بنفس الطريقة."
+        - "الدري الصغير: گلس ونعّسو على فخدك، وجهو لتحت، وضرب بين الكتاف بالگدم ديال اليد وهي محلولة."
+        - "التربية: نعّسها على ذراعك، رجليها من الجناب ووجهها للأرض، والراس هابط على الصدر. شد الراس بصباعك من جوج جناب ديال الفم وضرب بين الكتاف بالگدم ديال اليد الأخرى وهي محلولة."
 abdominal_compressions:
   fr:
     - "Faites 1 à 5 compressions du ventre : par derrière, le poing juste au-dessus du nombril, tirez franchement vers vous et vers le haut."

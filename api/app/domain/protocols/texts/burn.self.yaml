@@ -1,0 +1,137 @@
+# The same steps when the injured person is the user: "you", never "the person".
+# Written by the team from the quotes of data/burn.yaml. NOT YET REVIEWED by a qualified person.
+# "cool" already speaks to the user: it has no other version.
+severity:
+  fr:
+    - "Regardez votre brûlure. Elle est grave dans un de ces cas :"
+    - "- des cloques plus grandes, au total, que la moitié de votre paume ;"
+    - "- une peau blanche ou noire, même si elle ne fait pas mal ;"
+    - "- une brûlure qui fait le tour du cou, d'un bras ou d'une jambe ;"
+    - "- une brûlure au visage, au cou, aux mains, à une articulation, ou près de la bouche, du nez ou des parties intimes ;"
+    - "- une brûlure due à un produit chimique, à l'électricité ou à des radiations."
+  en:
+    - "Look at your burn. It is serious in any of these cases:"
+    - "- blisters that add up to more than half your palm;"
+    - "- white or black skin, even if it doesn't hurt;"
+    - "- a burn that goes all the way around the neck, an arm or a leg;"
+    - "- a burn on the face, neck, hands or a joint, or near the mouth, nose or private parts;"
+    - "- a burn from a chemical, electricity or radiation."
+  ar:
+    - "انظر إلى حرقك. يكون خطيراً في إحدى هذه الحالات:"
+    - "- فقاعات يفوق مجموع مساحتها نصف راحة يدك؛"
+    - "- جلد أبيض أو أسود، حتى لو كان لا يؤلم؛"
+    - "- حرق يلتف حول الرقبة أو الذراع أو الساق؛"
+    - "- حرق في الوجه أو الرقبة أو اليدين أو أحد المفاصل، أو قرب الفم أو الأنف أو الأعضاء التناسلية؛"
+    - "- حرق سببه مادة كيميائية أو كهرباء أو إشعاع."
+  darija:
+    - "شوف الحرقة ديالك. راها خطيرة إلا كانت شي وحدة من هادو:"
+    - "- نفّاخات كبر، مجموعين، من نص الكف ديالك؛"
+    - "- الجلد ولّا بيض ولا كحل، واخا ما كيضرّش؛"
+    - "- حرقة دايرة على العنق ولا الذراع ولا الرجل؛"
+    - "- حرقة فالوجه، العنق، اليدين ولا شي مفصل، ولا حدا الفم، النيف ولا الأعضاء التناسلية؛"
+    - "- حرقة من شي مادة كيماوية، الضو ولا الأشعة."
+severe_watch:
+  fr:
+    - "Une fois la brûlure refroidie, allongez-vous confortablement. Si vous respirez mal, restez assis."
+    - "Laissez la brûlure visible si possible."
+    - "Restez à l'abri de la chaleur, du froid et de la pluie. Si vous pouvez, demandez à quelqu'un de rester avec vous."
+    - "Si vous vous sentez plus mal, rappelez le 141 ou le 15."
+  en:
+    - "Once the burn is cooled, lie down comfortably. If you have trouble breathing, stay sitting up."
+    - "Leave the burn uncovered if you can."
+    - "Stay away from heat, cold and rain. If you can, ask someone to stay with you."
+    - "If you feel worse, call 141 or 15 again."
+  ar:
+    - "بعد تبريد الحرق، استلقِ بشكل مريح. إذا كنت تتنفس بصعوبة، فابقَ جالساً."
+    - "اترك الحرق ظاهراً إن أمكن."
+    - "ابقَ بعيداً عن الحر والبرد والمطر. إن أمكن، اطلب من أحد أن يبقى معك."
+    - "إذا ساءت حالتك، فاتصل مجدداً بالرقم 141 أو 15."
+  darija:
+    - "ملي تبرد الحرقة، تكّا مرتاح. إلا كنتي كتتنفس بصعوبة، بقا گالس."
+    - "خلّي الحرقة باينة إلا كان ممكن."
+    - "بقا بعيد على السخونية والبرد والشتا. إلا قدرتي، قول لشي واحد يبقى معاك."
+    - "إلا تزاد عليك الحال، عاود عيّط لـ141 ولا 15."
+simple:
+  fr:
+    - "Continuez à refroidir la brûlure jusqu'à ce qu'elle ne fasse plus mal."
+    - "Ne percez jamais les cloques."
+    - "Couvrez-la avec un pansement stérile ou un film plastique qui ne colle pas."
+    - "Voyez un médecin si votre vaccin contre le tétanos n'est pas à jour, ou si la brûlure s'infecte dans les jours qui suivent."
+  en:
+    - "Keep cooling the burn until it stops hurting."
+    - "Never pop the blisters."
+    - "Cover it with a sterile dressing or non-stick plastic film."
+    - "See a doctor if your tetanus vaccine isn't up to date, or if the burn looks infected in the next few days."
+  ar:
+    - "واصل تبريد الحرق إلى أن يزول الألم."
+    - "لا تثقب الفقاعات أبداً."
+    - "غطّه بضمادة معقمة أو بغشاء بلاستيكي لا يلتصق."
+    - "زُر الطبيب إذا كان لقاح الكزاز لديك غير محدّث، أو إذا ظهرت علامات التهاب في الأيام التالية."
+  darija:
+    - "بقا كتبرّد الحرقة حتى ما تبقاش كتضرّ."
+    - "عمّرك ما تفقص النفّاخات."
+    - "غطّيها بفاصمة معقمة ولا ميكة ما كتلصقش."
+    - "شوف الطبيب إلا الجلبة ديال التيتانوس فاتت، ولا إلا الحرقة تعفنات فالأيام الجاية."
+electrical:
+  fr:
+    - "Éloignez-vous de ce qui vous a électrisé, et n'y touchez plus."
+    - "Ensuite, passez les brûlures que vous voyez sous l'eau du robinet, tiède."
+  en:
+    - "Move away from what gave you the shock, and don't touch it again."
+    - "Then put the burns you can see under lukewarm running tap water."
+  ar:
+    - "ابتعد عن مصدر الكهرباء الذي صعقك، ولا تلمسه مرة أخرى."
+    - "بعد ذلك، ضع الحروق التي تراها تحت ماء جارٍ فاتر."
+  darija:
+    - "بعّد من الحاجة اللي ضربك منها الضو، وما تعاودش تقيسها."
+    - "من بعد، دير الحروق اللي كتشوف تحت الما ديال الروبيني، دافي."
+chemical:
+  fr:
+    - "Ne touchez plus le produit."
+    - "Peau ou vêtements : rincez-vous tout de suite tout le corps, avec beaucoup d'eau du robinet tiède, et enlevez sous l'eau les vêtements mouillés de produit."
+    - "Œil : rincez l'œil touché et enlevez vos lentilles pendant le rinçage."
+    - "Produit avalé : ne vous faites jamais vomir, ne buvez pas, et gardez l'emballage du produit."
+    - "Produit ou fumée respirés : si vous respirez mal, asseyez-vous."
+    - "Appelez le 141 ou le 15, ou faites appeler quelqu'un, et suivez leurs consignes."
+  en:
+    - "Don't touch the product again."
+    - "On skin or clothes: rinse your whole body right away with plenty of lukewarm running water, and take off soaked clothes under the water."
+    - "In an eye: rinse that eye, and take out contact lenses while rinsing."
+    - "Swallowed: never make yourself vomit, don't drink, and keep the product's details."
+    - "Breathed in: if you have trouble breathing, sit up."
+    - "Call 141 or 15, or have someone call, and do what they tell you."
+  ar:
+    - "لا تلمس المادة مرة أخرى."
+    - "على الجلد أو الملابس: اغسل جسمك كله فوراً بماء جارٍ فاتر وبكثرة، وانزع الملابس المبللة بالمادة تحت الماء."
+    - "في العين: اغسل العين المصابة وانزع العدسات أثناء الغسل."
+    - "مادة مبتلعة: لا تتقيأ عمداً أبداً ولا تشرب، واحتفظ بعبوة المادة."
+    - "مادة أو دخان مستنشق: إذا كنت تتنفس بصعوبة، فاجلس."
+    - "اتصل بالرقم 141 أو 15، أو اطلب من أحد أن يتصل، واتبع تعليماتهم."
+  darija:
+    - "ما تعاودش تقيس المادة."
+    - "على الجلد ولا الحوايج: غسل الجسم ديالك كامل دابا بالما ديال الروبيني، دافي وبزاف، وحيّد تحت الما الحوايج اللي فيهم المادة."
+    - "فالعين: غسل العين اللي تقاست وحيّد العدسات وانت كتغسل."
+    - "إلا بلعتي المادة: عمّرك ما ترد بالزز وما تشربش، وخلّي عندك الباكية ديال المادة."
+    - "إلا شميتي المادة ولا الدخان: إلا كنتي كتتنفس بصعوبة، گلس."
+    - "عيّط لـ141 ولا 15، ولا قول لشي واحد يعيّط، ودير اللي يقولو ليك."
+chemical_watch:
+  fr:
+    - "Restez au repos, à l'abri de la chaleur, du froid et de la pluie."
+    - "Si vous pouvez, ne restez pas seul : demandez à quelqu'un de venir près de vous."
+    - "Si vous vous sentez plus mal, rappelez le 141 ou le 15."
+    - "Lavez-vous les mains quand vous avez fini."
+  en:
+    - "Rest, away from heat, cold and rain."
+    - "If you can, don't stay alone: ask someone to come and be with you."
+    - "If you feel worse, call 141 or 15 again."
+    - "Wash your hands when you're finished."
+  ar:
+    - "ابقَ مرتاحاً، بعيداً عن الحر والبرد والمطر."
+    - "إن أمكن، لا تبقَ وحدك: اطلب من أحد أن يأتي إلى جانبك."
+    - "إذا ساءت حالتك، فاتصل مجدداً بالرقم 141 أو 15."
+    - "اغسل يديك عندما تنتهي."
+  darija:
+    - "بقا مرتاح، بعيد على السخونية والبرد والشتا."
+    - "إلا قدرتي، ما تبقاش بوحدك: قول لشي واحد يجي حداك."
+    - "إلا تزاد عليك الحال، عاود عيّط لـ141 ولا 15."
+    - "غسل يدّيك ملي تسالي."

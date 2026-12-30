@@ -1,0 +1,96 @@
+# The same steps when the user is the one who chokes. The gestures need somebody else: the
+# user is told to get help, and what that person must do.
+# Written by the team from the quotes of data/choking.yaml. NOT YET REVIEWED by a qualified person.
+encourage_cough:
+  fr:
+    - "Continuez de tousser, le plus fort possible."
+    - "Prévenez quelqu'un près de vous, pour ne pas rester seul."
+  en:
+    - "Keep coughing, as hard as you can."
+    - "Tell someone near you, so you're not alone."
+  ar:
+    - "واصل السعال بأقوى ما تستطيع."
+    - "نبّه شخصاً قريباً منك حتى لا تبقى وحدك."
+  darija:
+    - "بقا كتكحّ، بالجهد كامل."
+    - "علم شي واحد حداك، باش ما تبقاش بوحدك."
+back_slaps:
+  fr:
+    - "Faites signe à quelqu'un tout de suite et montrez-lui cet écran : il doit vous donner 1 à 5 claques fortes dans le dos, entre les omoplates."
+    - "Restez debout ou assis, penché en avant."
+    - "Si vous êtes seul, appelez le 141 ou le 15 maintenant."
+  en:
+    - "Get someone's attention right now and show them this screen: they must give you 1 to 5 firm slaps on the back, between the shoulder blades."
+    - "Stay standing or sitting, leaning forward."
+    - "If you're alone, call 141 or 15 now."
+  ar:
+    - "نبّه شخصاً فوراً وأره هذه الشاشة: يجب أن يعطيك من 1 إلى 5 ضربات قوية على الظهر، بين لوحي الكتف."
+    - "ابقَ واقفاً أو جالساً، مائلاً إلى الأمام."
+    - "إذا كنت وحدك، فاتصل بالرقم 141 أو 15 الآن."
+  darija:
+    - "شيّر لشي واحد دابا وورّيه هاد الشاشة: خاصو يعطيك من 1 حتى 5 ضربات قوية فالظهر، بين الكتاف."
+    - "بقا واقف ولا گالس، مايل للقدام."
+    - "إلا كنتي بوحدك، عيّط لـ141 ولا 15 دابا."
+abdominal_compressions:
+  fr:
+    - "Montrez ceci à la personne qui vous aide : 1 à 5 compressions du ventre, par derrière, le poing juste au-dessus du nombril, en tirant franchement vers elle et vers le haut."
+    - "Si ça reste bloqué, elle alterne : claques dans le dos, puis compressions."
+    - "Si vous êtes seul, appelez le 141 ou le 15 maintenant."
+  en:
+    - "Show this to the person helping you: 1 to 5 belly thrusts, from behind, with their fist just above your navel, pulling firmly towards them and upwards."
+    - "If it's still stuck, they keep alternating: back slaps, then thrusts."
+    - "If you're alone, call 141 or 15 now."
+  ar:
+    - "أرِ هذا للشخص الذي يساعدك: من 1 إلى 5 ضغطات على البطن، من الخلف، وقبضته فوق السرة مباشرة، مع السحب بقوة نحوه وإلى الأعلى."
+    - "إذا بقي الانسداد، يتابع بالتناوب: ضربات على الظهر ثم ضغطات."
+    - "إذا كنت وحدك، فاتصل بالرقم 141 أو 15 الآن."
+  darija:
+    - "ورّي هادشي للي كيعاونك: من 1 حتى 5 ضغطات على الكرش، من اللور، والقبضة ديالو فوق السرة نيشان، ويجر بالجهد لعندو وللفوق."
+    - "إلا بقات حاصلة، يبدّل بيناتهم: ضربات فالظهر، ومن بعد ضغطات."
+    - "إلا كنتي بوحدك، عيّط لـ141 ولا 15 دابا."
+chest_compressions:
+  fr:
+    - "Montrez ceci à la personne qui vous aide : 1 à 5 compressions sur la poitrine, pas sur le ventre."
+    - "Vous êtes debout ou assis : par derrière, le poing au centre de la poitrine, elle tire franchement vers elle."
+    - "Vous êtes allongé et difficile à bouger : elle appuie sur la poitrine comme pour un massage cardiaque."
+    - "Si ça reste bloqué, elle alterne : claques dans le dos, puis compressions."
+    - "Si vous êtes seul, appelez le 141 ou le 15 maintenant."
+  en:
+    - "Show this to the person helping you: 1 to 5 thrusts on the chest, not the belly."
+    - "You're standing or sitting: from behind, with their fist on the centre of your chest, they pull firmly towards them."
+    - "You're lying down and hard to move: they push on the chest as they would for CPR."
+    - "If it's still stuck, they keep alternating: back slaps, then thrusts."
+    - "If you're alone, call 141 or 15 now."
+  ar:
+    - "أرِ هذا للشخص الذي يساعدك: من 1 إلى 5 ضغطات على الصدر، وليس على البطن."
+    - "إذا كنت واقفاً أو جالساً: من الخلف، وقبضته على وسط الصدر، يسحب بقوة نحوه."
+    - "إذا كنت مستلقياً ويصعب تحريكك: يضغط على الصدر كما في إنعاش القلب."
+    - "إذا بقي الانسداد، يتابع بالتناوب: ضربات على الظهر ثم ضغطات."
+    - "إذا كنت وحدك، فاتصل بالرقم 141 أو 15 الآن."
+  darija:
+    - "ورّي هادشي للي كيعاونك: من 1 حتى 5 ضغطات على الصدر، ماشي على الكرش."
+    - "إلا كنتي واقف ولا گالس: من اللور، والقبضة ديالو على وسط الصدر، يجر بالجهد لعندو."
+    - "إلا كنتي ناعس وصعيب تحرّكك: يضغط على الصدر بحال الإنعاش ديال القلب."
+    - "إلا بقات حاصلة، يبدّل بيناتهم: ضربات فالظهر، ومن بعد ضغطات."
+    - "إلا كنتي بوحدك، عيّط لـ141 ولا 15 دابا."
+after_relief:
+  fr:
+    - "Installez-vous confortablement et desserrez vos vêtements."
+    - "Appelez le 141 ou le 15, ou faites appeler quelqu'un, et suivez leurs consignes."
+    - "Restez à l'abri de la chaleur, du froid et de la pluie."
+    - "Si vous pouvez, demandez à quelqu'un de rester avec vous."
+  en:
+    - "Get comfortable and loosen your clothes."
+    - "Call 141 or 15, or have someone call, and do what they tell you."
+    - "Stay away from heat, cold and rain."
+    - "If you can, ask someone to stay with you."
+  ar:
+    - "اجلس في وضعية مريحة وأرخِ ملابسك."
+    - "اتصل بالرقم 141 أو 15، أو اطلب من أحد أن يتصل، واتبع تعليماتهم."
+    - "ابقَ بعيداً عن الحر والبرد والمطر."
+    - "إن أمكن، اطلب من أحد أن يبقى معك."
+  darija:
+    - "ريّح راسك وطلق الحوايج المزيّرين."
+    - "عيّط لـ141 ولا 15، ولا قول لشي واحد يعيّط، ودير اللي يقولو ليك."
+    - "بقا بعيد على السخونية والبرد والشتا."
+    - "إلا قدرتي، قول لشي واحد يبقى معاك."

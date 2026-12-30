@@ -17,12 +17,14 @@ from app.core.http import UTF8JSONResponse
 from app.core.logging import configure_logging
 from app.domain.protocols.library import get_library
 from app.inference.base import InferenceClient
+from app.inference.fallback_client import FallbackClient, OnlineClient
 from app.inference.groq_client import GroqClient
 from app.inference.ollama_client import OllamaClient
 from app.nlp.answers import AnswerReader
 from app.nlp.classifier import LLMClassifier
 from app.nlp.responder import ReplyWriter
 from app.nlp.service import ClassificationService
+from app.nlp.talk import Talker
 from app.nlp.understanding import MessageReader
 from app.orchestration.assistance import AssistanceService
 from app.orchestration.guidance import GuidanceService
@@ -51,6 +53,8 @@ def _wire(
     retriever: ProtocolRetriever | None,
 ) -> None:
     app.state.inference_client = inference
+    # Rewording is allowed per model: when the local one replaces Groq, it does not reword.
+    online = inference.online if isinstance(inference, FallbackClient) else None
     app.state.qdrant = qdrant
     app.state.classification_service = ClassificationService(
         LLMClassifier(inference, settings.max_model_output_chars),
@@ -64,13 +68,38 @@ def _wire(
         SessionStore(settings.session_ttl_minutes * 60, settings.max_sessions),
         reader=AnswerReader(inference),
         messages=MessageReader(inference, settings.max_model_output_chars),
-        writer=ReplyWriter(inference, settings.max_model_output_chars, settings.reply_languages),
+        writer=ReplyWriter(
+            online or inference,
+            settings.max_model_output_chars,
+            settings.reply_languages,
+            available=(lambda: online.available) if online else None,
+        ),
+        talker=Talker(
+            inference,
+            lambda: (
+                settings.groq_talk_languages
+                if (online.available if online else settings.llm_provider is LLMProvider.GROQ)
+                else settings.ollama_talk_languages
+            ),
+            timeout_s=settings.talk_timeout_s,
+            fast=(lambda: online.available) if online else None,
+        ),
         max_message_length=settings.max_message_length,
         retrieval_timeout_s=settings.guidance_retrieval_timeout_s,
     )
 
 
+def _engines(settings: Settings, http_client: httpx.AsyncClient) -> InferenceClient:
+    """The configured engine, with the local one behind Groq."""
+    engine = _inference_client(settings, http_client)
+    if settings.llm_provider is not LLMProvider.GROQ or not settings.groq_fallback:
+        return engine
+    local = settings.model_copy(update={"llm_provider": LLMProvider.OLLAMA})
+    return FallbackClient(OnlineClient(engine), _inference_client(local, http_client))
+
+
 def _inference_client(settings: Settings, http_client: httpx.AsyncClient) -> InferenceClient:
+    """One engine only: the evaluations must know which model they measure."""
     if settings.llm_provider is LLMProvider.GROQ:
         return GroqClient(
             http_client,
@@ -134,7 +163,7 @@ def create_app(
             _wire(
                 app,
                 settings,
-                inference_client or _inference_client(settings, http_client),
+                inference_client or _engines(settings, http_client),
                 vector_store,
                 retriever or ProtocolRetriever(embedder, vector_store, settings.qdrant_collection),
             )

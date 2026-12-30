@@ -6,8 +6,8 @@ from app.domain.conversation import Intent
 from app.domain.emergencies.enums import ResponseLanguage
 from app.domain.protocols.knowledge import answer_lines, topics_for
 from app.domain.protocols.library import get_library
-from app.nlp.facts import is_the_victim
 from app.nlp.topics import choose_topic, lines_for
+from app.nlp.victim import SELF, who_is_hurt
 from app.retrieval.retriever import Passage
 from app.retrieval.side_topics import side_topics
 
@@ -115,6 +115,6 @@ def test_side_passages_lose_what_a_bystander_must_not_read():
 
 def test_who_is_hurt():
     for text in ("je me suis coupé le doigt", "I burned my left hand", "حرقت يدي"):
-        assert is_the_victim(text), text
+        assert who_is_hurt(text) == SELF, text
     for text in ("il s'est coupé", "I burned my son's hand", "تحرقت", "elle saigne"):
-        assert not is_the_victim(text), text
+        assert who_is_hurt(text) != SELF, text

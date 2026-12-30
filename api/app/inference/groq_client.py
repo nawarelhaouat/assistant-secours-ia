@@ -39,6 +39,13 @@ def strict_schema(node: Any) -> Any:
     return node
 
 
+def _seconds(retry_after: str | None) -> float | None:
+    try:
+        return max(0.0, float(retry_after)) if retry_after else None
+    except ValueError:  # the header may also be a date
+        return None
+
+
 class GroqClient:
     """Thin async client for Groq's OpenAI-compatible API with strict structured outputs."""
 
@@ -136,7 +143,7 @@ class GroqClient:
             extra={"status": status, "cause": cause, "retry_after_s": response.headers.get("retry-after")},
         )
         if status in causes or status >= 500:
-            raise InferenceUnavailableError(cause)
+            raise InferenceUnavailableError(cause, _seconds(response.headers.get("retry-after")))
         raise InferenceResponseError(cause)
 
     async def check_health(self) -> InferenceHealth:

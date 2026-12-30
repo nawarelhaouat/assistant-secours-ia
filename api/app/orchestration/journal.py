@@ -103,11 +103,13 @@ def turn_entries(state: GuidanceState, now: float) -> tuple[list[dict[str, Any]]
             add(Kind.SIGN, received, sign=sign)
     record["observations"], record["signs"] = known["observations"], known["signs"]
 
+    if state["lead"] and state["text"]:
+        add(Kind.REPLY, now, text=state["lead"])
     if state["reply"]:
         add(Kind.REPLY, now, text=" ".join(state["reply"]["lines"])[:400])
     if state["phase"] == "guidance" and state["step_count"] != record["step_count"]:
         add(Kind.STEP, now, step=f"{state['protocol']}/{state['step']}")
         record["step_count"] = state["step_count"]
-    if state["phase"] in {"completed", "stopped"}:
+    if state["phase"] in {"completed", "stopped"} and state["notice"] not in {"thanks", "hello"}:
         add(Kind.END, now, notice=state["notice"])
     return entries, record

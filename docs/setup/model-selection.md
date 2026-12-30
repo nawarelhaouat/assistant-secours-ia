@@ -27,6 +27,15 @@ Measured on this machine (not a benchmark, single runs):
 * first classification through the Docker API (cold, long few-shot prompt): 105 s;
 * warm classification: about 20 to 30 s per request (see `results/sprint-1/` for the full distribution).
 
+## With an NVIDIA graphics card (measured on 2026-12-30, RTX 4060 Laptop 8 GB)
+
+`docker-compose.gpu.yml` runs the same model on the card (4.7 GB of its memory). A message typed during a step took
+4 to 9 seconds, against 15 to 27 seconds on the processor of the same computer. The first message after a start is slower.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.gpu.yml up -d
+```
+
 ## Configuration
 
 ```dotenv
@@ -41,8 +50,8 @@ temperature 0 and a fixed seed for reproducibility.
 
 ## Using Groq instead of the local model (optional)
 
-Groq runs the classification online, so `qwen2.5:7b` is not needed. Ollama and `bge-m3` are still
-needed for protocol retrieval. Create a free key at https://console.groq.com/keys and put it in `.env`
+Groq runs the classification online. Keep `qwen2.5:7b` installed: it takes over when Groq does not
+answer. Ollama and `bge-m3` are also needed for protocol retrieval. Create a free key at https://console.groq.com/keys and put it in `.env`
 (never in `.env.example`, which is committed):
 
 ```dotenv
@@ -60,8 +69,12 @@ Set `LLM_PROVIDER=ollama` and run the same command to go back to the local model
 
 * **Privacy:** the messages leave your machine and are sent to Groq. Use simulated data only.
 * **Limits:** the documentation (read on 2026-12-25) gives 100 requests per day and 8,000 tokens per
-  minute for `openai/gpt-oss-120b`. The exact limits are in the Groq account. Over the limit, the API
-  answers with its usual "temporarily unavailable" message and logs `groq_request_failed` with the cause.
+  minute for `openai/gpt-oss-120b`. The exact limits are in the Groq account. Over the limit, the local model
+  answers instead (see below) and the API logs `groq_request_failed` with the cause.
+* **Fallback:** when Groq reaches its limit, is slow or cannot be reached, the same message goes to the
+  local model. Groq is left alone for as long as it asks (one minute for other failures, one hour at most),
+  then tried again. Answers are slower meanwhile, and questions get the validated texts word for word.
+  `GROQ_FALLBACK=false` turns this off, for example to measure Groq alone.
 * **Results:** the Sprint 1 metrics were measured with `qwen2.5:7b` and do not apply. Evaluate again,
   with a pause between the cases to stay under the limits:
 

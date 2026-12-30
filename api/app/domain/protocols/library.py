@@ -62,13 +62,12 @@ class ProtocolLibrary:
             errors.append("title missing in one language")
         if step.instructions:
             wordings = [step.text, *(w for t in step.techniques for w in (t.text, t.title))]
+            spoken = [step.text, step.self_text, *(w for t in step.techniques for w in (t.text, t.self_text))]
+            wordings += [w for w in spoken if w]
             if any(set(w) != set(ResponseLanguage) or not all(w.values()) for w in wordings):
                 errors.append("text missing in one language")
             # A line keeps its number in every language (see knowledge.py).
-            if any(
-                len({len(lines) for lines in w.values()}) > 1
-                for w in (step.text, *(t.text for t in step.techniques))
-            ):
+            if any(len({len(lines) for lines in w.values()}) > 1 for w in spoken):
                 errors.append("a different number of lines in one language")
         if step.question is not None and step.question not in QUESTIONS:
             return [*errors, f"unknown question {step.question}"]
@@ -90,9 +89,19 @@ def _read(file: Path) -> dict[str, Any]:
     return yaml.safe_load(file.read_text(encoding="utf-8"))
 
 
-def _with_texts(protocol: dict[str, Any], texts: dict[str, Any]) -> dict[str, Any]:
-    """Attach to each step, and to each of its techniques, the words that the user reads."""
-    unknown = texts.keys() - {s["id"] for s in protocol["steps"]}
+def _read_optional(file: Path) -> dict[str, Any]:
+    return _read(file) if file.exists() else {}
+
+
+def _with_texts(
+    protocol: dict[str, Any], texts: dict[str, Any], to_victim: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Attach to each step, and to each of its techniques, the words that the user reads.
+
+    ``to_victim``: the same for a user who is the hurt person. A step without it keeps its text.
+    """
+    to_victim = to_victim or {}
+    unknown = (texts.keys() | to_victim.keys()) - {s["id"] for s in protocol["steps"]}
     if unknown:
         raise ValueError(f"texts of unknown steps: {sorted(unknown)}")
     for step in protocol["steps"]:
@@ -105,12 +114,24 @@ def _with_texts(protocol: dict[str, Any], texts: dict[str, Any]) -> dict[str, An
         for technique, words in zip(techniques, how, strict=True):
             technique["title"] = words["title"]
             technique["text"] = {k: v for k, v in words.items() if k != "title"}
+        own = dict(to_victim.get(step["id"], {}))
+        own_how = own.pop("how", [])
+        if own_how and len(own_how) != len(techniques):
+            raise ValueError(
+                f"{step['id']}: {len(own_how)} texts to the victim, {len(techniques)} techniques"
+            )
+        step["self_text"] = own
+        for technique, words in zip(techniques, own_how, strict=False):
+            technique["self_title"] = words["title"]
+            technique["self_text"] = {k: v for k, v in words.items() if k != "title"}
     return protocol
 
 
 def load_library(directory: Path = DATA_DIR, texts: Path = TEXTS_DIR) -> ProtocolLibrary:
     protocols = [
-        StructuredProtocol.model_validate(_with_texts(_read(f), _read(texts / f.name)))
+        StructuredProtocol.model_validate(
+            _with_texts(_read(f), _read(texts / f.name), _read_optional(texts / f"{f.stem}.self.yaml"))
+        )
         for f in sorted(directory.glob("*.yaml"))
     ]
     missing = SUPPORTED_EMERGENCIES - {p.category for p in protocols}

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -25,12 +25,12 @@ from app.schemas.llm_output import inline_refs
 
 logger = logging.getLogger(__name__)
 
-REPLY_PROMPT_VERSION = "reply-v1.0.0"
+REPLY_PROMPT_VERSION = "reply-v1.1.0"
 
 SYSTEM_PROMPT = """\
-You help a stressed bystander during an emergency, by explaining first aid SOURCE LINES in simple words. You write only from the SOURCE LINES. Output only the JSON object.
+You help a stressed user during an emergency, by explaining first aid SOURCE LINES in simple words, like a calm friend in a chat. You write only from the SOURCE LINES. Output only the JSON object.
 RULES
-1. Answer exactly what <question> asks, first. At most 4 short sentences, one action per sentence, spoken style, polite form ("vous").
+1. Answer exactly what <question> asks, first. If VICTIM is the user, speak to them about themselves, never about "the person". At most 4 short sentences, one action per sentence, spoken style, polite form ("vous").
 2. Use ONLY what the source lines say. Do not add any gesture, body part, object, number, reason, condition or advice, even if you know it is true.
 3. Keep every number with its unit, every left/right, front/back, above/below, and every "never" of the lines that you use.
 4. If the lines differ for an adult, a child and a baby and the age is unknown, give each one, starting with its name ("Adulte : ...").
@@ -75,7 +75,9 @@ def build_messages(
     language: ResponseLanguage,
     age: str | None,
     conversation: Sequence[str],
+    to_victim: bool = False,
 ) -> list[ChatMessage]:
+    victim = "the user, " if to_victim else ""
     numbered = "\n".join(f"{i}. {line.text}" for i, line in enumerate(lines, start=1))
     history = _TAG.sub("[tag]", "\n".join(conversation)) or "(nothing)"
     return [
@@ -84,7 +86,7 @@ def build_messages(
             role="user",
             content=(
                 f"SOURCE LINES\n{numbered}\n\n"
-                f"VICTIM: {_AGES.get(age or '', 'age unknown')}\n"
+                f"VICTIM: {victim}{_AGES.get(age or '', 'age unknown')}\n"
                 f"<conversation>\n{history}\n</conversation>\n"
                 f"WRITE IN: {_LANGUAGES[language]}\n"
                 f"<question>\n{_TAG.sub('[tag]', question)}\n</question>"
@@ -95,16 +97,24 @@ def build_messages(
 
 class ReplyWriter:
     def __init__(
-        self, inference: InferenceClient, max_output_chars: int, languages: Collection[ResponseLanguage]
+        self,
+        inference: InferenceClient,
+        max_output_chars: int,
+        languages: Collection[ResponseLanguage],
+        available: Callable[[], bool] | None = None,
     ) -> None:
+        self._available = available or (lambda: True)
         self._inference = inference
         self._max_output_chars = max_output_chars
         self._languages = frozenset(languages)
         self._json_schema = _schema()
 
     def writes(self, language: ResponseLanguage) -> bool:
-        """Off switch: False when only validated wording may be shown in this language."""
-        return language in self._languages
+        """Off switch: False when only validated wording may be shown in this language.
+
+        Also False while the engine that may reword is known to be unavailable.
+        """
+        return language in self._languages and self._available()
 
     async def write(
         self,
@@ -114,13 +124,14 @@ class ReplyWriter:
         *,
         age: str | None = None,
         conversation: Sequence[str] = (),
+        to_victim: bool = False,
     ) -> WrittenReply | None:
         """Checked reply; ``None`` when switched off, refused by a check, or when the LLM is down."""
         if not lines or not self.writes(language):
             return None
         try:
             result = await self._inference.generate_structured(
-                build_messages(question, lines, language, age, conversation), self._json_schema
+                build_messages(question, lines, language, age, conversation, to_victim), self._json_schema
             )
             output = parse_strict(result.content, self._max_output_chars, ModelReply)
         except (InferenceError, InvalidModelOutputError) as exc:
@@ -128,10 +139,14 @@ class ReplyWriter:
             return None
         used = tuple(dict.fromkeys(i - 1 for i in output.lines if 1 <= i <= len(lines)))
         sentences = tuple(s.strip() for s in output.sentences if s.strip())
+        if not output.covered and sentences:
+            # "The lines do not answer", with an answer: they may well do. They are shown as they are.
+            logger.warning("reply_refused", extra={"reason": "contradiction"})
+            return None
         if not output.covered:
             logger.info("reply_not_covered")
             return WrittenReply((), ())
-        error = reply_error(sentences, [lines[i] for i in used], language, age_known=age is not None)
+        error = reply_error(sentences, [lines[i] for i in used], language, age=age)
         if error:
             logger.warning("reply_refused", extra={"reason": error})
             return None

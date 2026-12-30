@@ -98,7 +98,7 @@ flowchart TB
     rag -->|search inside the category| qdrant
 ```
 
-Groq, an online model provider, can replace the local model for understanding messages and explaining the texts. It is off by default because messages then leave the machine.
+Groq, an online model provider, can replace the local model for understanding messages and explaining the texts. It is off by default because messages then leave the machine. When Groq reaches its limit or cannot be reached, the local model answers instead, until Groq is available again.
 
 ### Technologies
 
@@ -179,16 +179,21 @@ A question, a fear or an insult never moves the guidance. The session remembers 
 1. The step on screen decides which texts are open: its own, its gestures, and those of closely related steps. A tourniquet, for example, is never explained before the rules have chosen it.
 2. The model that reads the message also points to the text that answers it. If that text mentions nothing the question names and another open text does, code takes the other one.
 3. Where rewording is switched on, a second call writes at most a few short sentences from that text. With Groq, if no open text answers, the same is done from passages of the French citizen first aid reference (PSC), without the lines about medicines or about gestures the step has not opened.
-4. Code refuses the reply if it contains a number, body part, gesture, object or direction that its source does not, if it turns a “never” around, if it says when to stop, names a medicine or a disease, makes a promise, or gives an instruction for adults without saying so. The original lines are then shown instead.
+4. Code refuses the reply if it contains a number, body part, gesture, object, position, limit or manner that its source does not, if it changes the order of the gestures, loses an exception (“unless they stick to the skin”) or half of a gesture, turns a “never” around, says when to stop, names a medicine or a disease, makes a promise, or gives an instruction for adults without saying so. The original lines are then shown instead.
 
 | Setting | Default | Role |
 | --- | --- | --- |
 | `GROQ_REPLY_LANGUAGES` | `["fr","en","ar"]` | Languages in which the Groq model may reword |
 | `OLLAMA_REPLY_LANGUAGES` | `[]` | The same for the local model: off, it shows the original lines |
+| `GROQ_TALK_LANGUAGES` | `["fr","en","ar"]` | Languages in which the Groq model may write the first words of an answer |
+| `OLLAMA_TALK_LANGUAGES` | `["fr","en"]` | The same for the local model. Elsewhere, sentences written by the team |
+| `TALK_TIMEOUT_S` | `12` | After this delay the answer is shown without those first words |
+
+Each answer starts with a sentence that reacts to what the user wrote. The model writes it, code checks it sentence by sentence, and it never carries medical advice: a promise, a judgement, an instruction that the step does not contain or a number is removed. When the hurt person is the user, the steps, questions and buttons speak to them directly.
 
 In the chat, an answer is followed by the step still to be done, so that “Done” is never about the gesture that was just explained. A reworded answer is marked as written by AI, with its original text under “Source”.
 
-These checks compare words, not meaning. They do not see that two steps were given in the wrong order, for example.
+These checks recognise word patterns, they do not understand. On wrong replies written by another model after the checks were finished, they stopped 16 of 22; five of the six others are now covered too. New mistakes will get through, so a person has to read a [sample of the answers](validation/echantillon-reponses.html) before rewording is trusted.
 
 The main rules, with their source:
 
@@ -340,6 +345,7 @@ The defaults work without a configuration file. To change them, copy `.env.examp
 | `OLLAMA_MODEL` | `qwen2.5:7b` | Local language model; `qwen2.5:3b` for 8 GB machines |
 | `OLLAMA_INFERENCE_TIMEOUT_S` | `180` | Maximum wait for the model, in seconds |
 | `GROQ_API_KEY` | empty | Required with Groq; keep it in `.env` only |
+| `GROQ_FALLBACK` | `true` | The local model answers when Groq does not |
 | `SESSION_TTL_MINUTES` | `60` | Life of an inactive session |
 | `MAX_MESSAGE_LENGTH` | `1000` | Maximum length of a message, in characters |
 | `MAX_AUDIO_SECONDS` | `60` | Maximum length of a recording |
@@ -448,7 +454,7 @@ The guidance reached the right protocol in 34 of 36 simulated scenarios, includi
 
 ### Automated tests
 
-The test suite has 698 tests that run without a model, all passing on 27 December 2026, plus 11 that need the real services and are skipped by default. GitHub also checks the code style, the source quotes, the chatbot build and the deployment images on every pull request.
+The test suite has 1,283 tests that run without a model, all passing on 30 December 2026, plus 12 that need the real services and are skipped by default. GitHub also checks the code style, the source quotes, the chatbot build and the deployment images on every pull request.
 
 ```bash
 python -m pip install "./api[dev,eval,rag]"
@@ -468,6 +474,7 @@ The first five rows were measured on 27 December 2026 with `qwen2.5:7b` on a 4-c
 | Classification in French, Arabic and Darija | 59 messages | 51 of 59 (86%) |
 | Typed answers, wording not used to write the keywords | 36 sentences | 29 understood, 7 not understood, 0 misread |
 | Questions during a step: right text chosen (30 December, same questions used to tune it) | 38 questions | 37 of 38 |
+| Reworded replies: wrong meaning stopped, replies not seen while writing the checks (30 December) | 22 wrong, 16 faithful | 16 stopped, all faithful ones kept |
 | Search: right sheet found when the category is known (21 December, `bge-m3`) | 41 messages | 41 of 41 |
 
 In the guidance test, the median time to the first answer was 20 seconds.
@@ -491,7 +498,7 @@ The medical review comes first: until a qualified person has approved the conten
 - The instructions, questions and translations have not been medically reviewed. The Arabic and Darija texts also need a review by a fluent speaker.
 - The references are French and European, not Moroccan. The French sheets shown under “Source” still mention French emergency numbers.
 - Dictation in Darija, dictation with real voices, and classification with Groq have not been evaluated.
-- Reworded replies have not been evaluated with Groq either: its free tier allows about 100 requests per day, and a question uses two or three. The automatic checks do not replace reading a sample of these replies.
+- Reworded replies have not been evaluated with Groq either: its free tier allows about 100 requests per day, and a question uses two or three. The command `python scripts/build_reply_sample.py --provider env --pause 12` writes the sample to read, and continues the next day when the limit is reached.
 - Without a graphics card, an answer to a typed message takes about 20 seconds, and simultaneous requests wait their turn.
 - Sessions are lost when the API restarts, and the API must run as a single process.
 - The licences of the reference PDFs stored in the repository still have to be checked.

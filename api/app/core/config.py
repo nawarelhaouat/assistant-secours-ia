@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     groq_model: str = Field(default="openai/gpt-oss-120b", min_length=1)
     groq_reasoning_effort: str = "low"  # accepted values depend on the model; empty = not sent
     groq_inference_timeout_s: float = Field(default=30.0, gt=0)
+    # When Groq does not answer (limit reached, no network), the local model does.
+    groq_fallback: bool = True
 
     # Off switch of the reworded replies, per engine and per language. In a language that is not
     # listed, a question gets the validated lines word for word. Only list a language once
@@ -70,6 +72,15 @@ class Settings(BaseSettings):
         ResponseLanguage.AR,
     ]
     ollama_reply_languages: list[ResponseLanguage] = []
+    # Languages in which the LLM writes the first words of an answer (never the advice: see
+    # guardrails/talk_validation.py). Elsewhere they are sentences written by the team.
+    groq_talk_languages: list[ResponseLanguage] = [
+        ResponseLanguage.FR,
+        ResponseLanguage.EN,
+        ResponseLanguage.AR,
+    ]
+    ollama_talk_languages: list[ResponseLanguage] = [ResponseLanguage.FR, ResponseLanguage.EN]
+    talk_timeout_s: float = Field(default=12.0, gt=0)
 
     # Embeddings (Sprint 2 RAG): BGE-M3 served by the same Ollama instance.
     embedding_model: str = Field(default="bge-m3", min_length=1)

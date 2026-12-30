@@ -34,7 +34,8 @@ from app.domain.protocols.adaptation import (  # noqa: E402
 )
 from app.domain.protocols.library import get_library  # noqa: E402
 from app.domain.protocols.models import DONE, SourceQuote, Step, StructuredProtocol  # noqa: E402
-from app.domain.protocols.questions import CHOICE_LABELS, QUESTIONS, Texts  # noqa: E402
+from app.domain.protocols.questions import CHOICE_LABELS, QUESTIONS, SELF_QUESTIONS, Texts, asked  # noqa: E402
+from app.guardrails.conversation_texts import all_texts  # noqa: E402
 from app.guardrails.guidance import (  # noqa: E402
     CHOKING_CONSCIOUSNESS,
     CHOKING_CONSCIOUSNESS_SIMPLER,
@@ -54,8 +55,9 @@ LANGUAGES = {"fr": "Français", "en": "Anglais", "ar": "Arabe", "darija": "Darij
 OPEN_POINTS = (
     "Pour répondre à une question (« où je mets mes mains ? »), l'IA peut reformuler les textes de ce dossier, ou un "
     "passage du PSC, sans rien y ajouter. Un programme refuse la réponse si un nombre, un geste, une partie du corps, un "
-    "objet ou une interdiction ne correspond pas, mais il ne comprend pas le sens. Ces réponses ne sont pas écrites à "
-    "l'avance : elles ne peuvent pas figurer ici. Est-ce acceptable, et sur quel échantillon le vérifier ?",
+    "objet, un ordre, une position, une limite ou une interdiction ne correspond pas, mais il peut manquer une erreur ou "
+    "un oubli. Ces réponses ne sont pas écrites à l'avance : un échantillon est à relire dans "
+    "« echantillon-reponses.html ». Est-ce acceptable ?",
     "Les fiches viennent des références françaises PSC (ministère de l'Intérieur, juillet 2026). "
     "Conviennent-elles au Maroc, ou faut-il une référence marocaine ?",
     "Numéros affichés par l'assistant : 141 (SAMU) et 15 (Protection civile). Les fiches citées mot pour mot "
@@ -108,6 +110,8 @@ def content() -> dict[str, Any]:
         "report_values": {"/".join(k): v for k, v in VALUE_LABELS.items()},
         "report_other": {"not_known": NOT_KNOWN, "not_normal": NOT_NORMAL},
         "report_signs": SIGN_LABELS,
+        "conversation": {str(i): texts for i, texts in enumerate(all_texts())},
+        "questions_to_victim": {name: asked(name, to_victim=True)[0] for name in SELF_QUESTIONS},
     }
     return {
         "protocols": [p.model_dump(mode="json") for p in get_library()],
@@ -199,6 +203,16 @@ def _comparison(quotes: Iterable[str], text: Mapping[Any, Iterable[str]]) -> str
     )
 
 
+def _to_victim(text: Mapping[Any, Iterable[str]]) -> str:
+    rows = "".join(
+        f'<tr><th>{name}</th><td dir="auto">'
+        + "".join(f'<p class="quote">{escape(line)}</p>' for line in text[lang])
+        + "</td></tr>"
+        for lang, name in LANGUAGES.items()
+    )
+    return f"<p><strong>Texte affiché si l'utilisateur est lui-même blessé</strong></p><table>{rows}</table>"
+
+
 def _pages(first: int, last: int) -> str:
     return f"p. {first}" if first == last else f"p. {first}-{last}"
 
@@ -226,6 +240,8 @@ def _step(step: Step, protocol: StructuredProtocol) -> str:
     parts = [f"<h3>{escape(step.title['fr'])}</h3>", f'<p class="titles">{titles}</p>']
     if step.instructions:
         parts.append(_comparison(step.instructions, step.text))
+        if step.self_text:
+            parts.append(_to_victim(step.self_text))
     for technique in step.techniques:
         parts.append(
             f"<p><strong>Comment faire : {escape(technique.section_title)}</strong> "
@@ -233,6 +249,8 @@ def _step(step: Step, protocol: StructuredProtocol) -> str:
             f"{_pages(technique.page_start, technique.page_end)})</span></p>"
             f"{_comparison(technique.instructions, technique.text)}"
         )
+        if technique.self_text:
+            parts.append(_to_victim(technique.self_text))
     question = QUESTIONS[step.question] if step.question else None
     if question:
         parts.append(f"<p><strong>Question : {escape(question.text['fr'])}</strong></p>")
@@ -314,9 +332,9 @@ ou en médecine d'urgence. Il n'a encore été relu par personne.</p>
 une validation ne vaut que pour l'empreinte qu'elle cite.</p>
 <h2>Comment relire</h2>
 <p>L'assistant classe la situation décrite par un témoin, pose des questions prédéfinies, puis affiche une étape à la
-fois. Le modèle de langage (IA) ne fait que classer, repérer des observations et reconnaître une réponse prévue.
-Il n'écrit aucune consigne.
-Ce dossier contient tout ce que l'assistant peut afficher ou décider :</p>
+fois. Le modèle de langage (IA) ne choisit jamais l'étape : il classe, repère des observations et reconnaît une réponse prévue.
+Quand le témoin pose une question, il peut aussi expliquer avec ses mots un texte de ce dossier (premier point à trancher).
+Ce dossier contient tout ce que l'assistant peut décider, et tous les textes écrits à l'avance :</p>
 <ul>
 <li>le « texte de la fiche » est cité mot pour mot de la fiche indiquée ;</li>
 <li>le « texte affiché » est ce que lit l'utilisateur : il a été écrit par l'équipe à partir de cette fiche ;</li>
@@ -337,6 +355,8 @@ Ce dossier contient tout ce que l'assistant peut afficher ou décider :</p>
 {_texts_table("Messages de l'assistant", NOTICES.values())}
 {_texts_table("Rappel ajouté sous une réponse à une question", REMINDERS.values())}
 {_texts_table("Boutons « La situation change ? »", EVENT_LABELS.values())}
+{_texts_table("Questions posées à un utilisateur blessé", [asked(n, to_victim=True)[0] for n in SELF_QUESTIONS])}
+{_texts_table("Premiers mots écrits par l'équipe, et boutons d'un utilisateur blessé", all_texts())}
 {_texts_table("Mots du bilan pour les secours", report)}
 <h2>Conclusion de la relecture</h2>
 <div class="step">

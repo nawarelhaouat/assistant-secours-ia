@@ -42,11 +42,25 @@ _CUES: dict[str, tuple[re.Pattern[str], re.Pattern[str]]] = {
         re.compile(r"how many breaths|combien (?:d'insufflations|de souffles)|كم نفخ[هة]|شحال من نفخ[هة]"),
         re.compile(r"\b30\b"),
     ),
+    "product": (
+        re.compile(
+            r"dentifrice|cr[eè]mes?|pommade|beurre|huile|miel|yaourt|blanc d'?(?:e|\u0153)uf|\u0153uf|gla[cç]ons?|glace|biafine|toothpaste|cream|ointment|butter|\\boil\\b|honey|\\bice\\b|\\begg|معجون|كريم|زبد[هة]|زيت|عسل|ثلج|بيض|ma3joun|zebda|3sel|zit"
+        ),
+        re.compile(r"aucun produit|any product|اي منتج|أي منتج|حتى حاجة بلا"),
+    ),
+    "bleeding_again": (
+        re.compile(
+            r"re+ssaign|resaign|saigne\w* (?:encore|de nouveau|[aà] nouveau|toujours)|bleed\w* again|(?:start|still) \w*bleed|(?:عاد|عاود|رجع) \S*(?:نزيف|دم|يسيل|ينزف)"
+        ),
+        re.compile(r"reste arr[eê]t|bleeding stays|(?:باقي|بقي|زال|يزال|ظل|يظل)\S* \S*(?:متوقف|حابس|واقف)"),
+    ),
     "duration": (
         re.compile(r"combien de temps|how long|كم من الوقت|شحال ديال الوقت"),
         re.compile(r"\bminutes?\b|دقيق|دقايق"),
     ),
 }
+# One line answers these, whatever the LLM found.
+_CLEAR = frozenset({"product", "bleeding_again"})
 _CANNOT = re.compile(
     r"(?<!\w)(?:(?:peux|pouvez|veux|voulez|arrive|arrivez|ai|avez|a) pas|can'?t|cannot|don'?t (?:have|want)"
     r"|have no|no \w+ here"
@@ -94,13 +108,20 @@ def choose_topic(
         for t in topics
     ]
     enough = len(asked) if precise and any(s > len(asked) for t in scores for s in t) else 1
-    if index is not None and max(scores[index], default=0) >= enough:
+    if index is not None and (highest := max(scores[index], default=0)) >= enough:
+        hit = tuple(i for i, score in enumerate(scores[index]) if score == highest)
+        if highest > len(asked) and chosen and not set(hit) & set(chosen):
+            return index, hit  # the right text, but not the line that says what is asked
         return index, tuple(chosen)
     common = max((len(asked & _in_line(line.text)) for t in topics for line in t.lines), default=0)
     best = max(range(len(topics)), key=lambda i: max(scores[i], default=0), default=None)
     top = max(scores[best], default=0) if best is not None else 0
     # One common word is not enough when the LLM says that no text answers.
-    sure = common > 1 or (len(asked - {"bandage"}) == 1 and Intent.ASK_OTHER not in intents)
+    sure = (
+        common > 1
+        or bool(precise & _CLEAR and top > len(asked))
+        or (len(asked - {"bandage"}) == 1 and Intent.ASK_OTHER not in intents)
+    )
     if best is None or not top or (index is None and not sure):
         return index, tuple(chosen)
     return best, tuple(i for i, score in enumerate(scores[best]) if score == top)

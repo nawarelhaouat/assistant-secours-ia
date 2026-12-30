@@ -1,0 +1,13 @@
+# Runs the local model on an NVIDIA graphics card: a typed message takes a few seconds
+# instead of 15 to 25. Needs Docker Desktop with WSL 2 (Windows) or nvidia-container-toolkit (Linux).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.gpu.yml up -d
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

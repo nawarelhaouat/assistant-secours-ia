@@ -102,6 +102,8 @@ def test_missing_information_is_asked_then_applied_without_the_llm(chat):
     assert (chat.body["notice"], chat.body["changed_from"]) == ("adapted", "unconsciousness")
     chat.answer("yes")
     chat.answer("done")
+    assert chat.step == "cardiac_arrest/age"  # after the call, before the first gesture
+    chat.answer("adult")
     assert chat.step == "cardiac_arrest/cpr"
     assert chat.llm_calls == 1
 
@@ -129,10 +131,11 @@ def test_choking_loop_asks_who_the_victim_is_only_once(chat):
         reported_signs=[{"sign": "unable_to_speak_or_cough", "evidence": "ne peut plus parler"}],
     )
     chat.say("Mon fils s'étouffe, il ne peut plus parler, il est conscient", output)
+    assert chat.step == "choking/age"
+    chat.answer("infant")
     assert chat.step == "choking/back_slaps"
     first_prompt = chat.body["prompt"]["id"]
     chat.answer("no")
-    chat.answer("infant")
     assert chat.step == "choking/infant_compressions"
     chat.answer("no")
     assert chat.step == "choking/back_slaps"

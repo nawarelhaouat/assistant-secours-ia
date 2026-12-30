@@ -45,7 +45,7 @@ from app.guardrails.output_validation import parse_strict
 from app.inference.base import ChatMessage, InferenceClient
 from app.nlp.answers import NOT_SAID, READABLE, accept_llm_answer, llm_may_answer
 from app.nlp.extraction import ground_observations, is_grounded
-from app.nlp.facts import facts_in, intents_in
+from app.nlp.facts import asks_something, facts_in, intents_in, lacks_something
 from app.nlp.keywords import bad_signs, is_doubtful, statements, unsure_signs
 from app.nlp.language import detect_language, resolve_language
 from app.schemas.llm_output import (
@@ -314,7 +314,7 @@ def check(
     topic, lines = _topic(output, texts)
     return Reading(
         language=plain.language,
-        intents=_intents(output, text) | plain.intents,
+        intents=_intents(output, text, plain.intents),
         observations=observations,
         category=category if category in SUPPORTED_EMERGENCIES else EmergencyType.UNDETERMINED,
         doubtful=doubtful | plain.doubtful,
@@ -364,8 +364,20 @@ def _without_doubtful(obs: Observations, text: str) -> tuple[Observations, froze
     return obs.model_copy(update={name.value: unknown[name.value] for name in doubtful}), doubtful
 
 
-def _intents(output: ModelReading, text: str) -> frozenset[Intent]:
-    return frozenset(i.intent for i in output.intents if is_grounded(i.evidence, text))
+def _intents(output: ModelReading, text: str, plain: frozenset[Intent] = frozenset()) -> frozenset[Intent]:
+    read = frozenset(i.intent for i in output.intents if is_grounded(i.evidence, text))
+    if Intent.ASK_OTHER in plain and Intent.ASK_NEXT not in plain:
+        read -= {Intent.ASK_NEXT}  # "may I sleep?" is not "what now?"
+    if "?" in text or "؟" in text:
+        if Intent.DISTRESS not in plain:
+            read -= {Intent.DISTRESS}  # "do I put toothpaste on it?" wants an answer, not comfort
+        if not read | plain:
+            read = frozenset({Intent.ASK_OTHER})
+    if not asks_something(text):
+        read -= {Intent.ASK_HOW, Intent.ASK_NEXT, Intent.ASK_OTHER}
+    if not lacks_something(text):
+        read -= {Intent.MISSING_RESOURCE}
+    return read | plain
 
 
 def _facts(output: ModelReading, text: str) -> Facts:
@@ -373,7 +385,7 @@ def _facts(output: ModelReading, text: str) -> Facts:
     return {
         f.name.value: fact(f.value, FactStatus.REPORTED, FactSource.LLM, f.evidence.strip())
         for f in output.facts
-        if f.value in FACT_VALUES[f.name] and is_grounded(f.evidence, stated)
+        if f.value in FACT_VALUES.get(f.name, ()) and is_grounded(f.evidence, stated)
     }
 
 

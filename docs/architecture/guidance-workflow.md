@@ -55,8 +55,21 @@ graph TD
 * `navigate` : va à l'étape cible et saute les questions dont la réponse est connue.
 * `retrieve` : ajoute la fiche complète (RAG). Si Qdrant est arrêté, les étapes restent disponibles.
 * `fallback` : arrête le guidage.
+* `talk` (non dessiné) : avant `record`, écrit les premiers mots de la réponse (voir plus bas).
 * `record` (non dessiné) : dernier nœud de chaque tour. Il écrit le journal d'où vient le
   [bilan pour les secours](first-aid-report.md), sans rien changer au guidage.
+
+## L'âge avant les gestes
+
+Les gestes changent avec l'âge. « Un bébé, un enfant ou un adulte ? » est donc la première question de l'étouffement, et
+elle est posée avant le massage cardiaque, mais après l'appel au 141 ou au 15, qui n'attend jamais.
+
+* Elle n'est pas posée si l'âge est connu (« il a 3 ans »), si l'utilisateur est la personne blessée, ou si le message dit
+  qu'un adulte évident est en danger (« mon père s'étouffe »).
+* « Mon fils » peut être un bébé ou un adulte : l'âge est demandé. « Ma mère panique, mon fils s'étouffe » aussi : dès
+  qu'une autre personne est citée, rien n'est supposé (`nlp/facts.py`).
+* Une fois l'âge connu, `for_age` (`domain/protocols/knowledge.py`) n'affiche que les lignes de cet âge. Tant qu'il est
+  inconnu, toutes les lignes restent. La source, elle, reste toujours complète.
 
 ## Comprendre un message pendant une étape
 
@@ -111,7 +124,23 @@ Sans réponse dans les textes : « Je n'ai pas de réponse sûre », avec le 141
 `GROQ_REPLY_LANGUAGES` et `OLLAMA_REPLY_LANGUAGES` sont l'interrupteur : une liste vide n'autorise que les textes
 validés. Avant d'ajouter une langue, lancer `scripts/evaluate_replies.py --reword <langue>` et relire les réponses.
 
-Limite connue : les contrôles comparent des mots, pas le sens. Ils ne voient pas deux gestes donnés dans le mauvais ordre.
+Les contrôles couvrent aussi l'ordre des gestes, la position, les limites (« au moins », « au plus »), la manière, les exceptions et
+les moitiés de geste (`guardrails/reply_meaning.py`). Limite connue : ils reconnaissent des mots, pas le sens. Sur des erreurs jamais
+vues, ils en ont arrêté 16 sur 22 ([mesure](../evaluation/protocol.md)).
+
+## Parler à la bonne personne, avec ses mots
+
+* **Qui est blessé** : le fait `victim` (`self` ou `other`) vient des mots de l'utilisateur ou du bouton « C'est moi »,
+  jamais du LLM (`nlp/victim.py`). Un utilisateur blessé qui écrit est conscient : la question n'est pas posée.
+* **Textes pour l'utilisateur blessé** : `domain/protocols/texts/*.self.yaml`, `SELF_QUESTIONS`. Les règles et la source sont
+  les mêmes. Le protocole d'arrêt cardiaque n'en a pas.
+* **Premiers mots** (`lead`) : le LLM réagit au message (`nlp/talk.py`). `guardrails/talk_validation.py` retire chaque phrase qui
+  promet, juge, donne une consigne absente de l'étape, décrit l'état de la personne ou cite un nombre. S'il ne reste rien, ou avec un
+  modèle lent avant une consigne urgente, une phrase de `guardrails/conversation_texts.py` ou le message prédéfini est affiché.
+* **« J'ai la tête qui tourne »** d'un utilisateur blessé : jamais de réconfort, toujours « rappelez le 141 ou le 15 » (`feels_faint`).
+* **Une étape déjà affichée** n'est pas répétée (`step.show`), sauf si l'utilisateur demande quoi faire.
+* **Boutons de changement** : ils dépendent de l'étape et de la personne blessée (`available_events`). Pendant une question, ils sont
+  repliés sous « La situation change ? ».
 
 ## Mémoire de la conversation
 

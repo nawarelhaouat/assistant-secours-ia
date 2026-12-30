@@ -46,6 +46,8 @@ def facts_from_answer(step: str | None, question: str | None, choice: str, *, ta
     source = FactSource.TAP if tapped else FactSource.WORDS
     if question == "helper_present" and choice in {YES, NO}:
         return {FactName.HELPER.value: fact(AVAILABLE if choice == YES else UNAVAILABLE, status, source)}
+    if question == "victim_age":
+        return {FactName.AGE_GROUP.value: fact(choice, status, source)}
     if question == "compression_type" and choice == "infant":
         return {FactName.AGE_GROUP.value: fact("infant", status, source)}
     if choice == DONE and step in CALL_STEPS:
@@ -53,11 +55,24 @@ def facts_from_answer(step: str | None, question: str | None, choice: str, *, ta
     return {}
 
 
+def known_age(facts: Mapping[str, Fact]) -> str | None:
+    """Age group sure enough to leave out what concerns the others.
+
+    "My father" is an adult although nobody said so. "My son" may be a baby: still unknown.
+    """
+    item = facts.get(FactName.AGE_GROUP.value)
+    if item and item["value"] == "adult" and item["source"] != FactSource.LLM:
+        return "adult"
+    return settled(facts, FactName.AGE_GROUP)
+
+
 def answer_from_facts(question: str, facts: Mapping[str, Fact]) -> str | None:
     """Answer to a protocol question that the known facts already settle."""
     if question == "helper_present":
         helper = settled(facts, FactName.HELPER)
         return None if helper is None else YES if helper == AVAILABLE else NO
+    if question == "victim_age":
+        return known_age(facts)
     if question == "compression_type":
         age = settled(facts, FactName.AGE_GROUP)
         if age == "infant":
@@ -78,7 +93,7 @@ def rules_out(question: str, answer: str | None, facts: Mapping[str, Fact]) -> b
 def correct_answers(answers: Mapping[str, str], facts: Mapping[str, Fact]) -> dict[str, str]:
     """Answers given earlier, once a new fact has corrected them."""
     corrected = dict(answers)
-    for question in ("compression_type", "helper_present"):
+    for question in ("victim_age", "compression_type", "helper_present"):
         known = corrected.get(question)
         if known is None:
             continue
@@ -137,6 +152,8 @@ def reply_to(
     ):
         if name in fresh and facts[name]["value"] == UNAVAILABLE:
             return notice
+    if FactName.HELPER.value in fresh and set(intents) <= {Intent.MISSING_RESOURCE, Intent.NEW_SYMPTOM}:
+        return Notice.FACT_NOTED  # "I'm all alone"
     for intent, notice in (
         (Intent.ASK_HOW, Notice.HOW),
         (Intent.CONFUSED, Notice.HOW),

@@ -8,12 +8,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.application import create_app
+from app.core.config import Settings
 from app.core.exceptions import VectorStoreError
 from app.domain.protocols.knowledge import topics_for
 from app.domain.protocols.library import get_library
 from app.retrieval.retriever import Passage
 from tests.conftest import FakeInferenceClient, FakeQdrant, model_output
-from tests.integration.test_conversations import start_cpr_alert, tell
+from tests.integration.test_conversations import STRANGER, start_cpr_alert, tell
 from tests.integration.test_guidance_api import BLEEDING, BLEEDING_TEXT, BURN, BURN_TEXT, Chat
 
 
@@ -74,7 +75,7 @@ GOOD_HANDS = [
 
 
 def test_without_rewording_a_question_gets_the_validated_lines(exact):
-    start_cpr_alert(exact)
+    start_cpr_alert(exact, STRANGER)
     code, first, topic = letter("cardiac_arrest/alert_alone", "Faire les compressions")
     body = ask(exact, "comment je place mes mains", code, [first + 1])
     assert (exact.step, body["notice"]) == ("cardiac_arrest/alert_alone", "answer")
@@ -86,16 +87,16 @@ def test_without_rewording_a_question_gets_the_validated_lines(exact):
 
 
 def test_only_the_instructions_for_the_known_age_are_shown(exact):
-    start_cpr_alert(exact)
+    start_cpr_alert(exact, STRANGER)
     tell(exact, "il a 60 ans", facts=[("age_group", "adult")], intents=["answer"])
     code, _, _ = letter("cardiac_arrest/alert_alone", "Faire les compressions")
     lines = ask(exact, "comment je place mes mains", code)["reply"]["lines"]
-    assert any(line.startswith("Adulte") for line in lines)
-    assert not any(line.startswith(("Enfant", "Bébé")) for line in lines)
+    assert len(lines) == 2
+    assert lines[1].startswith("Posez le talon d'une main")  # nobody else left: no "Adulte :"
 
 
 def test_a_checked_rewording_is_shown_with_its_sources(worded):
-    start_cpr_alert(worded)
+    start_cpr_alert(worded, STRANGER)
     code, _, topic = letter("cardiac_arrest/alert_alone", "Faire les compressions")
     reply = {"covered": True, "lines": [2, 3, 4], "sentences": GOOD_HANDS}
     body = ask(worded, "comment je place mes mains", code, reply=reply)
@@ -114,7 +115,7 @@ def test_a_checked_rewording_is_shown_with_its_sources(worded):
     ],
 )
 def test_a_refused_rewording_never_reaches_the_user(worded, sentences):
-    start_cpr_alert(worded)
+    start_cpr_alert(worded, STRANGER)
     code, _, topic = letter("cardiac_arrest/alert_alone", "Faire les compressions")
     reply = {"covered": True, "lines": [2, 3, 4], "sentences": sentences}
     body = ask(worded, "comment je place mes mains", code, reply=reply)
@@ -123,14 +124,14 @@ def test_a_refused_rewording_never_reaches_the_user(worded, sentences):
 
 
 def test_the_validated_lines_are_shown_when_the_rewording_engine_fails(worded):
-    start_cpr_alert(worded)
+    start_cpr_alert(worded, STRANGER)
     code, _, _ = letter("cardiac_arrest/alert_alone", "Faire les compressions")
     body = ask(worded, "comment je place mes mains", code, reply=None)
     assert body["reply"]["lines"] and body["reply"]["reworded"] is False
 
 
 def test_a_frightened_question_gets_a_kind_word_and_an_answer(exact):
-    start_cpr_alert(exact)
+    start_cpr_alert(exact, STRANGER)
     code, _, _ = letter("cardiac_arrest/alert_alone", "Faire les compressions")
     body = ask(exact, "je panique, je mets mes mains où ??", code, intents=("ask_how", "distress"))
     assert body["notice"] == "answer_calm"
@@ -138,7 +139,7 @@ def test_a_frightened_question_gets_a_kind_word_and_an_answer(exact):
 
 
 def test_the_reminder_to_call_stops_once_they_have_called(exact):
-    start_cpr_alert(exact)
+    start_cpr_alert(exact, STRANGER)
     exact.answer("done")
     code, _, _ = letter("cardiac_arrest/cpr", "Faire les compressions")
     assert exact.body["facts"]["emergency_call"]["value"] == "called"
@@ -147,7 +148,7 @@ def test_the_reminder_to_call_stops_once_they_have_called(exact):
 
 def test_an_uncovered_question_is_not_answered_from_memory(exact, worded):
     for chat in (exact, worded):
-        start_cpr_alert(chat)
+        start_cpr_alert(chat, STRANGER)
         body = ask(chat, "je lui donne un doliprane ?", intents=("ask_other",))
         assert (body["notice"], body["reply"]) == ("no_answer", None)
 
@@ -194,14 +195,14 @@ def test_a_document_search_that_fails_gives_an_honest_reply(settings):
 
 
 def test_a_reply_does_not_stay_on_the_next_turn(exact):
-    start_cpr_alert(exact)
+    start_cpr_alert(exact, STRANGER)
     code, _, _ = letter("cardiac_arrest/alert_alone", "Faire les compressions")
     assert ask(exact, "comment je place mes mains", code)["reply"]
     assert exact.answer("done")["reply"] is None
 
 
 def test_the_answer_follows_the_language_of_the_interface(exact):
-    start_cpr_alert(exact)
+    start_cpr_alert(exact, STRANGER)
     code, _, _ = letter("cardiac_arrest/alert_alone", "Faire les compressions")
     exact.client.fake.topic = (code, [])
     exact.client.fake.intents = [("ask_how", "comment")]
@@ -212,7 +213,7 @@ def test_the_answer_follows_the_language_of_the_interface(exact):
 
 def test_a_confirmed_guess_is_acknowledged(exact):
     """Seen in a replay: "il a 70 ans" got the generic "I am here"."""
-    start_cpr_alert(exact)  # "mon père": an adult, by assumption
+    start_cpr_alert(exact, STRANGER)  # "mon père": an adult, by assumption
     assert tell(exact, "il a 70 ans", intents=("answer",))["notice"] == "fact_noted"
 
 
@@ -240,3 +241,37 @@ def test_a_question_of_the_user_does_not_reword_ours(exact):
     assert body["prompt"]["question"] == before
     body = ask(exact, "je comprends rien", intents=("confused",))
     assert body["prompt"]["question"] != before  # said more simply
+
+
+def test_the_off_switch_is_per_engine_and_per_language():
+    """Darija and the local model only reword once they are listed, after an evaluation."""
+    local = Settings(_env_file=None, llm_provider="ollama")
+    online = Settings(_env_file=None, llm_provider="groq", groq_api_key="test")
+    assert local.reply_languages == []
+    assert "darija" not in online.reply_languages
+    off = Settings(_env_file=None, llm_provider="groq", groq_api_key="test", groq_reply_languages=[])
+    assert off.reply_languages == []
+
+
+@pytest.mark.parametrize(("lang", "reworded"), [("fr", True), ("en", False), ("darija", False)])
+def test_a_language_that_is_switched_off_gets_the_validated_words(settings, lang, reworded):
+    chat = open_chat(settings, languages=["fr"], retriever=FakeRetriever())
+    start_cpr_alert(chat, STRANGER)
+    code, _, _ = letter("cardiac_arrest/alert_alone", "Faire les compressions")
+    chat.client.fake.topic = (code, [])
+    chat.client.fake.reply = {"covered": True, "lines": [2, 3, 4], "sentences": GOOD_HANDS}
+    chat.client.fake.intents = [("ask_how", "comment je place mes mains")]
+    before = chat.llm_calls
+    body = chat.say("comment je place mes mains", model_output(), response_language=lang)
+    assert body["reply"]["reworded"] is reworded
+    assert chat.llm_calls - before == (2 if reworded else 1)  # switched off: not even asked
+
+
+def test_a_model_that_contradicts_itself_gets_the_validated_lines(worded):
+    """It says that the text does not answer, and answers: the text is shown, not "no answer"."""
+    start_cpr_alert(worded, STRANGER)
+    code, _, topic = letter("cardiac_arrest/alert_alone", "Faire les compressions")
+    reply = {"covered": False, "lines": [2], "sentences": GOOD_HANDS}
+    body = ask(worded, "comment je place mes mains", code, reply=reply)
+    assert body["reply"]["lines"] == [line.text for line in topic.lines]
+    assert body["reply"]["reworded"] is False

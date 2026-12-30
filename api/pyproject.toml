@@ -42,4 +42,4 @@ py-modules = ["main"]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-"app.domain.protocols" = ["data/*.yaml"]
+"app.domain.protocols" = ["data/*.yaml", "texts/*.yaml"]

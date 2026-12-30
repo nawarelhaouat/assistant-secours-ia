@@ -53,11 +53,13 @@ export interface Step {
   // In the language of the answer. The first line is the main action, "- " starts an item of a list.
   instructions: string[];
   // Answers saved by older versions have the quotes here, with a source instead of a title.
-  techniques: { title?: string; source?: SourceSection; instructions: string[] }[];
+  techniques: { title?: string; source?: SourceSection; instructions: string[]; open?: boolean }[];
   source: SourceSection;
   // Exact quotes, in French. "o " and "§ " start the sub-levels, as in the source.
   quotes?: { source: SourceSection; lines: string[] }[];
   is_final: boolean;
+  // false: already on screen just above. Absent in answers saved by older versions.
+  show?: boolean;
 }
 
 export interface Reply {
@@ -84,6 +86,8 @@ export interface GuidanceResponse {
   changed_from: EmergencyType | null;
   notice: string;
   user_message: string;
+  // First words, a reaction to what the user wrote. Absent in answers saved by older versions.
+  lead?: string | null;
   // Answer to a question of the user. Absent in answers saved by older versions.
   reply?: Reply | null;
   step: Step | null;

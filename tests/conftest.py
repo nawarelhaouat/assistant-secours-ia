@@ -59,11 +59,19 @@ class FakeInferenceClient:
         self.facts: list[tuple[str, str, str]] = []  # (fact, value, words of the message)
         self.topic: tuple[str, list[int]] = ("none", [])  # text that answers a question, its lines
         self.reply: dict[str, Any] | None = None  # rewording; None: the engine fails
+        self.talk: str | None = None  # first words of an answer; None: the engine fails
         self.calls: list[Sequence[ChatMessage]] = []
+        self.talk_calls: list[Sequence[ChatMessage]] = []
 
     async def generate_structured(
         self, messages: Sequence[ChatMessage], json_schema: dict[str, Any]
     ) -> InferenceResult:
+        if "say" in json_schema["properties"]:  # first words, apart: they decide nothing
+            self.talk_calls.append(messages)
+            if self.talk is None or self.error is not None:
+                raise InferenceUnavailableError("no talk prepared")
+            content = json.dumps({"they_said": "...", "say": self.talk}, ensure_ascii=False)
+            return InferenceResult(content=content, model=self.model_name, latency_ms=12.0)
         self.calls.append(messages)
         if self.error is not None:
             raise self.error

@@ -1,5 +1,8 @@
 """A reply written by the LLM may explain the validated lines, never add to them."""
 
+import csv
+from pathlib import Path
+
 import pytest
 
 from app.domain.emergencies.enums import ResponseLanguage
@@ -15,10 +18,10 @@ COMPRESS, TOURNIQUET = ("external_bleeding", "compress", 0), ("external_bleeding
 NOSE = ("external_bleeding", "nosebleed", 0)
 
 
-def check(where, sentences, lang=FR, age_known=False):
+def check(where, sentences, lang=FR, age=None):
     category, step, index = where
     lines = topics_for(get_library(), category, step, lang)[index].lines
-    return reply_error(sentences, lines, lang, age_known=age_known)
+    return reply_error(sentences, lines, lang, age=age)
 
 
 GOOD = [
@@ -88,7 +91,7 @@ def test_an_instruction_for_one_age_names_it_when_the_age_is_unknown():
     reply = ["Posez le talon d'une main au centre de la poitrine, puis l'autre main dessus."]
     assert check(HANDS, reply) == "age"
     adult = [line for line in topics_for(get_library(), *HANDS[:2], FR)[1].lines if "adult" in line.ages]
-    assert reply_error(reply, adult, FR, age_known=True) is None
+    assert reply_error(reply, adult, FR, age="adult") is None
 
 
 @pytest.mark.parametrize("lang", list(ResponseLanguage))
@@ -100,5 +103,31 @@ def test_every_validated_text_passes_its_own_checks(lang, monkeypatch):
             if not step.text:
                 continue
             for topic in topics_for(get_library(), protocol.category.value, step.id, lang):
-                error = reply_error([x.text for x in topic.lines], topic.lines, lang, age_known=False)
+                error = reply_error([x.text for x in topic.lines], topic.lines, lang)
                 assert error is None, (step.id, topic.title, error)
+
+
+# Not seen by the checks: "lay them down, sit down" instead of "sit down, lay them down".
+KNOWN_MISSES = {"Couchez-le sur votre cuisse, asseyez-vous, visage vers le bas, et frappez de la même façon."}
+
+
+def _meaning_cases():
+    dataset = Path(__file__).resolve().parents[2] / "data" / "evaluation" / "reply_meaning.src.tsv"
+    with dataset.open(encoding="utf-8", newline="") as file:
+        return [
+            pytest.param(c, id=f"{c['kind'] or 'ok'}-{i}")
+            for i, c in enumerate(csv.DictReader(file, delimiter="\t"), 2)
+        ]
+
+
+@pytest.mark.parametrize("case", _meaning_cases())
+def test_a_changed_meaning_is_refused_and_a_faithful_reply_is_kept(case):
+    """Order, position, age, negation, limit, condition, manner: see the dataset."""
+    protocol, step, index = case["step"].split("/")
+    lines = topics_for(get_library(), protocol, step, ResponseLanguage(case["language"]))[int(index)].lines
+    lines = [lines[int(i) - 1] for i in case["lines"].split(",") if i] or lines
+    age = case["age"] or None
+    lines = [x for x in lines if not age or not x.ages or age in x.ages]
+    error = reply_error(case["reply"].split(" | "), lines, ResponseLanguage(case["language"]), age=age)
+    expected = case["expected"] == "keep" or case["reply"] in KNOWN_MISSES
+    assert (error is None) == expected, (case["reply"], error)

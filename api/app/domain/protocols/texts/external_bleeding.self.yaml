@@ -1,0 +1,161 @@
+# The same steps when the injured person is the user: "you", never "the person".
+# Written by the team from the quotes of data/external_bleeding.yaml. NOT YET REVIEWED by a qualified person.
+compress:
+  fr:
+    - "Appuyez fort sur la plaie avec votre main, tout de suite, et ne relâchez pas."
+    - "Si vous n'y arrivez pas, demandez à quelqu'un d'appuyer pour vous."
+    - "Allongez-vous, sur un lit, un canapé ou par terre."
+    - "Appelez le 141 ou le 15, ou faites appeler quelqu'un, et suivez leurs consignes."
+  en:
+    - "Press hard on the wound with your hand, right now, and don't let go."
+    - "If you can't manage it, ask someone to press for you."
+    - "Lie down, on a bed, a sofa or the floor."
+    - "Call 141 or 15, or have someone call, and do what they tell you."
+  ar:
+    - "اضغط بقوة على الجرح بيدك فوراً، ولا ترفع يدك."
+    - "إن لم تستطع، فاطلب من أحد أن يضغط بدلاً منك."
+    - "استلقِ على سرير أو أريكة أو على الأرض."
+    - "اتصل بالرقم 141 أو 15، أو اطلب من أحد أن يتصل، واتبع تعليماتهم."
+  darija:
+    - "ضغط بالجهد على الجرح بيدّك دابا، وما تطلقش."
+    - "إلا ما قدرتيش، قول لشي واحد يضغط ليك."
+    - "تكّا على شي ناموسية ولا سداري ولا فالأرض."
+    - "عيّط لـ141 ولا 15، ولا قول لشي واحد يعيّط، ودير اللي يقولو ليك."
+  how:
+    - title: {fr: "Bien appuyer", en: "How to press", ar: "كيف تضغط", darija: "كيفاش تضغط"}
+      fr:
+        - "Dès que possible, mettez un tissu entre votre main et la plaie, propre si vous en avez : mouchoir, torchon, vêtement. La pression sera plus efficace."
+        - "Continuez d'appuyer jusqu'à ce qu'un bandage serré prenne le relais."
+      en:
+        - "As soon as you can, put some cloth between your hand and the wound, clean if possible: a handkerchief, a towel, a piece of clothing. It makes the pressure stronger."
+        - "Keep pressing until a tight bandage takes over."
+      ar:
+        - "في أقرب وقت ممكن، ضع قماشاً بين يدك والجرح، نظيفاً إن أمكن: منديل أو فوطة أو قطعة ملابس. هذا يزيد من قوة الضغط."
+        - "واصل الضغط إلى أن تحل محله ضمادة مشدودة."
+      darija:
+        - "فأقرب وقت، دير شي ثوب بين يدّك والجرح، نقي إلا كان ممكن: كلينكس، فوطة ولا شي حوايج. هكا الضغط كيولّي قوى."
+        - "بقا ضاغط حتى تدير شي فاصمة مزيّرة فبلاصة اليد."
+pressure_dressing:
+  fr:
+    - "Faites un bandage serré à la place de votre main, pour ne plus avoir à appuyer. Si quelqu'un est là, demandez-lui de vous aider."
+    - "Pas de bandage si votre plaie est au cou, à la tête, à la poitrine ou au ventre : là, continuez d'appuyer avec la main."
+  en:
+    - "Put on a tight bandage in place of your hand, so you don't have to keep pressing. If someone is there, ask them to help."
+    - "No bandage if your wound is on the neck, head, chest or belly: there, keep pressing by hand."
+  ar:
+    - "ضع ضمادة مشدودة مكان يدك، حتى لا تضطر إلى مواصلة الضغط. إذا كان معك أحد، فاطلب منه المساعدة."
+    - "لا تضع ضمادة إذا كان جرحك في الرقبة أو الرأس أو الصدر أو البطن: في هذه الحالة واصل الضغط باليد."
+  darija:
+    - "دير فاصمة مزيّرة فبلاصة يدّك، باش ما تبقاش محتاج تضغط. إلا كان معاك شي واحد، قول ليه يعاونك."
+    - "ما تديرش الفاصمة إلا كان الجرح ديالك فالعنق ولا الراس ولا الصدر ولا الكرش: تما بقا ضاغط باليد."
+tourniquet:
+  fr:
+    - "Posez un garrot : appuyer ne suffit pas sur ce bras ou cette jambe. Si quelqu'un est là, faites-vous aider."
+    - "Placez-le quelques centimètres au-dessus de la plaie (5 à 7 cm si possible), entre la plaie et le haut du membre. Jamais sur une articulation."
+    - "Notez l'heure à laquelle vous l'avez posé, pour la donner aux secours."
+  en:
+    - "Put on a tourniquet: pressing isn't enough on this arm or leg. If someone is there, get them to help."
+    - "Place it a few centimetres above the wound (5 to 7 cm if possible), between the wound and the top of the limb. Never on a joint."
+    - "Note the time you put it on, so you can tell the emergency team."
+  ar:
+    - "ضع عاصبة (غارو): الضغط لا يكفي على هذه الذراع أو الساق. إذا كان معك أحد، فاطلب منه المساعدة."
+    - "ضعها على بعد بضعة سنتيمترات فوق الجرح (من 5 إلى 7 سم إن أمكن)، بين الجرح وأعلى الطرف. لا تضعها أبداً على مفصل."
+    - "سجّل ساعة وضعها لتخبر بها فريق الإسعاف."
+  darija:
+    - "دير گارو: الضغط ما كافيش فهاد الذراع ولا هاد الرجل. إلا كان معاك شي واحد، قول ليه يعاونك."
+    - "ديرو شي سنتيمترات فوق من الجرح (من 5 حتى 7 سنتيم إلا كان ممكن)، بين الجرح والفوق ديال الذراع ولا الرجل. عمّرك ما ديرو على شي مفصل."
+    - "كتب الساعة فاش درتيه، باش تقولها للإسعاف."
+keep_pressing:
+  fr:
+    - "Continuez d'appuyer, sans relâcher. Si vous fatiguez, demandez à quelqu'un de prendre le relais."
+    - "Si vous vous sentez plus mal, rappelez tout de suite le 141 ou le 15."
+  en:
+    - "Keep pressing, without letting go. If you get tired, ask someone to take over."
+    - "If you feel worse, call 141 or 15 again straight away."
+  ar:
+    - "واصل الضغط دون توقف. إذا تعبت، فاطلب من أحد أن يضغط مكانك."
+    - "إذا ساءت حالتك، فاتصل مجدداً بالرقم 141 أو 15 فوراً."
+  darija:
+    - "بقا ضاغط، بلا ما تطلق. إلا عييتي، قول لشي واحد يضغط فبلاصتك."
+    - "إلا تزاد عليك الحال، عاود عيّط لـ141 ولا 15 دغيا."
+watch:
+  fr:
+    - "Restez au repos et couvrez-vous : avoir froid aggraverait votre état."
+    - "Si vous pouvez, ne restez pas seul : demandez à quelqu'un de venir près de vous."
+    - "Regardez régulièrement si le saignement reste arrêté."
+    - "Si vous transpirez beaucoup, si vous avez froid, si vous devenez très pâle ou si vous vous sentez partir, rappelez le 141 ou le 15."
+  en:
+    - "Rest and keep yourself covered: getting cold would make you worse."
+    - "If you can, don't stay alone: ask someone to come and be with you."
+    - "Check regularly that the bleeding stays stopped."
+    - "If you sweat a lot, feel cold, turn very pale or feel you're going to pass out, call 141 or 15 again."
+  ar:
+    - "ابقَ مرتاحاً وتغطَّ جيداً: البرد يزيد حالتك سوءاً."
+    - "إن أمكن، لا تبقَ وحدك: اطلب من أحد أن يأتي إلى جانبك."
+    - "تأكد بانتظام من أن النزيف ما زال متوقفاً."
+    - "إذا تعرّقت كثيراً أو شعرت بالبرد أو شحب وجهك بشدة أو أحسست أنك ستفقد الوعي، فاتصل مجدداً بالرقم 141 أو 15."
+  darija:
+    - "بقا مرتاح وتغطّى مزيان: البرد كيزيد عليك الحال."
+    - "إلا قدرتي، ما تبقاش بوحدك: قول لشي واحد يجي حداك."
+    - "شوف مرة مرة واش الدم باقي حابس."
+    - "إلا عرقتي بزاف، حسيتي بالبرد، صفاريتي بزاف ولا حسيتي براسك غادي تغيب، عاود عيّط لـ141 ولا 15."
+nosebleed:
+  fr:
+    - "Asseyez-vous, la tête penchée en avant. Ne vous allongez pas."
+    - "Mouchez-vous fort, puis pincez vos deux narines avec les doigts pendant 10 minutes, sans relâcher."
+    - "Demandez un avis médical si le saignement continue ou recommence, s'il vient après une chute ou un coup, ou si vous prenez des médicaments, surtout ceux qui font saigner plus."
+  en:
+    - "Sit down with your head leaning forward. Don't lie down."
+    - "Blow your nose hard, then pinch both nostrils with your fingers for 10 minutes without letting go."
+    - "Get medical advice if it doesn't stop or starts again, if it came after a fall or a blow, or if you take medicines, especially ones that increase bleeding."
+  ar:
+    - "اجلس ورأسك مائل إلى الأمام. لا تستلقِ."
+    - "تمخّط بقوة، ثم اضغط على فتحتي أنفك بأصابعك لمدة 10 دقائق دون توقف."
+    - "اطلب رأياً طبياً إذا لم يتوقف النزيف أو عاد، أو إذا حدث بعد سقوط أو ضربة، أو إذا كنت تتناول أدوية، خصوصاً التي تزيد النزيف."
+  darija:
+    - "گلس وراسك مايل للقدام. ما تتكّاش."
+    - "تمخّط بالجهد، ومن بعد زيّر على جوج مناخر بصباعك 10 دقايق بلا ما تطلق."
+    - "سوّل الطبيب إلا ما حبسش الدم ولا رجع، إلا جا من بعد شي طيحة ولا ضربة، ولا إلا كنتي كتاخد شي دوا، خصوصاً اللي كيزيد الدم يسيل."
+vomiting_blood:
+  fr:
+    - "Mettez-vous dans la position où vous vous sentez le mieux."
+    - "Appelez le 141 ou le 15, ou faites appeler quelqu'un, et suivez leurs consignes."
+  en:
+    - "Get into whatever position feels best for you."
+    - "Call 141 or 15, or have someone call, and do what they tell you."
+  ar:
+    - "اتخذ الوضعية التي تريحك أكثر."
+    - "اتصل بالرقم 141 أو 15، أو اطلب من أحد أن يتصل، واتبع تعليماتهم."
+  darija:
+    - "دير الوضعية اللي كترتاح فيها."
+    - "عيّط لـ141 ولا 15، ولا قول لشي واحد يعيّط، ودير اللي يقولو ليك."
+lay_down:
+  fr:
+    - "Allongez-vous."
+    - "Appelez le 141 ou le 15, ou faites appeler quelqu'un, et suivez leurs consignes."
+  en:
+    - "Lie down."
+    - "Call 141 or 15, or have someone call, and do what they tell you."
+  ar:
+    - "استلقِ."
+    - "اتصل بالرقم 141 أو 15، أو اطلب من أحد أن يتصل، واتبع تعليماتهم."
+  darija:
+    - "تكّا."
+    - "عيّط لـ141 ولا 15، ولا قول لشي واحد يعيّط، ودير اللي يقولو ليك."
+orifice_watch:
+  fr:
+    - "Restez au repos, à l'abri de la chaleur, du froid et de la pluie."
+    - "Si vous pouvez, ne restez pas seul : demandez à quelqu'un de venir près de vous."
+    - "Si vous vous sentez plus mal, rappelez le 141 ou le 15."
+  en:
+    - "Rest, away from heat, cold and rain."
+    - "If you can, don't stay alone: ask someone to come and be with you."
+    - "If you feel worse, call 141 or 15 again."
+  ar:
+    - "ابقَ مرتاحاً، بعيداً عن الحر والبرد والمطر."
+    - "إن أمكن، لا تبقَ وحدك: اطلب من أحد أن يأتي إلى جانبك."
+    - "إذا ساءت حالتك، فاتصل مجدداً بالرقم 141 أو 15."
+  darija:
+    - "بقا مرتاح، بعيد على السخونية والبرد والشتا."
+    - "إلا قدرتي، ما تبقاش بوحدك: قول لشي واحد يجي حداك."
+    - "إلا تزاد عليك الحال، عاود عيّط لـ141 ولا 15."

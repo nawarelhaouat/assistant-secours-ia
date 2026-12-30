@@ -18,7 +18,7 @@ steps:
     explains: [cpr]
     instructions:
       - "si un tiers est présent, lui demander d’alerter les secours, et de ramener et installer un DAE"
-    next: {done: cpr}
+    next: {done: age}
 
   - id: alert_alone
     title: {fr: "Alerter seul, sans retarder la réanimation", en: "Call alone, without delaying CPR", ar: "الاتصال بمفردك دون تأخير الإنعاش", darija: "عيّط بوحدك بلا ما تعطّل الإنعاش"}
@@ -31,7 +31,14 @@ steps:
       - "o si un DAE est proche :"
       - "§ le mettre en œuvre le plus tôt possible et suivre ses indications vocales ;"
       - "§ interrompre le massage cardiaque le moins possible."
-    next: {done: cpr}
+    next: {done: age}
+
+  # After the call, which never waits for it. Skipped when the age is known.
+  - id: age
+    title: {fr: "Quel âge", en: "How old", ar: "العمر", darija: "شحال فالعمر"}
+    explains: [cpr]
+    question: victim_age
+    next: {infant: cpr, child: cpr, adult: cpr}
 
   - id: cpr
     title: {fr: "Réanimation cardio-pulmonaire", en: "Cardiopulmonary resuscitation (CPR)", ar: "الإنعاش القلبي الرئوي", darija: "الإنعاش ديال القلب والتنفس"}

@@ -49,8 +49,11 @@ def tell(chat, text, *, intents=(), facts=(), answers=None, **output):
     return chat.say(text, model_output(**output))
 
 
-def start_cpr_alert(chat):
-    chat.say(ARREST_TEXT, ARREST)
+STRANGER = "Quelqu'un ne répond plus et ne respire pas"  # of unknown age
+
+
+def start_cpr_alert(chat, text=ARREST_TEXT):
+    chat.say(text, ARREST)
     chat.answer("no")  # alone
     assert chat.step == "cardiac_arrest/alert_alone"
 
@@ -116,8 +119,8 @@ def test_a_missing_object_gets_the_validated_alternative_or_an_honest_reply(chat
 
 def test_the_victim_turns_out_to_be_a_baby(chat):
     chat.say(CHOKING_TEXT, CHOKING)
+    chat.answer("child")
     chat.answer("no")
-    chat.answer("adult_or_child")
     assert chat.step == "choking/abdominal_compressions"
     body = tell(chat, "c'est un bébé de 8 mois en fait", intents=["correction"])
     assert (chat.step, body["notice"]) == ("choking/infant_compressions", "fact_noted")
@@ -138,8 +141,7 @@ def test_a_corrected_baby_is_no_longer_a_baby(chat):
 def test_my_son_is_only_an_assumption(chat):
     body = chat.say(CHOKING_TEXT, CHOKING)
     assert body["facts"]["age_group"] == {"value": "child", "status": "assumed"}
-    chat.answer("no")
-    assert chat.step == "choking/choose_compressions"
+    assert chat.step == "choking/age"
 
 
 def test_what_the_user_said_about_help_is_not_asked_again(chat):

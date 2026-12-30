@@ -50,6 +50,8 @@ class Notice(StrEnum):
     ANSWER = "answer"  # an answer to the question follows, in ``reply``
     ANSWER_CALM = "answer_calm"  # the same, to somebody who is afraid
     STARTED_CALLED = "started_called"  # like STARTED, when the services were already called
+    HELLO = "hello"
+    THANKS = "thanks"
     ANALYSIS_FAILED = "analysis_failed"  # during a guidance: the step stays
     COMPLETED = "completed"
     STOPPED_UNCLEAR = "stopped_unclear"
@@ -206,6 +208,18 @@ NOTICES: dict[Notice, Texts] = {
         "ar": f"ابقَ على الخط مع الرقم {_N['ar']}، مع تشغيل مكبر الصوت. سأرشدك خطوة بخطوة.",
         "darija": f"خلّي {_N['darija']} فالخط، والهوت پارلور شاعل. غادي نوجّهك خطوة بخطوة.",
     },
+    Notice.HELLO: {
+        "fr": "Bonjour, je suis là pour vous aider. Racontez-moi ce qui se passe, avec vos mots : c'est pour vous ou pour quelqu'un d'autre ?",
+        "en": "Hello, I'm here to help. Tell me what's happening, in your own words: is it about you or someone else?",
+        "ar": "مرحباً، أنا هنا لمساعدتك. أخبرني بما يحدث بكلماتك: هل الأمر يخصك أم يخص شخصاً آخر؟",
+        "darija": "السلام، أنا هنا باش نعاونك. عاود ليا شنو واقع بالهضرة ديالك: واش هادشي عليك ولا على شي واحد آخر؟",
+    },
+    Notice.THANKS: {
+        "fr": "Avec plaisir. Je reste là : écrivez-moi si quelque chose change.",
+        "en": "You're welcome. I'm still here: write to me if anything changes.",
+        "ar": "على الرحب والسعة. أنا هنا: اكتب لي إذا تغيّر أي شيء.",
+        "darija": "بلا جميل. أنا باقي هنا: كتب ليا إلا تبدّلات شي حاجة.",
+    },
     Notice.ANALYSIS_FAILED: {
         "fr": f"Je n'ai pas pu lire votre message. Continuez cette étape, ou appelez le {_N['fr']}.",
         "en": f"I couldn't read your message. Carry on with this step, or call {_N['en']}.",
@@ -268,6 +282,18 @@ EVENT_LABELS: dict[SituationEvent, Texts] = {
         "en": "Breathing normally again",
         "ar": "عاد يتنفس بشكل طبيعي",
         "darija": "رجع كيتنفس مزيان",
+    },
+    SituationEvent.BLEEDING_AGAIN: {
+        "fr": "Ça saigne de nouveau",
+        "en": "It's bleeding again",
+        "ar": "عاد النزيف",
+        "darija": "رجع الدم كيسيل",
+    },
+    SituationEvent.FEELS_WORSE: {
+        "fr": "Je me sens plus mal",
+        "en": "I feel worse",
+        "ar": "أشعر أن حالتي تسوء",
+        "darija": "كنحس براسي كثر عيان",
     },
     SituationEvent.HELP_ARRIVED: {
         "fr": "Les secours sont arrivés",

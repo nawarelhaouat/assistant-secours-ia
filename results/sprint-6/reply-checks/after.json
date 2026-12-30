@@ -1,0 +1,14 @@
+{
+  "team": {
+    "wrong_refused": "80/80",
+    "wrong_shown_by_kind": {},
+    "faithful_kept": "40/40"
+  },
+  "model": {
+    "wrong_refused": "21/22",
+    "wrong_shown_by_kind": {
+      "order": 1
+    },
+    "faithful_kept": "16/16"
+  }
+}

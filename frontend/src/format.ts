@@ -55,7 +55,7 @@ const SAME_STEP = new Set<GuidanceResponse["notice"]>([
 
 /** Step to write in this answer. */
 export function newStepOf({ notice, step }: GuidanceResponse) {
-  return step && !SAME_STEP.has(notice) ? step : null;
+  return step && (step.show ?? !SAME_STEP.has(notice)) ? step : null;
 }
 
 /**
@@ -64,7 +64,8 @@ export function newStepOf({ notice, step }: GuidanceResponse) {
  */
 export function currentStepOf(response: GuidanceResponse) {
   const { reply, step } = response;
-  return reply && step && step.instructions.length > 0 && !newStepOf(response) ? step : null;
+  const kept = reply || step?.show === false;
+  return kept && step && step.instructions.length > 0 && !newStepOf(response) ? step : null;
 }
 
 /** "PSC, sheet 02PR07, p. 45-46". The code is missing for some passages. */
@@ -73,8 +74,24 @@ export function sourceDetails(t: Texts, { section_code, page_start, page_end }: 
   return `${sheet}${pages(t, page_start, page_end)}`;
 }
 
+/** General messages, useless after first words that answer what the user wrote. The others are about safety. */
+const REPLACED_BY_LEAD = new Set<GuidanceResponse["notice"]>([
+  "question",
+  "next_step",
+  "noted",
+  "not_understood",
+  "keep_going",
+  "how",
+  "now",
+  "reassure",
+  "fact_noted",
+  "answer",
+  "answer_calm",
+]);
+
 /** Message to show and read aloud. Null when the step or the question speaks for itself. */
-export function messageOf({ notice, step, prompt, reply, user_message }: GuidanceResponse): string | null {
+export function messageOf({ notice, step, prompt, reply, user_message, lead }: GuidanceResponse): string | null {
+  if (lead && REPLACED_BY_LEAD.has(notice)) return null;
   // "Here is what the sheets say" only introduces exact words.
   if (notice === "answer" && reply?.reworded) return null;
   // "Call 141 or 15" is not said twice in the same answer.
@@ -87,7 +104,7 @@ export function responseText(response: GuidanceResponse, t: Texts): string {
   const { prompt } = response;
   const step = newStepOf(response);
   const message = messageOf(response);
-  const parts = message ? [message] : [];
+  const parts = [response.lead, message].filter((text): text is string => Boolean(text));
   if (response.reply) {
     parts.push(...response.reply.lines);
     if (response.reply.reminder) parts.push(response.reply.reminder);

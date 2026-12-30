@@ -19,6 +19,7 @@ export function BotMessage({ response, onAnswer }: Props) {
   const message = messageOf(response);
   return (
     <div className="bot-content">
+      {response.lead && <p dir="auto">{response.lead}</p>}
       {message && <p dir="auto">{message}</p>}
 
       {response.reply && <ReplyCard reply={response.reply} />}
@@ -56,17 +57,32 @@ export function BotMessage({ response, onAnswer }: Props) {
         </div>
       )}
 
-      {onAnswer && response.events.length > 0 && (
-        <div className="choices changes" role="group" aria-label={t.answer.changed}>
-          {response.events.map((e) => (
-            <button key={e.id} type="button" className="quiet" onClick={() => onAnswer(e.label, { event: e.id })}>
-              {e.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* While something is asked, only its answers are offered. The changes wait behind one line. */}
+      {onAnswer &&
+        response.events.length > 0 &&
+        (prompt ? (
+          <details className="changes">
+            <summary>{t.answer.changed}</summary>
+            <Changes response={response} onAnswer={onAnswer} />
+          </details>
+        ) : (
+          <Changes response={response} onAnswer={onAnswer} />
+        ))}
 
       <Sources response={response} />
+    </div>
+  );
+}
+
+function Changes({ response, onAnswer }: Required<Props>) {
+  const { t } = useI18n();
+  return (
+    <div className="choices" role="group" aria-label={t.answer.changed}>
+      {response.events.map((e) => (
+        <button key={e.id} type="button" className="quiet change" onClick={() => onAnswer(e.label, { event: e.id })}>
+          {e.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -98,7 +114,7 @@ function StepCard({ step }: { step: Step }) {
     <section className="protocol">
       <Lines lines={step.instructions} french={!step.quotes} lead />
       {step.techniques.map((technique, i) => (
-        <details key={i}>
+        <details key={i} open={technique.open}>
           <summary dir="auto">{technique.title ?? `${t.answer.how}: ${technique.source?.section_title}`}</summary>
           <Lines lines={technique.instructions} french={!technique.title} />
         </details>

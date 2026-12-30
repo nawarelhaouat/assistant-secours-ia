@@ -35,6 +35,7 @@ class FactName(StrEnum):
     HELPER = "helper"
     DEFIBRILLATOR = "defibrillator"
     EMERGENCY_CALL = "emergency_call"
+    VICTIM = "victim"  # "self": the user is the hurt person. Read by keywords or a tap, never by the LLM
 
 
 AVAILABLE, UNAVAILABLE = "available", "unavailable"

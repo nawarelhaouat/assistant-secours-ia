@@ -41,3 +41,12 @@ def test_any_change_gives_another_fingerprint():
     after = copy.deepcopy(before)
     after["protocols"][0]["steps"][0]["next"] = {}
     assert pack.fingerprint(before) != pack.fingerprint(after)
+
+
+def test_the_sample_of_replies_is_up_to_date():
+    """After a change of the checks, run: python scripts/build_reply_sample.py --page-only"""
+    spec = importlib.util.spec_from_file_location("reply_sample", ROOT / "scripts" / "build_reply_sample.py")
+    sample = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sample)
+    records = {f.stem: sample.load(f) for f in sorted(sample.RECORDS.glob("*.jsonl"))}
+    assert sample.PAGE.read_text(encoding="utf-8") == sample.render(records)

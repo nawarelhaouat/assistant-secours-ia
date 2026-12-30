@@ -576,7 +576,9 @@ h1 { font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); line-height: 1.18; font-w
   text-align: start;
 }
 .choice:hover { filter: brightness(1.06); }
-.changes .quiet { min-height: 44px; white-space: normal; text-align: start; }
+.quiet.change { min-height: 44px; white-space: normal; text-align: start; }
+.changes > summary { padding: 4px 0; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+.changes > .choices { margin-top: 8px; }
 
 .protocol h2 { margin-bottom: 8px; font-size: 1.06rem; line-height: 1.3; }
 /* position: relative is needed by ProtocolText, which measures offsetTop from this box. */

@@ -35,6 +35,17 @@ class Question:
     asked_once: bool = False
     # Plainer wording, used when the reply to ``text`` was not understood.
     simpler: Texts | None = None
+    # Answers that only the known facts give: no button.
+    implied: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
+class SelfWording:
+    """The same question, asked to the hurt person. ``choices``: those that make sense for them."""
+
+    text: Texts
+    simpler: Texts | None = None
+    choices: Mapping[str, Texts] | None = None
 
 
 def _choices(*ids: str) -> dict[str, Texts]:
@@ -149,26 +160,46 @@ QUESTIONS: dict[str, Question] = {
         },
         answered_by_sign=(ReportedSign.UNABLE_TO_SPEAK_OR_COUGH, NO),
     ),
-    "compression_type": Question(
+    "victim_age": Question(
         text={
-            "fr": "Qui s'étouffe ?",
-            "en": "Who is choking?",
-            "ar": "من الذي يختنق؟",
-            "darija": "شكون اللي مخنوق؟",
+            "fr": "C'est un bébé, un enfant ou un adulte ?",
+            "en": "Is it a baby, a child or an adult?",
+            "ar": "هل هو رضيع أم طفل أم بالغ؟",
+            "darija": "واش تربية، ولا دري، ولا كبير؟",
         },
         simpler={
-            "fr": "Est-ce un bébé, ou une personne plus grande ?",
-            "en": "Is it a baby, or someone older?",
-            "ar": "هل هو رضيع أم شخص أكبر؟",
-            "darija": "واش تربية صغيرة ولا شي حد كبر منها؟",
+            "fr": "Quel âge à peu près ? Les gestes ne sont pas les mêmes.",
+            "en": "Roughly how old? The gestures are not the same.",
+            "ar": "كم عمره تقريباً؟ الحركات تختلف حسب العمر.",
+            "darija": "شحال فعمرو تقريباً؟ الحركات ماشي بحال بحال.",
         },
         choices={
-            "adult_or_child": {
-                "fr": "Un adulte ou un enfant",
-                "en": "An adult or a child",
-                "ar": "بالغ أو طفل",
-                "darija": "كبير ولا طفل",
+            "infant": {
+                "fr": "Un bébé (moins d'un an)",
+                "en": "A baby (under one)",
+                "ar": "رضيع (أقل من سنة)",
+                "darija": "تربية (قل من عام)",
             },
+            "child": {"fr": "Un enfant", "en": "A child", "ar": "طفل", "darija": "دري"},
+            "adult": {"fr": "Un adulte", "en": "An adult", "ar": "بالغ", "darija": "كبير"},
+        },
+        asked_once=True,
+    ),
+    "compression_type": Question(
+        text={
+            "fr": "Pouvez-vous entourer son ventre avec vos bras ?",
+            "en": "Can you get your arms around their belly?",
+            "ar": "هل تستطيع أن تحيط بطنه بذراعيك؟",
+            "darija": "واش تقدر تدوّر ذراعيك على كرشو؟",
+        },
+        simpler={
+            "fr": "Essayez de passer vos bras autour de son ventre, par derrière. Vous y arrivez ?",
+            "en": "Try to put your arms around their belly from behind. Can you do it?",
+            "ar": "حاول أن تلفّ ذراعيك حول بطنه من الخلف. هل تستطيع؟",
+            "darija": "جرّب تدوّر ذراعيك على كرشو من اللور. واش قدرتي؟",
+        },
+        choices={
+            "adult_or_child": CHOICE_LABELS[YES],
             "infant": {
                 "fr": "Un bébé de moins d'un an",
                 "en": "A baby under one",
@@ -176,12 +207,13 @@ QUESTIONS: dict[str, Question] = {
                 "darija": "تربية قل من عام",
             },
             "cannot_encircle": {
-                "fr": "Une personne enceinte, obèse ou alitée",
-                "en": "Someone pregnant, very overweight or bedridden",
-                "ar": "شخص بدين أو امرأة حامل أو شخص طريح الفراش",
-                "darija": "شخص غليظ بزاف، حاملة ولا ناعس فالفراش",
+                "fr": "Non (enceinte, obèse ou alitée)",
+                "en": "No (pregnant, very overweight or bedridden)",
+                "ar": "لا (حامل أو بدين أو طريح الفراش)",
+                "darija": "لا (حاملة، غليظ بزاف ولا ناعس فالفراش)",
             },
         },
+        implied=frozenset({"infant"}),  # the age was asked before
         asked_once=True,
     ),
     "bleeding_site": Question(
@@ -305,3 +337,108 @@ QUESTIONS: dict[str, Question] = {
         choices=_choices(YES, NO, UNKNOWN),
     ),
 }
+
+# Asked when the user is the hurt person: a question that is not here already suits them.
+SELF_QUESTIONS: dict[str, SelfWording] = {
+    "breathing_normally": SelfWording(
+        text={
+            "fr": "Arrivez-vous à respirer normalement ?",
+            "en": "Can you breathe normally?",
+            "ar": "هل تستطيع التنفس بشكل طبيعي؟",
+            "darija": "واش قادر تتنفس مزيان؟",
+        },
+    ),
+    "trauma_or_unknown_cause": SelfWording(
+        text={
+            "fr": "Avez-vous reçu un coup, ou êtes-vous tombé ?",
+            "en": "Were you hit, or did you fall?",
+            "ar": "هل تلقيت ضربة أو سقطت؟",
+            "darija": "واش تضربتي ولا طحتي؟",
+        },
+    ),
+    "able_to_cough": SelfWording(
+        text={
+            "fr": "Pouvez-vous parler ou tousser ?",
+            "en": "Can you speak or cough?",
+            "ar": "هل تستطيع الكلام أو السعال؟",
+            "darija": "واش قادر تهضر ولا تكحّ؟",
+        },
+    ),
+    "airway_cleared": SelfWording(
+        text={
+            "fr": "Arrivez-vous de nouveau à tousser, parler ou respirer ?",
+            "en": "Can you cough, speak or breathe again?",
+            "ar": "هل عدت تستطيع السعال أو الكلام أو التنفس؟",
+            "darija": "واش رجعتي قادر تكحّ ولا تهضر ولا تتنفس؟",
+        },
+    ),
+    "still_coughing": SelfWording(
+        text={
+            "fr": "Comment vous sentez-vous maintenant ?",
+            "en": "How are you now?",
+            "ar": "كيف تشعر الآن؟",
+            "darija": "كيفاش كتحس دابا؟",
+        },
+        simpler={
+            "fr": "Respirez-vous bien, ou n'arrivez-vous plus à tousser ?",
+            "en": "Are you breathing well, or can you no longer cough?",
+            "ar": "هل تتنفس جيداً، أم لم تعد تستطيع السعال؟",
+            "darija": "واش كتتنفس مزيان، ولا ما بقيتيش قادر تكحّ؟",
+        },
+        choices={
+            "relieved": {
+                "fr": "Je respire bien",
+                "en": "I'm breathing well",
+                "ar": "أتنفس جيداً",
+                "darija": "كنتنفس مزيان",
+            },
+            NO: {
+                "fr": "Je n'arrive plus à tousser",
+                "en": "I can't cough any more",
+                "ar": "لم أعد أستطيع السعال",
+                "darija": "ما بقيتش قادر نكحّ",
+            },
+        },
+    ),
+    "compression_type": SelfWording(
+        text={
+            "fr": "Êtes-vous enceinte, en fort surpoids ou alité ?",
+            "en": "Are you pregnant, very overweight or bedridden?",
+            "ar": "هل أنتِ حامل، أو لديك وزن زائد كبير، أو طريح الفراش؟",
+            "darija": "واش حاملة، ولا غليظ بزاف، ولا ناعس فالفراش؟",
+        },
+        choices={"cannot_encircle": CHOICE_LABELS[YES], "adult_or_child": CHOICE_LABELS[NO]},
+    ),
+    "bleeding_controlled": SelfWording(
+        text={
+            "fr": "Quand vous appuyez, est-ce que ça s'arrête de saigner ?",
+            "en": "When you press, does the bleeding stop?",
+            "ar": "عندما تضغط، هل يتوقف النزيف؟",
+            "darija": "ملي كتضغط، واش الدم كيحبس؟",
+        },
+    ),
+    "vomits_blood": SelfWording(
+        text={
+            "fr": "Est-ce que vous vomissez ou crachez du sang ?",
+            "en": "Are you vomiting or spitting blood?",
+            "ar": "هل تتقيأ دماً أو تبصقه؟",
+            "darija": "واش كتتقيّا ولا كتبزق الدم؟",
+        },
+        simpler={
+            "fr": "Est-ce que du sang sort de votre bouche ?",
+            "en": "Is blood coming out of your mouth?",
+            "ar": "هل يخرج الدم من فمك؟",
+            "darija": "واش الدم خارج من الفم ديالك؟",
+        },
+    ),
+}
+
+
+def asked(name: str, *, to_victim: bool = False) -> tuple[Texts, Texts | None, Mapping[str, Texts]]:
+    """Wording of a question, its plainer wording, and its answers."""
+    question = QUESTIONS[name]
+    own = SELF_QUESTIONS.get(name) if to_victim else None
+    if own is None:
+        offered = {c: label for c, label in question.choices.items() if c not in question.implied}
+        return question.text, question.simpler, offered
+    return own.text, own.simpler or own.text, own.choices or question.choices

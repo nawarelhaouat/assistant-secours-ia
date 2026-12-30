@@ -16,6 +16,7 @@ efficacité auprès de vraies personnes. **Rien n'est validé médicalement.**
 | Réponses tapées, phrases jamais vues par les mots-clés | 36 phrases, 4 langues | **29 / 36**, 0 fausse, 7 non comprises |
 | Réponses tapées, phrases qui ont servi à écrire les mots-clés | 88 phrases | 86 / 88, 0 fausse |
 | Questions pendant une étape : bon texte validé choisi (30 décembre) | 38 questions, 4 langues | 37 / 38, sans reformulation |
+| Réponses reformulées au sens faux : arrêtées, sur des réponses jamais vues par les contrôles (30 décembre) | 22 fausses, 16 fidèles | **16 / 22**, 16 / 16 fidèles gardées |
 | Durée de la première réponse, en guidage | 36 scénarios | médiane 20 s, maximum 32 s |
 
 Le guidage a été mesuré deux fois, avant et après l'ajout des réponses tapées, avec le même résultat.
@@ -49,6 +50,11 @@ Détails : [guidage](../../results/sprint-5/guidance-run-2/guidance_report.md),
 * Les 38 questions ont servi à régler le choix du texte : sur des questions nouvelles, le résultat sera sans doute moins bon.
 * Reformulations du modèle local : 15 acceptées sur 30 lors d'un essai. Certaines, fidèles mot à mot, oubliaient une
   partie du geste. Elles restent donc désactivées (`OLLAMA_REPLY_LANGUAGES=[]`).
+* Contrôles des reformulations : 80 réponses fausses écrites par l'équipe (ordre, position, âge, négation, limite, condition)
+  n'étaient arrêtées que 29 fois ; elles le sont toutes depuis que des contrôles ont été écrits pour elles. Sur 22 autres,
+  écrites ensuite par `qwen2.5:7b`, 16 étaient arrêtées (14 avec les anciens contrôles). Cinq des six manquées le sont
+  maintenant, mais ce dernier score ne prouve rien : **le chiffre à retenir est 16 / 22**. D'autres erreurs passeront.
+* Reformulations du modèle local, relues une à une : 16 montrées sur 28. Aucun sens faux repéré, mais plusieurs réponses incomplètes.
 * Non mesurés : Groq (y compris ses reformulations), la darija dictée au micro, la qualité des gestes réalisés.
 * Les durées ont été relevées sur une machine qui faisait aussi d'autres tâches.
 
@@ -62,6 +68,8 @@ Détails : [guidage](../../results/sprint-5/guidance-run-2/guidance_report.md),
   réponse. Une erreur dangereuse (signe vital manqué, bon signe ou « c'est fait » inventé) est comptée à part.
 * **Réponses aux questions.** 38 questions posées pendant une étape (`replies.src.tsv`) : le bon texte validé est-il choisi,
   et, avec `--reword`, combien de reformulations passent les contrôles. Les reformulations acceptées doivent être relues.
+* **Contrôles des reformulations.** `reply_meaning.src.tsv` : réponses fidèles ou fausses d'une seule façon, sans modèle.
+  La colonne `author` sépare celles de l'équipe et celles écrites par le modèle, puis triées à la main.
 * Une panne compte toujours comme une erreur. Aucun résultat n'est simulé : si l'API n'est pas prête, le script s'arrête.
 
 ## Refaire les mesures
@@ -73,6 +81,8 @@ python scripts/evaluate_guidance.py --model-label "qwen2.5:7b" --output results/
 python scripts/evaluate_answers.py --dataset data/evaluation/answers_unseen.src.tsv --output results/sprint-5/answers-unseen-run-2
 python scripts/evaluate_understanding.py --output results/sprint-6/understanding-run-1
 python scripts/evaluate_replies.py --output results/sprint-6/replies-run-1
+python scripts/evaluate_reply_checks.py --output results/sprint-6/reply-checks/after.json
+python scripts/build_reply_sample.py
 python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --dataset data/evaluation/classification_cases_en.json --output results/sprint-5/classification-en-run-2
 python scripts/evaluate_classification.py --model-label "qwen2.5:7b" --output results/sprint-5/classification-run-3
 ```

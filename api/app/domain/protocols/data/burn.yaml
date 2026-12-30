@@ -14,6 +14,7 @@ steps:
 
   - id: cool
     title: {fr: "Refroidir la brûlure", en: "Cool the burn", ar: "تبريد الحرق", darija: "برّد الحرقة"}
+    explains: [severe]  # what must not be put on a burn
     instructions:
       - "refroidir immédiatement la surface brûlée tout en retirant les vêtements, et les bijoux."
       - "Avec de l'eau courante tempérée et à faible pression. Pendant au moins 10 minutes, idéalement 20 minutes."
@@ -22,7 +23,7 @@ steps:
 
   - id: severity
     title: {fr: "Évaluer la gravité", en: "Assess the severity", ar: "تقييم الخطورة", darija: "شوف واش الحرقة خطيرة"}
-    explains: [cool]
+    explains: [cool, severe]
     instructions:
       - "brûlure grave, dès lors que l’on est en présence :"
       - "o d’une ou plusieurs cloques dont la surface totale est supérieure à celle de la moitié de la paume de la main de la victime ;"

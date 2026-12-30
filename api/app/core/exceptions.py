@@ -31,6 +31,10 @@ class InferenceError(AppError):
 class InferenceUnavailableError(InferenceError):
     """The inference engine cannot be reached or the model is not available."""
 
+    def __init__(self, message: str = "", retry_after_s: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after_s = retry_after_s  # when the engine says how long to wait
+
 
 class InferenceTimeoutError(InferenceError):
     """The inference engine did not answer within the configured timeout."""

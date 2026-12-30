@@ -59,11 +59,15 @@ async def guide(
 ) -> JSONResponse:
     session_id = payload.session_id
     if session_id is None:
-        session_id, state = await service.start(payload.message or "", payload.language)
+        session_id, state = await service.start(
+            payload.message or "", payload.language, payload.response_language
+        )
     elif payload.answer is not None:
-        state = await service.send_choice(session_id, payload.answer.prompt_id, payload.answer.choice)
+        state = await service.send_choice(
+            session_id, payload.answer.prompt_id, payload.answer.choice, payload.response_language
+        )
     elif payload.event is not None:
-        state = await service.send_event(session_id, payload.event)
+        state = await service.send_event(session_id, payload.event, payload.response_language)
     else:
         state = await service.send_message(
             session_id, payload.message or "", payload.language, payload.response_language

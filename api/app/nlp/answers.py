@@ -153,12 +153,20 @@ READABLE: dict[str, Readable] = {
             "no": "can no longer cough or speak, is getting worse",
         },
     ),
-    "compression_type": Readable(
-        "Who is choking?",
+    "victim_age": Readable(
+        "Is the victim a baby, a child or an adult?",
         {
             "infant": "a baby under one year old",
-            "adult_or_child": "an adult, or a child older than one year (father, sister, 6 year old son...)",
-            "cannot_encircle": "a pregnant woman, a very obese person, or someone lying in bed",
+            "child": "a child older than one year (6 year old son...)",
+            "adult": "an adult (father, wife, neighbour, a man...)",
+        },
+    ),
+    "compression_type": Readable(
+        "Who is choking, and can the user put their arms around the belly of that person?",
+        {
+            "infant": "a baby under one year old",
+            "adult_or_child": "yes, they can; or an adult, or a child older than one year (father, sister, 6 year old son...)",
+            "cannot_encircle": "no, they cannot; a pregnant woman, a very obese person, or someone lying in bed",
         },
     ),
     "burn_cause": Readable(

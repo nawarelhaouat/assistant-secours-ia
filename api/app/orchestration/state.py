@@ -9,7 +9,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Any, TypedDict
 
-from app.domain.conversation import Facts
+from app.domain.conversation import FactName, Facts
 from app.domain.emergencies.enums import (
     Breathing,
     Consciousness,
@@ -17,6 +17,7 @@ from app.domain.emergencies.enums import (
     ExternalBleeding,
     ObservationField,
     ReportedSign,
+    ResponseLanguage,
 )
 from app.orchestration.journal import empty_record
 from app.schemas.observations import Observations, ReportedSignObservation
@@ -75,6 +76,8 @@ class GuidanceState(TypedDict, total=False):
     topic_lines: list[int]
     reply: dict[str, Any] | None  # answer to that question: lines, sources, reworded, reminder
     target: str | None  # protocol step to go to
+    lead: str | None  # first words of the answer: a reaction to the message, never the advice
+    victim_news: bool  # this message says that the hurt person is not who we thought
     notice: str | None
     fallback_reason: str | None
     warnings: list[str]
@@ -85,6 +88,9 @@ class GuidanceState(TypedDict, total=False):
     answered: dict[str, Any] | None  # question and choice, for the journal
     observed: dict[str, Any] | None  # what was known when the guidance stopped, for the journal
 
+
+# Their gestures are done on an unresponsive person: "it's me" there means "I am the one helping".
+HELPER_PROTOCOLS = frozenset({EmergencyType.CARDIAC_ARREST.value, EmergencyType.UNCONSCIOUSNESS.value})
 
 UNKNOWN_OBSERVATIONS: dict[str, str] = {f.value: "unknown" for f in ObservationField}
 
@@ -123,7 +129,7 @@ def new_turn(
     choice: str | None = None,
     event: str | None = None,
     message_language: str = "auto",
-    reply_language: str | None = None,
+    reply_language: ResponseLanguage | None = None,
 ) -> GuidanceState:
     """Input of a turn; resets the results of the previous one."""
     return {
@@ -131,7 +137,7 @@ def new_turn(
         "choice": choice,
         "event": event,
         "message_language": message_language,
-        "reply_language": reply_language,
+        "reply_language": reply_language.value if reply_language else None,
         "at": at,
         "route": "",
         "reported": {},
@@ -146,6 +152,8 @@ def new_turn(
         "topic_lines": [],
         "reply": None,
         "target": None,
+        "lead": None,
+        "victim_news": False,
         "notice": None,
         "fallback_reason": None,
         "warnings": [],
@@ -156,6 +164,17 @@ def new_turn(
         "answered": None,
         "observed": None,
     }
+
+
+def user_is_victim(state: GuidanceState) -> bool:
+    """Speak to the hurt person? Never for someone who does not respond: they are not writing."""
+    said = state["facts"].get(FactName.VICTIM.value)
+    return (
+        said is not None
+        and said["value"] == "self"
+        and state["observations"]["consciousness"] != Consciousness.UNCONSCIOUS
+        and state["protocol"] not in HELPER_PROTOCOLS
+    )
 
 
 def to_observations(state: GuidanceState) -> Observations:
